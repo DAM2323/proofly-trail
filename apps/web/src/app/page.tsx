@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { StartDemoButton } from "@/components/start-demo";
 
 const STEPS = [
   {
@@ -21,8 +22,8 @@ export default function Home() {
     <main>
       <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
         <Logo />
-        <Link href="/demo" className="text-sm font-medium text-ink/80 hover:text-ink">
-          Demo
+        <Link href="/app" className="text-sm font-medium text-ink/80 hover:text-ink">
+          My report
         </Link>
       </header>
 
@@ -36,14 +37,15 @@ export default function Home() {
           see no history at all because none of it reaches a credit bureau. Proofly Trail turns the documents you
           already have into a report you own, understand and control.
         </p>
+        <p className="mt-3 max-w-2xl text-sm text-muted">
+          The demo opens a private sandbox filled with a synthetic persona&apos;s documents. Share the report with a demo lender, decide as
+          the lender, and dispute a figure, all without an account.
+        </p>
         <div className="mt-8 flex flex-wrap items-center gap-4">
-          <Link
-            href="/demo"
-            className="rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-ink/90"
-          >
-            Try the demo, no account needed
+          <StartDemoButton />
+          <Link href="/demo" className="text-sm font-medium text-ink/80 underline-offset-4 hover:underline">
+            Or take a quick read-only look
           </Link>
-          <span className="text-sm text-muted">Opens a report built from synthetic data.</span>
         </div>
       </section>
 
