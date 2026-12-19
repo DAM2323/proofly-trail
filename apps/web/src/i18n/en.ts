@@ -49,6 +49,16 @@ export const en = {
       incomeLabel: "Monthly income, median",
       replay: "Replay",
     },
+    people: {
+      title: "Built for people the credit system cannot see yet",
+      body: "They pay every month. The proof is already on their phone and in a drawer at home.",
+      items: [
+        { title: "Just moved to a new country", body: "Rent and bills paid on time, but no local credit file.", alt: "A young woman in a half-unpacked apartment at night pays a bill on her phone" },
+        { title: "Paid per delivery", body: "Income arrives as many small transfers instead of one payslip.", alt: "A delivery rider sits on a sidewalk next to his bike, checking his phone" },
+        { title: "Runs a small shop", body: "Sales come in through a mobile wallet that no bureau reads.", alt: "A shop owner smiles at the door of her neighborhood store, holding her phone" },
+      ],
+      aiNote: "Illustrative photos generated with AI. They do not show real users.",
+    },
     inputs: {
       title: "What goes in",
       body: "Documents people already keep: a wallet statement, rent receipts, utility bills. A photo or a PDF is enough. There is no bank login and no credit check.",
@@ -58,6 +68,7 @@ export const en = {
     },
     how: {
       title: "How it works",
+      imageAlt: "Hands photographing a utility bill and a receipt with a phone on a kitchen table",
       steps: [
         { title: "Upload", body: "Add a wallet statement, payslip, rent receipt or utility bill." },
         { title: "AI reads it", body: "Dates, amounts and categories are extracted and checked against a strict schema. Anything that fails is rejected, not guessed." },
@@ -69,6 +80,7 @@ export const en = {
     },
     lender: {
       title: "What a lender sees, and what they never see",
+      imageAlt: "A loan officer at a small credit union walks a client through a report on a laptop",
       sees: "Sees",
       never: "Never sees",
       seesItems: ["The four figures and how each was computed", "Month-by-month income and obligations", "Any open dispute, in your words"],

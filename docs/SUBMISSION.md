@@ -86,7 +86,7 @@ Nova Credit, Plaid and credit-builder apps (Kikoff, Self, Wollit) work for lende
 
 ## Built with
 Next.js, React, TypeScript, Tailwind CSS, Zod, postgres.js, PGlite, PostgreSQL, Vitest, Playwright, Pillow, Inter font, Vercel, Supabase (hosted PostgreSQL), Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
-The logo and brand sheet were generated with Google Gemini (AI image generation).
+The logo, the brand sheet and the illustrative landing page photos were generated with Google Gemini (AI image generation). The photos do not show real users, and the page says so under them.
 
 ## Devpost form fields
 TODO: open the Devpost submission form and copy its exact fields here (could not be reached from the build environment).

@@ -51,6 +51,16 @@ export const es: Dict = {
       incomeLabel: "Ingreso mensual, mediana",
       replay: "Repetir",
     },
+    people: {
+      title: "Hecho para quienes el sistema de crédito todavía no ve",
+      body: "Pagan todos los meses. La prueba ya está en su celular y en un cajón de su casa.",
+      items: [
+        { title: "Recién llegó a otro país", body: "Alquiler y recibos pagados a tiempo, pero sin historial de crédito local.", alt: "Una mujer joven en un departamento a medio desempacar paga un recibo desde su celular por la noche" },
+        { title: "Cobra por entrega", body: "Sus ingresos llegan en muchas transferencias pequeñas, no en una sola boleta.", alt: "Un repartidor sentado en la vereda junto a su bicicleta revisa su celular" },
+        { title: "Tiene una tienda", body: "Sus ventas entran por una billetera móvil que ninguna central lee.", alt: "Una comerciante sonríe en la puerta de su tienda de barrio con el celular en la mano" },
+      ],
+      aiNote: "Fotos ilustrativas generadas con IA. No muestran a usuarios reales.",
+    },
     inputs: {
       title: "Lo que entra",
       body: "Documentos que la gente ya guarda: el estado de cuenta de la billetera, los recibos de alquiler y los de luz, agua o teléfono. Basta una foto o un PDF. No hay que entrar al banco ni pasar una consulta de crédito.",
@@ -60,6 +70,7 @@ export const es: Dict = {
     },
     how: {
       title: "Cómo funciona",
+      imageAlt: "Manos que fotografían un recibo de luz y una boleta con el celular sobre la mesa de la cocina",
       steps: [
         { title: "Subes", body: "Agrega un estado de cuenta de billetera, una boleta de pago, un recibo de alquiler o uno de servicios." },
         { title: "La IA lo lee", body: "Se extraen fechas, montos y categorías, y se validan con un esquema estricto. Lo que no pasa la validación se rechaza, no se adivina." },
@@ -71,6 +82,7 @@ export const es: Dict = {
     },
     lender: {
       title: "Lo que ve un prestamista y lo que nunca ve",
+      imageAlt: "Una oficial de crédito de una cooperativa pequeña le explica un reporte en la laptop a un cliente",
       sees: "Ve",
       never: "Nunca ve",
       seesItems: ["Las cuatro cifras y cómo se calculó cada una", "Ingresos y obligaciones mes a mes", "Cualquier reclamo abierto, con tus palabras"],
