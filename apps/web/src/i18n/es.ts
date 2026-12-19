@@ -332,6 +332,55 @@ export const es: Dict = {
     file: "Presentar un reclamo",
     filed: "Reclamo presentado. Los prestamistas con un enlace a este reporte lo verán.",
   },
+  tour: {
+    progress: (n: number, total: number) => `Paso ${n} de ${total}`,
+    skip: "Omitir recorrido",
+    back: "Atrás",
+    next: "Siguiente",
+    start: "Empezar recorrido",
+    replay: "Recorrido",
+    end: { person: "Crear un enlace", lender: "Entendido" },
+    person: [
+      {
+        title: "Bienvenido a Proofly Trail",
+        body: "Mucha gente paga su alquiler y sus recibos a tiempo durante años, pero un prestamista no ve ningún historial. Proofly Trail convierte esos recibos en un reporte de capacidad de pago que la persona controla y comparte. Toma alrededor de un minuto.",
+      },
+      {
+        title: "Dos vistas del mismo producto",
+        body: "Aquí eliges qué lado ver. En verde está Lucía, la persona sintética de esta demo. En azul, el prestamista que recibe su reporte.",
+      },
+      {
+        title: "Lo que Lucía puede pagar al mes",
+        body: "Un motor de reglas lo calcula con sus recibos e ingresos. La IA no interviene en las cifras, y cada una tiene un \"¿Por qué esta cifra?\" con el cálculo completo.",
+      },
+      {
+        title: "Cómo puede mejorar",
+        body: "Pasos concretos que subirían su cuota, comprobados con las mismas reglas. La IA solo los explica en palabras simples, y su nota se rechaza si usa un número que no está en el reporte.",
+      },
+      {
+        title: "Todo lo demás",
+        body: "En Documentos ves lo que subió y puedes probar un recibo de muestra. En Compartir y decisiones envía un enlace a un prestamista. En Reclamos puede impugnar una cifra.",
+      },
+      {
+        title: "Tu turno",
+        body: "Sigue estos tres pasos. El tercero te lleva a la vista del prestamista, donde simulas un préstamo y decides.",
+      },
+    ],
+    lender: [
+      {
+        title: "Ahora eres el prestamista",
+        body: "Esta es la consola que recibe un banco o una cooperativa. Muestra las mismas cifras que ve Lucía, nunca sus documentos ni los nombres de quienes le pagaron.",
+      },
+      {
+        title: "Lo que puede pagar",
+        body: "Esta cuota mensual es la referencia para decidir. Cada cifra viene con su explicación.",
+      },
+      {
+        title: "Simula y decide",
+        body: "Elige monto, plazo y tasa. La consola compara la cuota del préstamo con lo que Lucía puede pagar. Luego apruebas, haces una contraoferta o rechazas, y ella lo ve en su expediente.",
+      },
+    ],
+  },
   demoBar: {
     label: "Vista de la demo",
     person: "Lucía, la persona",

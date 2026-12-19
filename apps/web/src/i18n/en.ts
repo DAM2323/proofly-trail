@@ -330,6 +330,55 @@ export const en = {
     file: "File a dispute",
     filed: "Dispute filed. Lenders with a link to this report will see it.",
   },
+  tour: {
+    progress: (n: number, total: number) => `Step ${n} of ${total}`,
+    skip: "Skip the tour",
+    back: "Back",
+    next: "Next",
+    start: "Start the tour",
+    replay: "Tour",
+    end: { person: "Create a share link", lender: "Got it" },
+    person: [
+      {
+        title: "Welcome to Proofly Trail",
+        body: "Many people pay rent and bills on time for years, yet a lender sees no credit history at all. Proofly Trail turns those receipts into an affordability report the person owns and shares. This takes about a minute.",
+      },
+      {
+        title: "Two views of one product",
+        body: "Here you choose which side to see. Green is Lucía, the synthetic person in this demo. Blue is the lender who receives her report.",
+      },
+      {
+        title: "What Lucía can afford each month",
+        body: "A rules engine computes this from her bills and income. No AI is involved in the figures, and each one has a \"Why this number?\" with the full working.",
+      },
+      {
+        title: "How she can improve",
+        body: "Concrete steps that would raise her installment, checked with the same rules. AI only rewords them in plain language, and its note is rejected if it uses a number that is not in the report.",
+      },
+      {
+        title: "Everything else",
+        body: "Documents shows what she uploaded, and you can try a sample bill. Share and decisions is where she sends a link to a lender. Disputes lets her contest a figure.",
+      },
+      {
+        title: "Your turn",
+        body: "Follow these three steps. The third one takes you to the lender's view, where you try a loan and decide.",
+      },
+    ],
+    lender: [
+      {
+        title: "Now you are the lender",
+        body: "This is the console a bank or credit union receives. It shows the same figures as Lucía's view, never her documents or the names of the people who paid her.",
+      },
+      {
+        title: "What she can afford",
+        body: "This monthly installment is the reference for a decision. Every figure comes with its explanation.",
+      },
+      {
+        title: "Simulate and decide",
+        body: "Set an amount, term and rate. The console compares the loan's installment with what Lucía can afford. Then approve, counter or decline, and she sees it in her file.",
+      },
+    ],
+  },
   demoBar: {
     label: "Demo view",
     person: "Lucía, the person",

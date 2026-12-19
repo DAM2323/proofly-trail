@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { replayTour, Tour } from "@/components/tour";
 import { useLocale, useT } from "@/i18n/client";
 
 /** Where the share panel remembers the last link it created, so the bar can open it. */
@@ -54,7 +55,7 @@ export function DemoViewBar(props: { side: "person"; ownerId: string } | { side:
   const idle = "text-ink/70 hover:bg-raised hover:text-ink";
 
   return (
-    <div className={`border-b ${person ? "border-trail/30 bg-mint/50" : "border-lender/30 bg-lender-bg"} print:hidden`}>
+    <div data-tour="views" className={`border-b ${person ? "border-trail/30 bg-mint/50" : "border-lender/30 bg-lender-bg"} print:hidden`}>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-5 py-3 sm:px-8">
         <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">{t.demoBar.label}</span>
         <nav aria-label={t.demoBar.label} className="flex rounded-full border border-line bg-paper p-1">
@@ -90,6 +91,17 @@ export function DemoViewBar(props: { side: "person"; ownerId: string } | { side:
           {person ? t.demoBar.personBody : t.demoBar.lenderBody(props.lenderName)}
           {person && !hasLink && <span className="text-muted"> {t.demoBar.needLink}</span>}
         </p>
+        <button
+          onClick={() => replayTour(props.side)}
+          className="flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink/80 transition-colors hover:border-ink hover:text-ink"
+        >
+          <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" aria-hidden>
+            <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M8.5 7.5l4 2.5-4 2.5z" fill="currentColor" />
+          </svg>
+          {t.tour.replay}
+        </button>
+        <Tour side={props.side} />
       </div>
     </div>
   );

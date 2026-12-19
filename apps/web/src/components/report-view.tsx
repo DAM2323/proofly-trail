@@ -117,6 +117,7 @@ export async function ReportView({ report, currency, collapseMonthly = false }: 
         {/* The headline figure gets its own weight; the inputs to it sit beside it. */}
         <div
           data-reveal="zoom"
+          data-tour="quota"
           className="relative overflow-hidden rounded-[24px] bg-inverse p-6 text-on-inverse sm:p-7 dark:bg-mint dark:text-ink print:border print:border-line print:bg-surface print:text-ink"
         >
           <div className="topo drift pointer-events-none absolute -right-24 -top-24 h-72 w-96 opacity-25" aria-hidden />

@@ -123,7 +123,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
         </div>
 
         {/* Three steps tell a first-time visitor what to do; each opens the tab where it happens. */}
-        <ol className="mt-6 grid gap-3 sm:grid-cols-3 print:hidden" aria-label={t.app.guide.title}>
+        <ol data-tour="guide" className="mt-6 grid gap-3 sm:grid-cols-3 print:hidden" aria-label={t.app.guide.title}>
           {t.app.guide.steps.map((step, i) => {
             const isDone = done[i];
             const isNow = i === current;
@@ -156,6 +156,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
         </ol>
 
         <nav
+          data-tour="tabs"
           className="sticky top-[57px] z-20 -mx-5 mt-8 border-b border-line bg-paper/90 px-5 backdrop-blur-md sm:-mx-8 sm:px-8 print:hidden"
           aria-label={t.app.myReport}
         >
@@ -191,7 +192,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
               </Section>
 
               {stored && (
-                <Section id="improve" title={t.app.improveTitle} intro={t.app.improveIntro}>
+                <Section id="improve" tour="improve" title={t.app.improveTitle} intro={t.app.improveIntro}>
                   <CoachPanel
                     suggestions={suggestions.map((s) => ({
                       id: s.id,
