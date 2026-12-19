@@ -82,3 +82,24 @@ export const LUCIA: DemoPersona = {
 };
 
 export const PERSONAS: DemoPersona[] = [LUCIA];
+
+export interface DemoDocumentWithData extends DemoDocument {
+  transactions: Transaction[];
+  billPayments: BillPayment[];
+}
+
+const DOC_BILL_KIND: Record<string, BillPayment["kind"] | undefined> = {
+  "doc-rent": "rent",
+  "doc-electricity": "electricity",
+  "doc-water": "water",
+  "doc-phone": "phone",
+};
+
+/** The persona's documents with the rows each one contributes. */
+export function documentsWithData(persona: DemoPersona): DemoDocumentWithData[] {
+  return persona.documents.map((d) => ({
+    ...d,
+    transactions: d.kind === "wallet_statement" ? persona.input.transactions : [],
+    billPayments: persona.input.billPayments.filter((b) => b.kind === DOC_BILL_KIND[d.id]),
+  }));
+}
