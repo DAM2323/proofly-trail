@@ -1,11 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LANG_COOKIE, LOCALES, pickLocale } from "@/i18n/config";
 
-/** Sends paths without a language prefix (for example /demo or a shared /l/... link) to /en or /es. */
+/** Sends paths without a language prefix (for example /demo or a shared /l/... link) to /en or /es, and remembers the language of prefixed paths. */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const hasPrefix = LOCALES.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
-  if (hasPrefix) return;
+  const prefix = LOCALES.find((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
+  if (prefix) {
+    // Remember the language being read, so an unprefixed link (such as a share link) opens in it too.
+    if (request.cookies.get(LANG_COOKIE)?.value === prefix) return;
+    const res = NextResponse.next();
+    res.cookies.set(LANG_COOKIE, prefix, { path: "/", maxAge: 31_536_000, sameSite: "lax" });
+    return res;
+  }
   const locale = pickLocale(request.cookies.get(LANG_COOKIE)?.value, request.headers.get("accept-language"));
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;

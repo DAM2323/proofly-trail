@@ -108,6 +108,18 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
             {user.isSynthetic ? t.app.sandboxNote : t.app.ownFile}
             {!env.persistent && t.app.memoryNote}
           </p>
+          {user.isSynthetic && (
+            <div className="mt-5 flex max-w-[78ch] gap-4 rounded-2xl border border-trail/30 bg-mint/60 p-4 sm:p-5 print:hidden" role="note">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-trail text-lg font-bold text-white" aria-hidden>
+                L
+              </span>
+              <div className="text-sm leading-relaxed">
+                <p className="font-semibold text-ink">{t.app.role.title}</p>
+                <p className="mt-1 text-ink/80">{t.app.role.who}</p>
+                <p className="mt-2 font-medium text-trail-dark">{t.app.role.next}</p>
+              </div>
+            </div>
+          )}
         </div>
         <div className="flex gap-2 print:hidden">
           <PrintButton />

@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getT } from "@/i18n/server";
 import { dateTime, money } from "@/lib/format";
 import { getRepo } from "@/server/context";
+import { currentUserId } from "@/server/session";
 import { hashToken } from "@/server/tokens";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -51,11 +52,51 @@ async function SharedReport({ params }: { params: PageProps<"/[lang]/l/[token]">
   }
   const { stored, lender } = share;
   await repo.audit({ actor: `lender:${lender.id}`, action: "report.viewed", userId: stored.userId, targetId: stored.id, detail: { lender: lender.name } });
-  const [appeals, decisions, owner] = await Promise.all([repo.listAppeals(stored.id), repo.listRequestsForShare(share.shareId), repo.getUser(stored.userId)]);
+  const [appeals, decisions, owner, viewer] = await Promise.all([
+    repo.listAppeals(stored.id),
+    repo.listRequestsForShare(share.shareId),
+    repo.getUser(stored.userId),
+    currentUserId(),
+  ]);
+  // In the sandbox the visitor plays both sides; only the report's owner gets a way back.
+  const ownerIsViewer = viewer === stored.userId;
   const openAppeals = appeals.filter((a) => a.status === "open");
 
   return (
     <div className="mx-auto max-w-6xl space-y-12 px-5 py-10 sm:px-8">
+      {owner?.isSynthetic && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-inverse p-5 text-on-inverse sm:p-6 dark:border dark:border-line dark:bg-raised dark:text-ink"
+          role="note"
+        >
+          <div className="flex gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-trail text-white" aria-hidden>
+              <svg viewBox="0 0 20 20" className="h-5 w-5">
+                <path
+                  d="M3 8.5L10 4l7 4.5M5 9v6M10 9v6M15 9v6M3 16.5h14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <div className="max-w-[70ch] text-sm leading-relaxed">
+              <p className="text-base font-semibold">{t.lender.role.title}</p>
+              <p className="mt-1 opacity-80">{t.lender.role.body(lender.name)}</p>
+            </div>
+          </div>
+          {ownerIsViewer && (
+            <a
+              href={`/${locale}/app?tab=share`}
+              className="rounded-full border border-current/30 px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/10"
+            >
+              {t.lender.role.back}
+            </a>
+          )}
+        </div>
+      )}
       <div>
         <p className="text-sm text-muted">
           {t.lender.sharedWith} <span className="font-medium text-ink">{lender.name}</span>, {t.lender.expires(dateTime(share.expiresAt, locale))}

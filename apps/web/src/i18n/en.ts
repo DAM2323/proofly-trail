@@ -207,6 +207,11 @@ export const en = {
     noReportBody: "Start the demo to get your own sandbox with a synthetic persona. No account or personal data needed.",
     myReport: "My report",
     sandboxNote: "A private sandbox with a synthetic persona. Nothing you do here leaves it.",
+    role: {
+      title: "You are playing Lucía",
+      who: "Lucía is a synthetic persona, not a real person. She is a freelance graphic designer whose clients pay her through a digital wallet. She rents a room and pays her own utilities, and she has never had a loan or a credit card, so a lender sees no history at all.",
+      next: "In step 3 you switch sides and play the lender who receives her link.",
+    },
     ownFile: "Your file, built from your own documents.",
     memoryNote: " This deployment keeps demo data in memory, so a sandbox can reset when the server restarts.",
     print: "Download PDF",
@@ -332,6 +337,12 @@ export const en = {
   },
   lender: {
     badge: "Lender console",
+    role: {
+      title: "You are now playing the lender",
+      body: (lender: string) =>
+        `Lucía shared her report with ${lender}. This is the screen a loan officer would see: her figures and how each was computed, never her documents. Try a loan below, then approve, counter or decline.`,
+      back: "Back to Lucía's view",
+    },
     opening: "Opening the shared report...",
     invalid: "This link is no longer valid",
     invalidBody: "It has expired or the person revoked it. Ask them for a new link.",
