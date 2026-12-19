@@ -1,0 +1,31 @@
+# Proofly Trail: project rules
+
+Hackathon: GenHacks on Devpost. Deadline Sat Dec 26, 2026, 5:00 pm ET (5:00 pm Lima). Plan to submit that morning, once, with the final commit SHA. The project must be new work started after Nov 1, 2026; do not copy code from earlier projects (including Creditizi).
+
+## Product
+- Person-owned, explainable affordability report built from documents the person already has (wallet statements, payslips, utility bills, rent receipts).
+- Not a lender and not a credit bureau. The output is an affordability estimate, not a regulated credit score. The disclaimer stays visible in the UI and the README.
+- Never claim or demo a feature that is not built and integrated. Roadmap items go to "What's next".
+
+## Repo layout
+- `apps/web`: Next.js 16 (App Router, Cache Components) user app, simulator and lender console. Read `node_modules/next/dist/docs/` before using a Next.js API; this version differs from older training data.
+- `packages/engine`: pure, deterministic rules engine. No I/O, no dates from the clock, no randomness. Every tunable number lives in `DEFAULT_PARAMS` and is an assumption.
+- `packages/extract`: AI extraction behind the `AiProvider` interface (Gemini adapter today). Model output is always validated with Zod before use. Counterparty names are HMAC-hashed and redacted from labels and notes before anything is stored.
+- `demo-data`: synthetic personas only, labelled as synthetic.
+- `db/schema.sql`: PostgreSQL schema.
+- `docs/SUBMISSION.md` (Devpost texts, updated whenever a feature changes) and `docs/PITCH.md` (video script, kept out of the README).
+- `.claude/agents/`: one subagent per role.
+
+## Rules
+- Everything the jury sees is in English. Never use the em dash character.
+- No invented data or figures. Unsourced figures are marked `TODO: source`; business numbers that are not data are labelled assumptions.
+- No real personal data in the repo. Demo rows have `is_synthetic = true`.
+- Secrets only in `apps/web/.env.local` and Vercel environment variables. Never in code, commits or logs.
+- Commits: conventional commits, single author DAM2323 (repo-local git config with the GitHub noreply email), no co-authors, no tool mentions.
+- Before every push: `npm test`, `npm run build`, and a scan for secrets and personal data.
+- Ask before anything irreversible: push, deploy, delete, account or global config changes.
+
+## Commands
+- `npm install` at the root (npm workspaces).
+- `npm test`: engine and extraction tests.
+- `npm run dev` / `npm run build`: the web app.

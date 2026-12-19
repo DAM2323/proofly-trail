@@ -1,0 +1,21 @@
+{
+  "name": "proofly-trail",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Your payment history, verified. A person-owned, explainable affordability report built from documents people already have.",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "demo-data"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web",
+    "test": "npm test -w packages/engine -w packages/extract",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint -w apps/web"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
