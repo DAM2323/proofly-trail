@@ -43,7 +43,7 @@ Proofly Trail is not a lender and not a credit bureau. It does not report to bur
 
 ## How we built it
 - Monorepo with npm workspaces, all TypeScript.
-- `apps/web`: Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS 4. Person's dashboard, lender console and API route handlers, in English and Spanish (`/en`, `/es`) with light and dark themes and scroll animations that respect reduced motion. The hero shows the demo persona's real bill history as computed by the engine. Deployed on Vercel.
+- `apps/web`: Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS 4. Person's dashboard, lender console and API route handlers, in English and Spanish (`/en`, `/es`) with light and dark themes and scroll animations that respect reduced motion. The dashboard opens on a three-step guide (see what you can afford, share it, decide as the lender) and four tabs, so a first-time visitor sees one task at a time. The hero shows the demo persona's real bill history as computed by the engine. Deployed on Vercel.
 - `packages/engine`: pure, deterministic rules engine with 48 unit tests, including inputs that must be rejected. Every parameter is stored with the report. The same engine powers the what-if suggestions and the loan simulator.
 - `packages/extract`: a provider-agnostic `AiProvider` interface with a small REST adapter for the Google Gemini API. Extraction output is validated with Zod; names are replaced with a keyed HMAC-SHA256 hash and redacted. The explainer agent receives only aggregated figures and its answer goes through a grounding check that rejects any number the engine did not produce.
 - `packages/store`: one SQL repository over Postgres (postgres.js) or embedded PGlite, so the same code runs on a real database and in memory. Tests run on both.
@@ -78,7 +78,7 @@ Roadmap, not built:
 - The score is an affordability estimate, not a regulated credit score.
 - Document authenticity is not verified in this MVP.
 - Demo accounts are one-click synthetic sandboxes; real sign-up is not built.
-- The live sandbox runs on a free Supabase Postgres project and a single Vercel region (pdx1, next to the database). TODO: set GEMINI_API_KEY on Vercel and re-test AI upload and the explainer on the live site.
+- The live sandbox runs on a free Supabase Postgres project and a single Vercel region (pdx1, next to the database). AI upload and the explainer were end-to-end tested on the live site with Gemini (gemini-3.5-flash-lite), in English and Spanish. The free Gemini tier can be briefly overloaded; the app retries once and otherwise says so.
 
 ## How it differs from existing tools
 Nova Credit, Plaid and credit-builder apps (Kikoff, Self, Wollit) work for lenders or require you to take on a credit line that gets reported to bureaus. Proofly Trail works on the person's side: they own the file, see why each number came out, choose who sees it, and can appeal.

@@ -12,7 +12,9 @@ async function Why({ explanation, report, tone = "default" }: { explanation?: Ex
   const sub = tone === "inverse" ? "opacity-70" : "text-muted";
   return (
     <details className="group mt-4">
-      <summary className={`inline-flex cursor-pointer list-none items-center gap-1.5 text-xs font-semibold ${tone === "inverse" ? "text-trail" : "text-trail-dark"}`}>
+      <summary
+        className={`inline-flex cursor-pointer list-none items-center gap-1.5 text-xs font-semibold ${tone === "inverse" ? "text-trail" : "text-trail-dark"}`}
+      >
         <svg viewBox="0 0 12 12" className="h-3 w-3 transition-transform group-open:rotate-90" aria-hidden>
           <path d="M4 2.5L7.5 6 4 9.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -32,24 +34,96 @@ async function Why({ explanation, report, tone = "default" }: { explanation?: Ex
   );
 }
 
-export async function ReportView({ report, currency }: { report: Report; currency: string }) {
+/** With collapseMonthly, the month-by-month chart sits behind a disclosure so the first screen stays short. */
+export async function ReportView({ report, currency, collapseMonthly = false }: { report: Report; currency: string; collapseMonthly?: boolean }) {
   const { t, locale } = await getT();
   const ex = (f: Field) => report.explanations.find((e) => e.field === f);
   const maxBar = Math.max(1, ...report.monthly.map((m) => Math.max(m.income, m.rent + m.utilities + m.loanPayments)));
   const small: { field: Field; value: string }[] = [
-    { field: "monthly_income", value: money(report.monthlyIncome, currency, locale) },
+    {
+      field: "monthly_income",
+      value: money(report.monthlyIncome, currency, locale),
+    },
     { field: "income_stability", value: pct(report.incomeStability, locale) },
-    { field: "payment_compliance", value: pct(report.paymentCompliance, locale) },
+    {
+      field: "payment_compliance",
+      value: pct(report.paymentCompliance, locale),
+    },
   ];
+
+  const monthly = (
+    <>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-semibold">{t.report.monthly}</h3>
+        <p className="flex gap-4 text-xs text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-trail" /> {t.report.income}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-ink/60" /> {t.report.outgoing}
+          </span>
+        </p>
+      </div>
+      <div className="mt-5 space-y-3.5">
+        {report.monthly.map((m, i) => {
+          const out = m.rent + m.utilities + m.loanPayments;
+          return (
+            <div key={m.month} className="grid grid-cols-[3.5rem_1fr] items-center gap-3 text-sm sm:grid-cols-[5.5rem_1fr]">
+              <span className="text-muted capitalize" title={monthLabel(m.month, locale)}>
+                <span className="sm:hidden">{monthShort(m.month, locale)}</span>
+                <span className="hidden sm:inline">{monthLabel(m.month, locale)}</span>
+              </span>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <div
+                    data-grow
+                    className="h-2.5 rounded-full bg-trail"
+                    style={
+                      {
+                        width: `${(m.income / maxBar) * 72}%`,
+                        "--d": `${200 + i * 90}ms`,
+                      } as React.CSSProperties
+                    }
+                  />
+                  <span className="tabular text-xs">{money(m.income, currency, locale)}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div
+                    data-grow
+                    className="h-2.5 rounded-full bg-ink/60"
+                    style={
+                      {
+                        width: `${(out / maxBar) * 72}%`,
+                        "--d": `${260 + i * 90}ms`,
+                      } as React.CSSProperties
+                    }
+                  />
+                  <span className="tabular text-xs text-muted">{money(out, currency, locale)}</span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-5 text-xs text-muted">
+        {t.report.footer(report.engineVersion, monthLabel(report.window.from, locale), monthLabel(report.window.to, locale), report.asOf)}
+      </p>
+    </>
+  );
 
   return (
     <div className="space-y-6">
       <div className="grid gap-4 lg:grid-cols-[1.1fr_2fr]">
         {/* The headline figure gets its own weight; the inputs to it sit beside it. */}
-        <div data-reveal="zoom" className="relative overflow-hidden rounded-[24px] bg-inverse p-6 text-on-inverse sm:p-7 dark:bg-mint dark:text-ink print:border print:border-line print:bg-surface print:text-ink">
+        <div
+          data-reveal="zoom"
+          className="relative overflow-hidden rounded-[24px] bg-inverse p-6 text-on-inverse sm:p-7 dark:bg-mint dark:text-ink print:border print:border-line print:bg-surface print:text-ink"
+        >
           <div className="topo drift pointer-events-none absolute -right-24 -top-24 h-72 w-96 opacity-25" aria-hidden />
           <p className="relative text-sm opacity-75">{t.report.metrics.affordable_quota}</p>
-          <p className="tabular relative mt-2 text-[2.6rem] font-bold leading-none tracking-[-0.035em] sm:text-5xl"><CountUp value={report.affordableQuota} currency={currency} locale={locale} /></p>
+          <p className="tabular relative mt-2 text-[2.6rem] font-bold leading-none tracking-[-0.035em] sm:text-5xl">
+            <CountUp value={report.affordableQuota} currency={currency} locale={locale} />
+          </p>
           <p className="relative mt-2 text-sm opacity-75">{t.common.perMonth}</p>
           <div className="relative">
             <Why explanation={ex("affordable_quota")} report={report} tone="inverse" />
@@ -82,45 +156,21 @@ export async function ReportView({ report, currency }: { report: Report; currenc
         </ul>
       )}
 
-      <div data-reveal className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-semibold">{t.report.monthly}</h3>
-          <p className="flex gap-4 text-xs text-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-trail" /> {t.report.income}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-ink/60" /> {t.report.outgoing}
-            </span>
-          </p>
+      {collapseMonthly ? (
+        <details className="group/monthly rounded-2xl border border-line bg-surface">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 text-sm font-semibold text-trail-dark sm:px-6">
+            <svg viewBox="0 0 12 12" className="h-3 w-3 transition-transform group-open/monthly:rotate-90" aria-hidden>
+              <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {t.app.showMonthly}
+          </summary>
+          <div className="px-5 pb-5 sm:px-6 sm:pb-6">{monthly}</div>
+        </details>
+      ) : (
+        <div data-reveal className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+          {monthly}
         </div>
-        <div className="mt-5 space-y-3.5">
-          {report.monthly.map((m, i) => {
-            const out = m.rent + m.utilities + m.loanPayments;
-            return (
-              <div key={m.month} className="grid grid-cols-[3.5rem_1fr] items-center gap-3 text-sm sm:grid-cols-[5.5rem_1fr]">
-                <span className="text-muted capitalize" title={monthLabel(m.month, locale)}>
-                  <span className="sm:hidden">{monthShort(m.month, locale)}</span>
-                  <span className="hidden sm:inline">{monthLabel(m.month, locale)}</span>
-                </span>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <div data-grow className="h-2.5 rounded-full bg-trail" style={{ width: `${(m.income / maxBar) * 72}%`, "--d": `${200 + i * 90}ms` } as React.CSSProperties} />
-                    <span className="tabular text-xs">{money(m.income, currency, locale)}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div data-grow className="h-2.5 rounded-full bg-ink/60" style={{ width: `${(out / maxBar) * 72}%`, "--d": `${260 + i * 90}ms` } as React.CSSProperties} />
-                    <span className="tabular text-xs text-muted">{money(out, currency, locale)}</span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <p className="mt-5 text-xs text-muted">
-          {t.report.footer(report.engineVersion, monthLabel(report.window.from, locale), monthLabel(report.window.to, locale), report.asOf)}
-        </p>
-      </div>
+      )}
     </div>
   );
 }
