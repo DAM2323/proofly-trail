@@ -85,6 +85,13 @@ describe("extractDocument", () => {
     await expect(extractDocument(fakeProvider(o), PDF, { hashSecret: SECRET })).rejects.toBeInstanceOf(ExtractionError);
   });
 
+  it("accepts the object wrapped in a one-item array, and rejects any other array", async () => {
+    const r = await extractDocument(fakeProvider([goodOutput()]), PDF, { hashSecret: SECRET });
+    expect(r.transactions).toHaveLength(2);
+    await expect(extractDocument(fakeProvider([goodOutput(), goodOutput()]), PDF, { hashSecret: SECRET })).rejects.toBeInstanceOf(ExtractionError);
+    await expect(extractDocument(fakeProvider([]), PDF, { hashSecret: SECRET })).rejects.toBeInstanceOf(ExtractionError);
+  });
+
   it("rejects unsupported file types before calling the model", async () => {
     const p = fakeProvider(goodOutput());
     await expect(extractDocument(p, { mimeType: "text/html", base64: "" }, { hashSecret: SECRET })).rejects.toBeInstanceOf(ExtractionError);
@@ -113,6 +120,24 @@ describe("GeminiProvider", () => {
     await expect(err.generateText({ system: "s", prompt: "p" })).rejects.toMatchObject({ name: "AiProviderError", status: 429 });
     const bad = new GeminiProvider({ apiKey: "k", fetchImpl: (async () => okResponse("not json")) as typeof fetch });
     await expect(bad.generateJson({ system: "s", prompt: "p" })).rejects.toBeInstanceOf(AiProviderError);
+  });
+
+  it("retries once on a temporary overload, and does not retry a quota error", async () => {
+    const busy = () => new Response('{"error":{"message":"high demand"}}', { status: 503 });
+    const flaky = vi.fn().mockResolvedValueOnce(busy()).mockResolvedValueOnce(okResponse("hello"));
+    const p = new GeminiProvider({ apiKey: "k", retryDelayMs: 0, fetchImpl: flaky as unknown as typeof fetch });
+    await expect(p.generateText({ system: "s", prompt: "p" })).resolves.toBe("hello");
+    expect(flaky).toHaveBeenCalledTimes(2);
+
+    const down = vi.fn(async () => busy());
+    const q = new GeminiProvider({ apiKey: "k", retryDelayMs: 0, fetchImpl: down as unknown as typeof fetch });
+    await expect(q.generateText({ system: "s", prompt: "p" })).rejects.toMatchObject({ status: 503 });
+    expect(down).toHaveBeenCalledTimes(2);
+
+    const quota = vi.fn(async () => new Response('{"error":{"message":"quota"}}', { status: 429 }));
+    const r = new GeminiProvider({ apiKey: "k", retryDelayMs: 0, fetchImpl: quota as unknown as typeof fetch });
+    await expect(r.generateText({ system: "s", prompt: "p" })).rejects.toMatchObject({ status: 429 });
+    expect(quota).toHaveBeenCalledTimes(1);
   });
 
   it("refuses to start without a key", () => {

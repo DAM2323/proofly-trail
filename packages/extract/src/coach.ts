@@ -89,7 +89,8 @@ export async function coachMessage(
   language: CoachLanguage = "en",
 ): Promise<CoachOutput & { provider: string; model: string }> {
   const raw = await provider.generateJson({ system: system(language), prompt: `Input:\n${JSON.stringify(input, null, 2)}` });
-  const parsed = CoachOutputSchema.parse(raw);
+  // Same tolerance as extraction: a single object wrapped in a one-item array.
+  const parsed = CoachOutputSchema.parse(Array.isArray(raw) && raw.length === 1 ? raw[0] : raw);
   checkGrounding(parsed, input);
   return { ...parsed, provider: provider.id, model: provider.model };
 }

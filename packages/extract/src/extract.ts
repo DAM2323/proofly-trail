@@ -47,7 +47,9 @@ export async function extractDocument(provider: AiProvider, doc: DocumentInput, 
     files: [{ mimeType: doc.mimeType, base64: doc.base64 }],
   });
 
-  const parsed = ModelOutputSchema.safeParse(raw);
+  // Some models wrap the one object they were asked for in an array. Accept exactly that case; the schema still decides.
+  const candidate = Array.isArray(raw) && raw.length === 1 ? raw[0] : raw;
+  const parsed = ModelOutputSchema.safeParse(candidate);
   if (!parsed.success) {
     throw new ExtractionError(
       "The AI output did not match the expected format",

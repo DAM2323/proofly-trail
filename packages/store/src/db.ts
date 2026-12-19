@@ -14,7 +14,9 @@ export interface Db {
 async function createPostgres(url: string): Promise<Db> {
   const { default: postgres } = await import("postgres");
   // prepare:false keeps it compatible with connection poolers such as Supabase's (session mode, port 5432, is the tested setup).
-  const sql = postgres(url, { prepare: false, max: 3, idle_timeout: 20, connect_timeout: 15, onnotice: () => {} });
+  // On Vercel many short-lived instances share the pooler's client limit, so each keeps one connection and lets it go quickly.
+  const serverless = Boolean(process.env.VERCEL);
+  const sql = postgres(url, { prepare: false, max: serverless ? 1 : 3, idle_timeout: serverless ? 5 : 20, connect_timeout: 15, onnotice: () => {} });
   type Unsafe = { unsafe: (text: string, params?: never[]) => PromiseLike<unknown> };
   const wrap = (s: Unsafe): Db => ({
     kind: "postgres",

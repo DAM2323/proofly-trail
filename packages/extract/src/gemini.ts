@@ -1,6 +1,7 @@
 import { AiProviderError, type AiProvider, type JsonRequest, type TextRequest } from "./provider";
 
-export const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash";
+// gemini-2.5-flash is no longer offered to new API keys.
+export const GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 
 export interface GeminiOptions {
@@ -9,6 +10,8 @@ export interface GeminiOptions {
   /** Injected for tests. Defaults to global fetch. */
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
+  /** Wait before retrying a temporary failure. Injected as 0 in tests. */
+  retryDelayMs?: number;
 }
 
 interface GeminiResponse {
@@ -24,6 +27,7 @@ export class GeminiProvider implements AiProvider {
   private readonly apiKey: string;
   private readonly fetchImpl: typeof fetch;
   private readonly timeoutMs: number;
+  private readonly retryDelayMs: number;
 
   constructor(opts: GeminiOptions) {
     if (!opts.apiKey) throw new AiProviderError("GEMINI_API_KEY is not set");
@@ -31,9 +35,21 @@ export class GeminiProvider implements AiProvider {
     this.model = opts.model || GEMINI_DEFAULT_MODEL;
     this.fetchImpl = opts.fetchImpl ?? fetch;
     this.timeoutMs = opts.timeoutMs ?? 60_000;
+    this.retryDelayMs = opts.retryDelayMs ?? 1500;
   }
 
+  /** Retries once when the API reports a temporary overload (503) or an internal error (500). */
   private async call(body: unknown): Promise<string> {
+    try {
+      return await this.callOnce(body);
+    } catch (err) {
+      if (!(err instanceof AiProviderError) || (err.status !== 503 && err.status !== 500)) throw err;
+      await new Promise((r) => setTimeout(r, this.retryDelayMs));
+      return this.callOnce(body);
+    }
+  }
+
+  private async callOnce(body: unknown): Promise<string> {
     const res = await this.fetchImpl(`${BASE_URL}/models/${encodeURIComponent(this.model)}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": this.apiKey },
