@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
+import { THEME_SCRIPT } from "@/components/theme";
+import { LocaleProvider } from "@/i18n/client";
+import { LOCALES } from "@/i18n/config";
+import { getT } from "@/i18n/server";
+import "../globals.css";
+
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return {
+    title: t.meta.title,
+    description: t.meta.description,
+    alternates: { languages: { en: "/en", es: "/es" } },
+  };
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
+  const { locale } = await getT();
+  return (
+    <html lang={locale} className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="flex min-h-full flex-col">
+        <LocaleProvider locale={locale}>
+          <div className="flex-1">{children}</div>
+          <SiteFooter />
+        </LocaleProvider>
+      </body>
+    </html>
+  );
+}

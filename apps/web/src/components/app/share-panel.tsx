@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useLocale, useT } from "@/i18n/client";
 import { api } from "@/lib/api";
+import { dateTime } from "@/lib/format";
 
 export interface ShareItem {
   id: string;
@@ -14,9 +16,10 @@ export interface ShareItem {
   active: boolean;
 }
 
-const fmt = (iso: string) => new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
-
 export function SharePanel({ reportId, lenders, shares }: { reportId: string; lenders: { id: string; name: string }[]; shares: ShareItem[] }) {
+  const t = useT();
+  const locale = useLocale();
+  const fmt = (iso: string) => dateTime(iso, locale);
   const router = useRouter();
   const [lenderId, setLenderId] = useState(lenders[0]?.id ?? "");
   const [days, setDays] = useState(7);
@@ -52,11 +55,11 @@ export function SharePanel({ reportId, lenders, shares }: { reportId: string; le
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-line bg-white p-5">
+      <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-sm">
-            <span className="mb-1 block font-medium">Lender</span>
-            <select value={lenderId} onChange={(e) => setLenderId(e.target.value)} className="rounded-lg border border-line bg-white px-3 py-2">
+            <span className="mb-1 block font-medium">{t.share.lender}</span>
+            <select value={lenderId} onChange={(e) => setLenderId(e.target.value)} className="rounded-xl border border-line bg-surface px-3 py-2">
               {lenders.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.name}
@@ -65,36 +68,36 @@ export function SharePanel({ reportId, lenders, shares }: { reportId: string; le
             </select>
           </label>
           <label className="text-sm">
-            <span className="mb-1 block font-medium">Link expires after</span>
-            <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="rounded-lg border border-line bg-white px-3 py-2">
-              <option value={1}>1 day</option>
-              <option value={7}>7 days</option>
-              <option value={30}>30 days</option>
+            <span className="mb-1 block font-medium">{t.share.expires}</span>
+            <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="rounded-xl border border-line bg-surface px-3 py-2">
+              {[1, 7, 30].map((d) => (
+                <option key={d} value={d}>
+                  {t.share.days(d)}
+                </option>
+              ))}
             </select>
           </label>
-          <button onClick={create} disabled={busy || !lenderId} className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink/90 disabled:opacity-50">
-            {busy ? "Creating..." : "Create share link"}
+          <button onClick={create} disabled={busy || !lenderId} className="rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50">
+            {busy ? t.share.creating : t.share.create}
           </button>
         </div>
-        <p className="mt-3 text-xs text-muted">
-          The lender sees this report version only: the figures, the explanations and any open disputes. Not your documents, transactions or names. You can revoke the link at any time.
-        </p>
+        <p className="mt-3 max-w-[72ch] text-xs leading-relaxed text-muted">{t.share.note}</p>
         {link && (
-          <div className="mt-4 rounded-lg bg-mint/60 p-3">
-            <p className="text-xs font-semibold text-trail-dark">Link created. It is shown only once; copy it now.</p>
+          <div className="rise mt-4 rounded-xl bg-mint p-4">
+            <p className="text-xs font-semibold text-trail-dark">{t.share.created}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded bg-white px-2 py-1 text-xs">{link}</code>
+              <code className="min-w-0 flex-1 truncate rounded-lg bg-surface px-2.5 py-1.5 text-xs">{link}</code>
               <button
                 onClick={() => {
                   void navigator.clipboard.writeText(link);
                   setCopied(true);
                 }}
-                className="rounded-lg border border-line bg-white px-3 py-1 text-xs font-medium"
+                className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium"
               >
-                {copied ? "Copied" : "Copy"}
+                {copied ? t.share.copied : t.share.copy}
               </button>
-              <a href={link} target="_blank" rel="noreferrer" className="rounded-lg bg-ink px-3 py-1 text-xs font-semibold text-white">
-                Open as the lender
+              <a href={link} target="_blank" rel="noreferrer" className="rounded-full bg-inverse px-3 py-1.5 text-xs font-semibold text-on-inverse">
+                {t.share.open}
               </a>
             </div>
           </div>
@@ -103,21 +106,21 @@ export function SharePanel({ reportId, lenders, shares }: { reportId: string; le
       </div>
 
       {shares.length > 0 && (
-        <ul className="divide-y divide-line rounded-xl border border-line bg-white text-sm">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface text-sm">
           {shares.map((s) => {
             const active = s.active;
             return (
-              <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5">
                 <div>
                   <p className="font-medium">{s.lenderName}</p>
                   <p className="text-xs text-muted">
-                    Report v{s.reportVersion} ·{" "}
-                    {s.revokedAt ? `revoked ${fmt(s.revokedAt)}` : active ? `expires ${fmt(s.expiresAt)}` : `expired ${fmt(s.expiresAt)}`}
+                    {t.share.version(s.reportVersion)},{" "}
+                    {s.revokedAt ? t.share.revokedAt(fmt(s.revokedAt)) : active ? t.share.expiresAt(fmt(s.expiresAt)) : t.share.expiredAt(fmt(s.expiresAt))}
                   </p>
                 </div>
                 {active && (
-                  <button onClick={() => revoke(s.id)} className="text-xs font-medium text-warn hover:underline">
-                    Revoke
+                  <button onClick={() => revoke(s.id)} className="rounded-full px-3 py-1 text-xs font-medium text-warn transition-colors hover:bg-warn-bg">
+                    {t.share.revoke}
                   </button>
                 )}
               </li>

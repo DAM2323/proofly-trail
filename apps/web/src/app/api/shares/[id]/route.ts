@@ -14,6 +14,6 @@ export async function DELETE(req: Request, ctx: RouteContext<"/api/shares/[id]">
     await repo.audit({ actor: `user:${user.id}`, action: "share.revoked", userId: user.id, targetId: id });
     return Response.json({ ok: true });
   } catch (err) {
-    return errorResponse(err);
+    return errorResponse(err, req);
   }
 }

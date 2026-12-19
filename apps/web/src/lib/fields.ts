@@ -1,4 +1,4 @@
-/** Figures a person can dispute, with their display names. */
+/** Figures a person can dispute (English names; the interface uses the i18n dictionaries). */
 export const APPEALABLE_FIELDS: Record<string, string> = {
   monthly_income: "Monthly income",
   income_stability: "Income stability",
@@ -14,11 +14,4 @@ export const DOC_KIND_LABEL: Record<string, string> = {
   utility_bill: "Utility bill",
   rent_receipt: "Rent receipt",
   bank_statement: "Bank statement",
-};
-
-export const STATUS_LABEL: Record<string, string> = {
-  approved: "Approved",
-  rejected: "Declined",
-  countered: "Counteroffer",
-  pending: "Pending",
 };

@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
-import { APPEALABLE_FIELDS } from "@/lib/fields";
 
 export interface AppealItem {
   id: string;
@@ -14,6 +14,7 @@ export interface AppealItem {
 }
 
 export function AppealPanel({ reportId, appeals }: { reportId: string; appeals: AppealItem[] }) {
+  const t = useT();
   const router = useRouter();
   const [field, setField] = useState("payment_compliance");
   const [text, setText] = useState("");
@@ -40,11 +41,11 @@ export function AppealPanel({ reportId, appeals }: { reportId: string; appeals: 
 
   return (
     <div className="space-y-5">
-      <form onSubmit={submit} className="rounded-xl border border-line bg-white p-5">
+      <form onSubmit={submit} className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <label className="block text-sm">
-          <span className="mb-1 block font-medium">Which figure is wrong?</span>
-          <select value={field} onChange={(e) => setField(e.target.value)} className="rounded-lg border border-line bg-white px-3 py-2">
-            {Object.entries(APPEALABLE_FIELDS).map(([k, v]) => (
+          <span className="mb-1 block font-medium">{t.appeal.which}</span>
+          <select value={field} onChange={(e) => setField(e.target.value)} className="rounded-xl border border-line bg-surface px-3 py-2">
+            {Object.entries(t.fields).map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
               </option>
@@ -52,30 +53,30 @@ export function AppealPanel({ reportId, appeals }: { reportId: string; appeals: 
           </select>
         </label>
         <label className="mt-4 block text-sm">
-          <span className="mb-1 block font-medium">What is wrong, and what is the right value?</span>
+          <span className="mb-1 block font-medium">{t.appeal.what}</span>
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={3}
             maxLength={1000}
-            placeholder="For example: the September rent was paid on the 4th, the receipt was misread."
-            className="w-full rounded-lg border border-line px-3 py-2"
+            placeholder={t.appeal.placeholder}
+            className="w-full rounded-xl border border-line bg-surface px-3 py-2"
           />
         </label>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button disabled={busy} className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink/90 disabled:opacity-50">
-            {busy ? "Sending..." : "File a dispute"}
+          <button disabled={busy} className="rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50">
+            {busy ? t.appeal.sending : t.appeal.file}
           </button>
-          {sent && <span className="text-sm text-trail-dark">Dispute filed. Lenders with a link to this report will see it.</span>}
+          {sent && <span className="text-sm text-trail-dark">{t.appeal.filed}</span>}
           {error && <span className="text-sm text-warn">{error}</span>}
         </div>
       </form>
       {appeals.length > 0 && (
-        <ul className="divide-y divide-line rounded-xl border border-line bg-white text-sm">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface text-sm">
           {appeals.map((a) => (
-            <li key={a.id} className="px-4 py-3">
+            <li key={a.id} className="px-5 py-3.5">
               <p className="font-medium">
-                {APPEALABLE_FIELDS[a.field] ?? a.field} <span className="ml-1 rounded bg-warn-bg px-1.5 py-0.5 text-[11px] text-warn">{a.status}</span>
+                {t.fields[a.field] ?? a.field} <span className="ml-1 rounded-full bg-warn-bg px-2 py-0.5 text-[11px] text-warn">{t.appealStatus[a.status] ?? a.status}</span>
               </p>
               <p className="mt-1 text-ink/75">{a.explanation}</p>
             </li>

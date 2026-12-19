@@ -1,95 +1,118 @@
 import type { Explanation, Report } from "@proofly/engine";
-import { money, monthLabel, pct } from "@/lib/format";
+import { getT } from "@/i18n/server";
+import { explanationText } from "@/i18n/report-text";
+import { money, monthLabel, monthShort, num, pct } from "@/lib/format";
 
-const FLAG_TEXT: Record<string, string> = {
-  insufficient_income_history: "Not enough months with income to estimate an installment yet.",
-  no_bill_history: "No bills found, so on-time payment could not be measured.",
-  unpaid_bills: "Some bills are past due and unpaid.",
-  negative_disposable_income: "Monthly obligations are higher than monthly income.",
-};
+type Field = "monthly_income" | "income_stability" | "payment_compliance" | "affordable_quota";
 
-function Metric({ label, value, explanation }: { label: string; value: string; explanation?: Explanation }) {
+async function Why({ explanation, report, tone = "default" }: { explanation?: Explanation; report: Report; tone?: "default" | "inverse" }) {
+  const { t, locale } = await getT();
+  if (!explanation) return null;
+  const sub = tone === "inverse" ? "opacity-70" : "text-muted";
   return (
-    <div className="rounded-xl border border-line bg-white p-5">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="tabular mt-1 text-2xl font-bold">{value}</p>
-      {explanation && (
-        <details className="group mt-3">
-          <summary className="cursor-pointer list-none text-xs font-semibold text-trail-dark">
-            <span className="group-open:hidden">Why this number?</span>
-            <span className="hidden group-open:inline">Hide explanation</span>
-          </summary>
-          <p className="mt-2 text-sm leading-relaxed text-ink/75">{explanation.summary}</p>
-          <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-            {Object.entries(explanation.inputs).map(([k, v]) => (
-              <div key={k} className="contents">
-                <dt className="text-muted">{k.replaceAll("_", " ")}</dt>
-                <dd className="tabular text-right font-medium">{v === null ? "n/a" : String(v)}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      )}
-    </div>
+    <details className="group mt-4">
+      <summary className={`inline-flex cursor-pointer list-none items-center gap-1.5 text-xs font-semibold ${tone === "inverse" ? "text-trail" : "text-trail-dark"}`}>
+        <svg viewBox="0 0 12 12" className="h-3 w-3 transition-transform group-open:rotate-90" aria-hidden>
+          <path d="M4 2.5L7.5 6 4 9.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="group-open:hidden">{t.report.why}</span>
+        <span className="hidden group-open:inline">{t.report.hide}</span>
+      </summary>
+      <p className="mt-2 text-sm leading-relaxed opacity-85">{explanationText(explanation, report, locale)}</p>
+      <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-xs">
+        {Object.entries(explanation.inputs).map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className={sub}>{t.report.inputs[k] ?? k.replaceAll("_", " ")}</dt>
+            <dd className="tabular text-right font-medium">{v === null ? t.report.na : typeof v === "number" ? num(v, locale) : String(v)}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }
 
-export function ReportView({ report, currency }: { report: Report; currency: string }) {
-  const ex = (f: string) => report.explanations.find((e) => e.field === f);
+export async function ReportView({ report, currency }: { report: Report; currency: string }) {
+  const { t, locale } = await getT();
+  const ex = (f: Field) => report.explanations.find((e) => e.field === f);
   const maxBar = Math.max(1, ...report.monthly.map((m) => Math.max(m.income, m.rent + m.utilities + m.loanPayments)));
+  const small: { field: Field; value: string }[] = [
+    { field: "monthly_income", value: money(report.monthlyIncome, currency, locale) },
+    { field: "income_stability", value: pct(report.incomeStability, locale) },
+    { field: "payment_compliance", value: pct(report.paymentCompliance, locale) },
+  ];
 
   return (
-    <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Metric label="Monthly income" value={money(report.monthlyIncome, currency)} explanation={ex("monthly_income")} />
-        <Metric label="Income stability" value={pct(report.incomeStability)} explanation={ex("income_stability")} />
-        <Metric label="Bills paid on time" value={pct(report.paymentCompliance)} explanation={ex("payment_compliance")} />
-        <Metric label="Affordable installment" value={money(report.affordableQuota, currency)} explanation={ex("affordable_quota")} />
+    <div className="space-y-6">
+      <div className="grid gap-4 lg:grid-cols-[1.1fr_2fr]">
+        {/* The headline figure gets its own weight; the inputs to it sit beside it. */}
+        <div className="relative overflow-hidden rounded-[24px] bg-inverse p-6 text-on-inverse sm:p-7 dark:bg-mint dark:text-ink print:border print:border-line print:bg-surface print:text-ink">
+          <div className="topo pointer-events-none absolute -right-24 -top-24 h-72 w-96 opacity-25" aria-hidden />
+          <p className="relative text-sm opacity-75">{t.report.metrics.affordable_quota}</p>
+          <p className="tabular relative mt-2 text-[2.6rem] font-bold leading-none tracking-[-0.035em] sm:text-5xl">{money(report.affordableQuota, currency, locale)}</p>
+          <p className="relative mt-2 text-sm opacity-75">{t.common.perMonth}</p>
+          <div className="relative">
+            <Why explanation={ex("affordable_quota")} report={report} tone="inverse" />
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {small.map((m) => (
+            <div key={m.field} className="rounded-2xl border border-line bg-surface p-5">
+              <p className="text-sm text-muted">{t.report.metrics[m.field]}</p>
+              <p className="tabular mt-1.5 text-2xl font-bold tracking-[-0.02em]">{m.value}</p>
+              <Why explanation={ex(m.field)} report={report} />
+            </div>
+          ))}
+        </div>
       </div>
 
       {report.flags.length > 0 && (
-        <ul className="space-y-1 rounded-xl bg-warn-bg p-4 text-sm text-warn">
+        <ul className="space-y-1 rounded-2xl border border-warn/30 bg-warn-bg p-4 text-sm text-warn">
           {report.flags.map((f) => (
-            <li key={f}>{FLAG_TEXT[f] ?? f}</li>
+            <li key={f} className="flex gap-2">
+              <span aria-hidden>!</span>
+              {t.report.flags[f] ?? f}
+            </li>
           ))}
         </ul>
       )}
 
-      <div className="rounded-xl border border-line bg-white p-5">
+      <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-semibold">Month by month</h3>
+          <h3 className="font-semibold">{t.report.monthly}</h3>
           <p className="flex gap-4 text-xs text-muted">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-trail" /> Income
+              <span className="h-2.5 w-2.5 rounded-full bg-trail" /> {t.report.income}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-ink/70" /> Rent, utilities and debt
+              <span className="h-2.5 w-2.5 rounded-full bg-ink/60" /> {t.report.outgoing}
             </span>
           </p>
         </div>
-        <div className="mt-4 space-y-3">
+        <div className="mt-5 space-y-3.5">
           {report.monthly.map((m) => {
             const out = m.rent + m.utilities + m.loanPayments;
             return (
-              <div key={m.month} className="grid grid-cols-[5.5rem_1fr] items-center gap-3 text-sm">
-                <span className="text-muted">{monthLabel(m.month)}</span>
+              <div key={m.month} className="grid grid-cols-[3.5rem_1fr] items-center gap-3 text-sm sm:grid-cols-[5.5rem_1fr]">
+                <span className="text-muted capitalize" title={monthLabel(m.month, locale)}>
+                  <span className="sm:hidden">{monthShort(m.month, locale)}</span>
+                  <span className="hidden sm:inline">{monthLabel(m.month, locale)}</span>
+                </span>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="h-2.5 rounded-sm bg-trail" style={{ width: `${(m.income / maxBar) * 82}%` }} />
-                    <span className="tabular text-xs">{money(m.income, currency)}</span>
+                    <div className="h-2.5 rounded-full bg-trail" style={{ width: `${(m.income / maxBar) * 72}%` }} />
+                    <span className="tabular text-xs">{money(m.income, currency, locale)}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="h-2.5 rounded-sm bg-ink/70" style={{ width: `${(out / maxBar) * 82}%` }} />
-                    <span className="tabular text-xs">{money(out, currency)}</span>
+                    <div className="h-2.5 rounded-full bg-ink/60" style={{ width: `${(out / maxBar) * 72}%` }} />
+                    <span className="tabular text-xs text-muted">{money(out, currency, locale)}</span>
                   </div>
                 </div>
               </div>
             );
           })}
         </div>
-        <p className="mt-4 text-xs text-muted">
-          Engine v{report.engineVersion}. Window {monthLabel(report.window.from)} to {monthLabel(report.window.to)}, computed as of{" "}
-          {report.asOf}.
+        <p className="mt-5 text-xs text-muted">
+          {t.report.footer(report.engineVersion, monthLabel(report.window.from, locale), monthLabel(report.window.to, locale), report.asOf)}
         </p>
       </div>
     </div>

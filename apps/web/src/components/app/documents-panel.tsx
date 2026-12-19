@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
+import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
-import { DOC_KIND_LABEL } from "@/lib/fields";
 
 export interface DocItem {
   id: string;
@@ -17,11 +17,12 @@ export interface DocItem {
 }
 
 const SAMPLES = [
-  { file: "/samples/synthetic-electricity-history-2026.png", kind: "utility_bill", label: "Electricity payment history" },
-  { file: "/samples/synthetic-phone-history-2026.png", kind: "utility_bill", label: "Phone payment history" },
-];
+  { file: "/samples/synthetic-electricity-history-2026.png", kind: "utility_bill", key: "electricity" },
+  { file: "/samples/synthetic-phone-history-2026.png", kind: "utility_bill", key: "phone" },
+] as const;
 
 export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[]; aiConfigured: boolean; maxDocs: number }) {
+  const t = useT();
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState("wallet_statement");
@@ -30,14 +31,14 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
   const [, startTransition] = useTransition();
 
   async function upload(file: File, k: string, label: string) {
-    setBusy(`Reading "${label}" with AI. This can take up to a minute.`);
+    setBusy(t.documents.reading(label));
     setMessage(null);
     try {
       const form = new FormData();
       form.set("file", file);
       form.set("kind", k);
       const r = await api<{ warnings: string[] }>("/api/documents", { method: "POST", body: form });
-      setMessage({ tone: "ok", text: r.warnings.length ? `Added, with notes: ${r.warnings.join(" ")}` : "Added. Your report was recomputed." });
+      setMessage({ tone: "ok", text: r.warnings.length ? t.documents.addedNotes(r.warnings.join(" ")) : t.documents.added });
       startTransition(() => router.refresh());
     } catch (e) {
       setMessage({ tone: "error", text: (e as Error).message });
@@ -50,12 +51,12 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
 
   async function uploadSample(s: (typeof SAMPLES)[number]) {
     const blob = await (await fetch(s.file)).blob();
-    await upload(new File([blob], s.file.split("/").pop()!, { type: "image/png" }), s.kind, s.label);
+    await upload(new File([blob], s.file.split("/").pop()!, { type: "image/png" }), s.kind, t.documents.samples[s.key]);
   }
 
   async function remove(d: DocItem) {
-    if (!confirm(`Remove "${d.title}" and everything extracted from it?`)) return;
-    setBusy("Removing...");
+    if (!confirm(t.documents.confirmRemove(d.title))) return;
+    setBusy(t.documents.removing);
     try {
       await api(`/api/documents/${d.id}`, { method: "DELETE" });
       startTransition(() => router.refresh());
@@ -70,47 +71,47 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
 
   return (
     <div className="space-y-5">
-      <ul className="divide-y divide-line rounded-xl border border-line bg-white">
+      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
         {docs.map((d) => (
-          <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+          <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 text-sm">
             <div>
               <p className="font-medium">
                 {d.title}
-                {d.isSynthetic && <span className="ml-2 rounded bg-warn-bg px-1.5 py-0.5 text-[11px] font-medium text-warn">synthetic</span>}
+                {d.isSynthetic && <span className="ml-2 rounded-full bg-warn-bg px-2 py-0.5 text-[11px] font-medium text-warn">{t.common.syntheticShort}</span>}
               </p>
               <p className="text-xs text-muted">
-                {DOC_KIND_LABEL[d.kind] ?? d.kind} ·{" "}
+                {t.kinds[d.kind] ?? d.kind}:{" "}
                 {d.status === "failed" ? (
-                  <span className="text-warn">Not used: {d.errorMessage}</span>
+                  <span className="text-warn">
+                    {t.documents.notUsed} {d.errorMessage}
+                  </span>
                 ) : (
-                  `${d.transactionCount} transaction(s), ${d.billCount} bill(s)`
+                  t.documents.counts(d.transactionCount, d.billCount)
                 )}
               </p>
             </div>
-            <button onClick={() => remove(d)} disabled={!!busy} className="text-xs font-medium text-muted hover:text-ink disabled:opacity-50">
-              Remove
+            <button onClick={() => remove(d)} disabled={!!busy} className="rounded-full px-3 py-1 text-xs font-medium text-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-50">
+              {t.documents.remove}
             </button>
           </li>
         ))}
-        {docs.length === 0 && <li className="px-4 py-6 text-center text-sm text-muted">No documents yet.</li>}
+        {docs.length === 0 && <li className="px-5 py-6 text-center text-sm text-muted">{t.documents.none}</li>}
       </ul>
 
-      <div className="rounded-xl border border-dashed border-line bg-white p-5">
-        <h3 className="font-semibold">Add a document</h3>
+      <div className="rounded-2xl border-2 border-dashed border-line bg-surface p-5 sm:p-6">
+        <h3 className="font-semibold">{t.documents.add}</h3>
         {!aiConfigured ? (
-          <p className="mt-2 text-sm text-muted">AI reading is not configured on this deployment yet, so new uploads are disabled. The report above uses the synthetic documents.</p>
+          <p className="mt-2 text-sm text-muted">{t.documents.aiOff}</p>
         ) : full ? (
-          <p className="mt-2 text-sm text-muted">You reached the limit of {maxDocs} documents. Remove one to add another.</p>
+          <p className="mt-2 text-sm text-muted">{t.documents.full(maxDocs)}</p>
         ) : (
           <>
-            <p className="mt-1 text-sm text-muted">
-              PDF or image, up to 8 MB. AI reads dates, amounts and categories; names are replaced by a one-way code and the file itself is not kept.
-            </p>
+            <p className="mt-1 text-sm text-muted">{t.documents.help}</p>
             <div className="mt-4 flex flex-wrap items-end gap-3">
               <label className="text-sm">
-                <span className="mb-1 block font-medium">Document type</span>
-                <select value={kind} onChange={(e) => setKind(e.target.value)} className="rounded-lg border border-line bg-white px-3 py-2">
-                  {Object.entries(DOC_KIND_LABEL).map(([k, v]) => (
+                <span className="mb-1 block font-medium">{t.documents.type}</span>
+                <select value={kind} onChange={(e) => setKind(e.target.value)} className="rounded-xl border border-line bg-surface px-3 py-2">
+                  {Object.entries(t.kinds).map(([k, v]) => (
                     <option key={k} value={k}>
                       {v}
                     </option>
@@ -126,20 +127,20 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
                   const f = e.target.files?.[0];
                   if (f) void upload(f, kind, f.name);
                 }}
-                className="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
+                className="text-sm file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-inverse file:px-4 file:py-2 file:text-sm file:font-semibold file:text-on-inverse"
               />
             </div>
             <div className="mt-4 border-t border-line pt-4">
-              <p className="text-sm font-medium">No document at hand? Try a synthetic sample:</p>
+              <p className="text-sm font-medium">{t.documents.samplesTitle}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {SAMPLES.map((s) => (
                   <button
                     key={s.file}
                     onClick={() => void uploadSample(s)}
                     disabled={!!busy}
-                    className="rounded-lg border border-line px-3 py-1.5 text-sm hover:border-trail disabled:opacity-50"
+                    className="rounded-full border border-line px-3.5 py-1.5 text-sm transition-colors hover:border-trail disabled:opacity-50"
                   >
-                    {s.label}
+                    {t.documents.samples[s.key]}
                   </button>
                 ))}
               </div>

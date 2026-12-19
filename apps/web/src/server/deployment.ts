@@ -11,6 +11,3 @@ import "server-only";
 export function sandboxEnabled(): boolean {
   return !(process.env.VERCEL && !process.env.DATABASE_URL);
 }
-
-export const SANDBOX_OFFLINE_NOTE =
-  "The interactive sandbox is offline on this deployment until its database is connected. The read-only report shows the same engine output.";

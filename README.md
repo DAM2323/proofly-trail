@@ -37,12 +37,14 @@ People who pay rent and bills on time and get paid every month through digital w
 | AI extraction (Gemini adapter behind a provider interface), validation, hashing and redaction | Built, unit tested with a fake provider. Needs `GEMINI_API_KEY` on the deployment to run live |
 | AI explainer with a grounding check on every number | Built, unit tested. Needs `GEMINI_API_KEY` |
 | One-click demo sandbox, documents, versioned reports, share links, lender console, decisions, disputes, activity log, print to PDF | Built, end-to-end tested on embedded PGlite and on PostgreSQL 16 |
+| English and Spanish interface (switch on every page, `/en` and `/es` routes), light, dark and device themes, AI explainer answers in the page language | Built, end-to-end tested in both languages |
 | Interactive sandbox on the public demo | Not yet: it needs `DATABASE_URL` and the secrets in Vercel. Until then the live site offers the read-only report (see Limits) |
 
 ## Architecture
 
 ```
-apps/web/          Next.js 16 app: landing, person's dashboard (/app), lender console (/l/<token>), API routes
+apps/web/          Next.js 16 app under /en and /es: landing, person's dashboard (/app), lender console (/l/<token>), API routes
+                   src/i18n holds the English and Spanish dictionaries; src/proxy.ts adds the language prefix
 packages/engine/   Pure rules engine: report, what-if suggestions, loan maths. No I/O.
 packages/extract/  AiProvider interface, Gemini adapter, extraction schema, privacy helpers, explainer agent
 packages/store/    Repo: the only data access layer, over Postgres (DATABASE_URL) or embedded PGlite
@@ -115,7 +117,7 @@ Required by the GenHacks rules. This list is kept current.
 - **Zod**: validation of AI output
 - **postgres** (postgres.js) and **PGlite**: database drivers
 - **Vitest** and **Playwright**: tests
-- **Geist** font (via `next/font`); **Pillow** with **DejaVu Sans** to draw the synthetic sample documents
+- **Inter** font (via `next/font`); **Pillow** with **DejaVu Sans** to draw the synthetic sample documents; `scripts/make_topo.py` draws the contour-line background (no randomness)
 - **Vercel**: hosting
 - **Google Gemini API**: document extraction and the explainer agent
 - **Claude Code** (Anthropic): AI coding assistant used to write code and documentation

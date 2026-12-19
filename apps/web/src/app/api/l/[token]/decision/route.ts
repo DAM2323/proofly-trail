@@ -50,6 +50,6 @@ export async function POST(req: Request, ctx: RouteContext<"/api/l/[token]/decis
     });
     return Response.json({ id });
   } catch (err) {
-    return errorResponse(err);
+    return errorResponse(err, req);
   }
 }

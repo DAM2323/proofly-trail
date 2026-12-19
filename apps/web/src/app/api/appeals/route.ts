@@ -18,6 +18,6 @@ export async function POST(req: Request) {
     await repo.audit({ actor: `user:${user.id}`, action: "appeal.created", userId: user.id, targetId: body.reportId, detail: { field: body.field } });
     return Response.json({ id });
   } catch (err) {
-    return errorResponse(err);
+    return errorResponse(err, req);
   }
 }

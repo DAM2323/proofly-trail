@@ -1,0 +1,195 @@
+import { computeReport } from "@proofly/engine";
+import { LUCIA } from "@proofly/demo-data";
+import Image from "next/image";
+import Link from "next/link";
+import { PaymentTrail, type TrailRow } from "@/components/landing/payment-trail";
+import { NavLink, SiteHeader } from "@/components/site-header";
+import { StartDemoButton } from "@/components/start-demo";
+import { getT } from "@/i18n/server";
+import { monthLabel, monthShort } from "@/lib/format";
+import { sandboxEnabled } from "@/server/deployment";
+
+const ROW_KINDS = ["rent", "electricity", "water", "phone"] as const;
+const DAY = 86_400_000;
+
+/** Lucía's bills laid out by month, judged with the engine's own grace period. */
+function trailData() {
+  const report = computeReport(LUCIA.input);
+  const months = report.monthly.map((m) => m.month);
+  const grace = report.params.graceDays;
+  let onTime = 0;
+  let total = 0;
+  const rows: TrailRow[] = ROW_KINDS.map((kind) => ({
+    kind,
+    cells: months.map((month) => {
+      const bill = LUCIA.input.billPayments.find((b) => b.kind === kind && b.dueDate.startsWith(month));
+      if (!bill) return "none";
+      total += 1;
+      const late = !bill.paidDate || Date.parse(bill.paidDate) - Date.parse(bill.dueDate) > grace * DAY;
+      if (!late) onTime += 1;
+      return late ? "late" : "on_time";
+    }),
+  }));
+  return { report, months, rows, onTime, total };
+}
+
+export default async function Home() {
+  const { t, locale } = await getT();
+  const { report, months, rows, onTime, total } = trailData();
+  const sandbox = sandboxEnabled();
+
+  return (
+    <main>
+      <SiteHeader>
+        <NavLink href="#how">{t.common.nav.how}</NavLink>
+        <NavLink href={`/${locale}/demo`}>{t.common.nav.demo}</NavLink>
+        {sandbox && <NavLink href={`/${locale}/app`}>{t.common.nav.app}</NavLink>}
+      </SiteHeader>
+
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <div className="topo pointer-events-none absolute inset-0 opacity-[0.13] dark:opacity-[0.16]" aria-hidden />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-20">
+          <div>
+            <h1 className="max-w-[14ch] text-[2.75rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.5rem]">{t.landing.title}</h1>
+            <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-ink/75">{t.landing.lead}</p>
+            <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
+              {sandbox ? (
+                <>
+                  <StartDemoButton />
+                  <Link href={`/${locale}/demo`} className="text-sm font-medium text-ink/80 underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-trail">
+                    {t.cta.readOnly}
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href={`/${locale}/demo`}
+                  className="inline-flex items-center gap-2 rounded-full bg-inverse px-6 py-3.5 text-sm font-semibold text-on-inverse shadow-sm transition-transform hover:-translate-y-0.5"
+                >
+                  {t.cta.seeDemo}
+                </Link>
+              )}
+            </div>
+            <p className="mt-4 max-w-[52ch] text-sm text-muted">{sandbox ? t.landing.demoNote : t.cta.sandboxOffline}</p>
+          </div>
+
+          <PaymentTrail
+            months={months.map((m) => monthShort(m, locale))}
+            monthTitles={months.map((m) => monthLabel(m, locale))}
+            rows={rows}
+            onTime={onTime}
+            total={total}
+            quota={report.affordableQuota}
+            income={report.monthlyIncome}
+            currency={LUCIA.currency}
+            locale={locale}
+          />
+        </div>
+      </section>
+
+      {/* What goes in */}
+      <section className="border-y border-line bg-surface">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.1fr]">
+          <div>
+            <h2 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{t.landing.inputs.title}</h2>
+            <p className="mt-4 max-w-[52ch] leading-relaxed text-ink/75">{t.landing.inputs.body}</p>
+            <p className="mt-6 flex max-w-[52ch] gap-3 rounded-2xl bg-mint/70 p-4 text-sm leading-relaxed text-ink/85">
+              <svg viewBox="0 0 20 20" className="mt-0.5 h-5 w-5 shrink-0 text-trail-dark" aria-hidden>
+                <path d="M10 2l6 2.5v4.6c0 4-2.6 7-6 8.9-3.4-1.9-6-4.9-6-8.9V4.5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                <path d="M7.2 10l2 2 3.8-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {t.landing.inputs.privacy}
+            </p>
+          </div>
+          <div className="relative mx-auto w-full max-w-xl pb-10 pr-10">
+            <Image
+              src="/samples/synthetic-electricity-history-2026.png"
+              alt={t.landing.inputs.imageAlt(t.landing.inputs.samples.electricity)}
+              width={1200}
+              height={900}
+              sizes="(min-width: 1024px) 520px, 90vw"
+              className="relative z-10 w-full -rotate-2 rounded-2xl border border-line shadow-[0_24px_48px_-24px_rgba(15,23,42,0.45)]"
+            />
+            <Image
+              src="/samples/synthetic-phone-history-2026.png"
+              alt={t.landing.inputs.imageAlt(t.landing.inputs.samples.phone)}
+              width={1200}
+              height={900}
+              sizes="(min-width: 1024px) 420px, 70vw"
+              className="absolute bottom-0 right-0 z-20 w-[62%] rotate-3 rounded-2xl border border-line shadow-[0_24px_48px_-20px_rgba(15,23,42,0.5)]"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* How it works: a real sequence, so it is numbered and drawn as a trail */}
+      <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8">
+        <h2 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{t.landing.how.title}</h2>
+        <ol className="relative mt-12 grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+          {t.landing.how.steps.map((s, i) => (
+            <li key={s.title} className="relative pl-14">
+              <span className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-full border-2 border-trail bg-paper text-sm font-bold text-trail-dark tabular">
+                {i + 1}
+              </span>
+              {i < t.landing.how.steps.length - 1 && (
+                <span className="absolute left-[19px] top-11 h-[calc(100%-0.5rem)] border-l-2 border-dotted border-trail/50 md:hidden" aria-hidden />
+              )}
+              <h3 className="text-lg font-semibold tracking-[-0.01em]">{s.title}</h3>
+              <p className="mt-1.5 max-w-[40ch] text-[0.95rem] leading-relaxed text-ink/70">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* What the lender sees */}
+      <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
+        <div className="overflow-hidden rounded-[28px] bg-inverse text-on-inverse dark:border dark:border-line dark:bg-raised dark:text-ink">
+          <div className="grid gap-10 p-8 sm:p-12 lg:grid-cols-[1fr_1fr_1fr]">
+            <h2 className="text-2xl font-bold leading-tight tracking-[-0.03em] sm:text-3xl">{t.landing.lender.title}</h2>
+            <div>
+              <p className="text-sm font-semibold text-trail">{t.landing.lender.sees}</p>
+              <ul className="mt-3 space-y-3">
+                {t.landing.lender.seesItems.map((x) => (
+                  <li key={x} className="flex gap-3 leading-snug">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-trail" aria-hidden />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="text-sm font-semibold opacity-60">{t.landing.lender.never}</p>
+              <ul className="mt-3 space-y-3">
+                {t.landing.lender.neverItems.map((x) => (
+                  <li key={x} className="flex gap-3 leading-snug opacity-80">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full border border-current" aria-hidden />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Positioning and closing call to action */}
+      <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
+        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div>
+            <h2 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{t.landing.side.title}</h2>
+            <p className="mt-4 max-w-[62ch] leading-relaxed text-ink/75">{t.landing.side.body}</p>
+          </div>
+          <div>
+            {sandbox ? (
+              <StartDemoButton />
+            ) : (
+              <Link href={`/${locale}/demo`} className="inline-flex rounded-full bg-inverse px-6 py-3.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5">
+                {t.cta.seeDemo}
+              </Link>
+            )}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

@@ -1,26 +1,196 @@
 @import "tailwindcss";
 
-/* Brand palette from the Proofly Trail brand sheet. */
+/* Dark mode follows a class on <html>, set before paint by the theme script. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Brand palette (Proofly Trail brand sheet: ink #0F172A, trail #00BA88, mint #D1FAE5)
+ * expressed as semantic tokens so one set of classes works in light and dark.
+ */
+:root {
+  --paper: #f4f7f5;
+  --surface: #ffffff;
+  --raised: #eef3f0;
+  --ink: #0f172a;
+  --muted: #56665f;
+  --line: #dbe4df;
+  --trail: #00ba88;
+  --trail-dark: #00795a;
+  --mint: #d6f5e8;
+  --warn: #b45309;
+  --warn-bg: #fdf0da;
+  --inverse: #0f172a;
+  --on-inverse: #ffffff;
+  --topo: #00ba88;
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #07110e;
+  --surface: #0d1a16;
+  --raised: #12231e;
+  --ink: #e4eeea;
+  --muted: #8da49c;
+  --line: #1d302a;
+  --trail: #1fd3a0;
+  --trail-dark: #5be3ba;
+  --mint: #0d3428;
+  --warn: #f2a65a;
+  --warn-bg: #2a1c0b;
+  --inverse: #e4eeea;
+  --on-inverse: #07110e;
+  --topo: #1fd3a0;
+  color-scheme: dark;
+}
+
 @theme inline {
-  --color-ink: #0f172a;
-  --color-trail: #00ba88;
-  --color-trail-dark: #00936b;
-  --color-mint: #d1fae5;
-  --color-paper: #f8fafc;
-  --color-line: #e2e8f0;
-  --color-muted: #64748b;
-  --color-warn: #b45309;
-  --color-warn-bg: #fef3c7;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-trail: var(--trail);
+  --color-trail-dark: var(--trail-dark);
+  --color-mint: var(--mint);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  /* Inter's single-storey a and open digits give the text a less default look. */
+  font-feature-settings: "cv11", "ss01", "ss03";
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--mint);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--trail);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Topographic contour background, tinted by the theme. */
+.topo {
+  background-color: var(--topo);
+  -webkit-mask: url("/brand/topo.svg") center / cover no-repeat;
+  mask: url("/brand/topo.svg") center / cover no-repeat;
+}
+
+/* ---- The one orchestrated moment: the payment trail in the hero ---- */
+@keyframes stamp {
+  0% {
+    transform: scale(0.2) rotate(-25deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.18) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.stamp {
+  animation: stamp 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 250ms);
+}
+
+.trail-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.9s cubic-bezier(0.45, 0, 0.2, 1) 0.2s forwards;
+}
+
+.rise {
+  animation: rise 0.5s ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp,
+  .trail-path,
+  .rise {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  body {
+    transition: none;
+  }
+}
+
+@media print {
+  :root,
+  .dark {
+    --paper: #ffffff;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #dbe4df;
+  }
+}
+
+/* Range sliders: track filled by an inline gradient, round thumb in the brand color. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  width: 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 3px solid var(--trail);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  transition: transform 0.15s ease;
+}
+input[type="range"]::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 3px solid var(--trail);
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.15);
 }

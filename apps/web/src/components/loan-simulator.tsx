@@ -2,25 +2,24 @@
 
 import { maxPrincipal, simulateLoan } from "@proofly/engine";
 import { useId, useState } from "react";
-import { money, pct } from "@/lib/format";
+import { useLocale, useT } from "@/i18n/client";
+import { money, num, pct } from "@/lib/format";
 
 interface Props {
   affordableQuota: number;
   currency: string;
 }
 
-function Field(props: { label: string; value: number; min: number; max: number; step: number; suffix?: string; onChange: (v: number) => void }) {
+function Field(props: { label: string; value: number; display: string; min: number; max: number; step: number; onChange: (v: number) => void }) {
   const id = useId();
+  const fill = ((props.value - props.min) / (props.max - props.min)) * 100;
   return (
     <div>
       <div className="flex items-baseline justify-between">
         <label htmlFor={id} className="text-sm font-medium">
           {props.label}
         </label>
-        <span className="tabular text-sm font-semibold">
-          {props.value.toLocaleString("en-US")}
-          {props.suffix}
-        </span>
+        <span className="tabular text-sm font-semibold">{props.display}</span>
       </div>
       <input
         id={id}
@@ -30,54 +29,64 @@ function Field(props: { label: string; value: number; min: number; max: number; 
         step={props.step}
         value={props.value}
         onChange={(e) => props.onChange(Number(e.target.value))}
-        className="mt-2 w-full accent-trail"
+        className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full accent-trail"
+        style={{ background: `linear-gradient(to right, var(--trail) ${fill}%, var(--line) ${fill}%)` }}
       />
     </div>
   );
 }
 
 export function LoanSimulator({ affordableQuota, currency }: Props) {
+  const t = useT();
+  const locale = useLocale();
   const [principal, setPrincipal] = useState(3000);
   const [termMonths, setTerm] = useState(12);
   const [annualRatePct, setRate] = useState(30);
 
   const sim = simulateLoan({ principal, termMonths, annualRatePct }, affordableQuota);
   const ceiling = maxPrincipal(affordableQuota, annualRatePct, termMonths);
+  const usage = Math.min(1, sim.quotaUsage ?? 0);
 
   return (
-    <div className="grid gap-8 sm:grid-cols-2">
-      <div className="space-y-5">
-        <Field label="Amount" value={principal} min={500} max={20000} step={100} onChange={setPrincipal} />
-        <Field label="Term" value={termMonths} min={3} max={48} step={1} suffix=" months" onChange={setTerm} />
-        <Field label="Annual rate (nominal)" value={annualRatePct} min={0} max={80} step={1} suffix="%" onChange={setRate} />
-        <p className="text-xs text-muted">Fixed installments, interest compounded monthly. Fees and taxes are not included.</p>
+    <div className="grid gap-8 md:grid-cols-[1fr_1.05fr]">
+      <div className="space-y-6">
+        <Field label={t.simulator.amount} value={principal} display={money(principal, currency, locale)} min={500} max={20000} step={100} onChange={setPrincipal} />
+        <Field label={t.simulator.term} value={termMonths} display={`${termMonths}${t.simulator.monthsSuffix}`} min={3} max={48} step={1} onChange={setTerm} />
+        <Field label={t.simulator.rate} value={annualRatePct} display={`${num(annualRatePct, locale)}%`} min={0} max={80} step={1} onChange={setRate} />
+        <p className="text-xs leading-relaxed text-muted">{t.simulator.note}</p>
       </div>
-      <div className="rounded-xl border border-line bg-paper p-5">
-        <p className="text-sm text-muted">Monthly installment</p>
-        <p className="tabular mt-1 text-3xl font-bold">{money(sim.monthlyInstallment, currency)}</p>
+      <div className="rounded-2xl border border-line bg-raised p-5 sm:p-6">
+        <p className="text-sm text-muted">{t.simulator.installment}</p>
+        <p className="tabular mt-1 text-4xl font-bold tracking-[-0.03em]">{money(sim.monthlyInstallment, currency, locale)}</p>
+        {/* How much of the affordable installment this loan uses; it changes color as soon as it no longer fits. */}
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-line" aria-hidden>
+          <div
+            className={`h-full rounded-full transition-[width,background-color] duration-300 ${sim.fitsQuota ? "bg-trail" : "bg-warn"}`}
+            style={{ width: `${usage * 100}%` }}
+          />
+        </div>
         <p
-          className={`mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-            sim.fitsQuota ? "bg-mint text-trail-dark" : "bg-warn-bg text-warn"
-          }`}
+          role="status"
+          className={`mt-3 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${sim.fitsQuota ? "bg-mint text-trail-dark" : "bg-warn-bg text-warn"}`}
         >
-          {sim.fitsQuota ? "Fits the affordable installment" : "Above the affordable installment"}
+          {sim.fitsQuota ? t.simulator.fits : t.simulator.above}
         </p>
         <dl className="mt-5 space-y-2 text-sm">
-          <div className="flex justify-between">
-            <dt className="text-muted">Share of affordable installment</dt>
-            <dd className="tabular font-medium">{pct(sim.quotaUsage)}</dd>
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted">{t.simulator.share}</dt>
+            <dd className="tabular font-medium">{pct(sim.quotaUsage, locale)}</dd>
           </div>
-          <div className="flex justify-between">
-            <dt className="text-muted">Total interest</dt>
-            <dd className="tabular font-medium">{money(sim.totalInterest, currency)}</dd>
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted">{t.simulator.interest}</dt>
+            <dd className="tabular font-medium">{money(sim.totalInterest, currency, locale)}</dd>
           </div>
-          <div className="flex justify-between">
-            <dt className="text-muted">Total paid</dt>
-            <dd className="tabular font-medium">{money(sim.totalPaid, currency)}</dd>
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted">{t.simulator.paid}</dt>
+            <dd className="tabular font-medium">{money(sim.totalPaid, currency, locale)}</dd>
           </div>
-          <div className="flex justify-between border-t border-line pt-2">
-            <dt className="text-muted">Largest amount that fits at this term and rate</dt>
-            <dd className="tabular font-semibold">{money(ceiling, currency)}</dd>
+          <div className="flex justify-between gap-4 border-t border-line pt-3">
+            <dt className="text-muted">{t.simulator.ceiling}</dt>
+            <dd className="tabular font-semibold">{money(ceiling, currency, locale)}</dd>
           </div>
         </dl>
       </div>

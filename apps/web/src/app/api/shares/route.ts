@@ -26,6 +26,6 @@ export async function POST(req: Request) {
     await repo.audit({ actor: `user:${user.id}`, action: "report.shared", userId: user.id, targetId: body.reportId, detail: { lender: lender.name, days } });
     return Response.json({ shareId, url: new URL(`/l/${token}`, req.url).toString(), expiresAt: expiresAt.toISOString() });
   } catch (err) {
-    return errorResponse(err);
+    return errorResponse(err, req);
   }
 }

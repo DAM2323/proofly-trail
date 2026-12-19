@@ -14,6 +14,6 @@ export async function DELETE(req: Request, ctx: RouteContext<"/api/documents/[id
     await regenerateReport(repo, user);
     return Response.json({ ok: true });
   } catch (err) {
-    return errorResponse(err);
+    return errorResponse(err, req);
   }
 }

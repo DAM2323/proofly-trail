@@ -39,4 +39,12 @@ describe("explainer agent", () => {
     const prompt = (p.generateJson as ReturnType<typeof vi.fn>).mock.calls[0]![0].prompt as string;
     expect(prompt).not.toMatch(/counterparty|occurredOn|label/i);
   });
+
+  it("asks for Spanish when requested, keeping the same grounding rules", async () => {
+    const p = provider({ summary: "Puedes pagar 597.61 al mes.", steps: [] });
+    await coachMessage(p, { ...input, affordableQuota: 597.61 }, "es");
+    const system = (p.generateJson as ReturnType<typeof vi.fn>).mock.calls[0]![0].system as string;
+    expect(system).toMatch(/Spanish/);
+    expect(system).toMatch(/decimal separator/);
+  });
 });

@@ -29,13 +29,21 @@ export class CoachGroundingError extends Error {
   }
 }
 
-const SYSTEM = `You are the explainer inside Proofly Trail, a tool that helps people without a credit history understand an affordability report built from their own bills and income.
-Write for the person the report is about, in plain, warm, concise English (second person).
+export type CoachLanguage = "en" | "es";
+
+const LANGUAGE: Record<CoachLanguage, string> = {
+  en: "plain, warm, concise English (second person)",
+  es: "plain, warm, concise Latin American Spanish, addressing the person as \"tú\"",
+};
+
+const system = (language: CoachLanguage) => `You are the explainer inside Proofly Trail, a tool that helps people without a credit history understand an affordability report built from their own bills and income.
+Write for the person the report is about, in ${LANGUAGE[language]}.
 Rules:
 - Use only the figures given in the input. Never compute, estimate or invent a new number, percentage or date.
 - Base every step on the "suggestions" list; you may reorder or merge them, never add new financial advice.
 - Do not promise that any lender will approve a loan. Do not recommend specific lenders or products.
 - Proofly Trail is not a lender and not a credit bureau; the installment is an estimate.
+- Write every number exactly as it appears in the input: a dot as the decimal separator and no thousands separator.
 Return JSON: {"summary": string (2 or 3 sentences), "steps": [{"title": string, "why": string}] (at most 5)}.`;
 
 /** Every number a model may legitimately mention, in the forms it is likely to write them. */
@@ -75,8 +83,12 @@ export function checkGrounding(output: CoachOutput, input: CoachInput): void {
  * deterministic suggestions. The output is schema-validated and checked so that
  * it cannot introduce figures that the rules engine did not produce.
  */
-export async function coachMessage(provider: AiProvider, input: CoachInput): Promise<CoachOutput & { provider: string; model: string }> {
-  const raw = await provider.generateJson({ system: SYSTEM, prompt: `Input:\n${JSON.stringify(input, null, 2)}` });
+export async function coachMessage(
+  provider: AiProvider,
+  input: CoachInput,
+  language: CoachLanguage = "en",
+): Promise<CoachOutput & { provider: string; model: string }> {
+  const raw = await provider.generateJson({ system: system(language), prompt: `Input:\n${JSON.stringify(input, null, 2)}` });
   const parsed = CoachOutputSchema.parse(raw);
   checkGrounding(parsed, input);
   return { ...parsed, provider: provider.id, model: provider.model };

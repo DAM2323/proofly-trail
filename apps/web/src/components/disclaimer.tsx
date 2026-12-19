@@ -1,9 +1,6 @@
-export function Disclaimer({ className = "" }: { className?: string }) {
-  return (
-    <p className={`text-xs leading-relaxed text-muted ${className}`}>
-      Proofly Trail is not a lender and not a credit bureau. It does not report to bureaus or offer credit. The
-      affordability estimate is computed by transparent rules from documents the user provides; it is not a regulated
-      credit score.
-    </p>
-  );
+import { getT } from "@/i18n/server";
+
+export async function Disclaimer({ className = "" }: { className?: string }) {
+  const { t } = await getT();
+  return <p className={`text-xs leading-relaxed text-muted ${className}`}>{t.common.disclaimer}</p>;
 }

@@ -43,12 +43,12 @@ Proofly Trail is not a lender and not a credit bureau. It does not report to bur
 
 ## How we built it
 - Monorepo with npm workspaces, all TypeScript.
-- `apps/web`: Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS 4. Person's dashboard, lender console and API route handlers. Deployed on Vercel.
+- `apps/web`: Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS 4. Person's dashboard, lender console and API route handlers, in English and Spanish (`/en`, `/es`) with light, dark and device themes. The hero shows the demo persona's real bill history as computed by the engine. Deployed on Vercel.
 - `packages/engine`: pure, deterministic rules engine with 48 unit tests, including inputs that must be rejected. Every parameter is stored with the report. The same engine powers the what-if suggestions and the loan simulator.
 - `packages/extract`: a provider-agnostic `AiProvider` interface with a small REST adapter for the Google Gemini API. Extraction output is validated with Zod; names are replaced with a keyed HMAC-SHA256 hash and redacted. The explainer agent receives only aggregated figures and its answer goes through a grounding check that rejects any number the engine did not produce.
 - `packages/store`: one SQL repository over Postgres (postgres.js) or embedded PGlite, so the same code runs on a real database and in memory. Tests run on both.
 - Synthetic demo persona and synthetic sample documents drawn with Pillow from the same data.
-- End-to-end tests with Playwright cover the full flow: sandbox, upload, explain, share, dispute, lender decision, revoke, and isolation between visitors.
+- End-to-end tests with Playwright cover the full flow: sandbox, upload, explain, share, dispute, lender decision, revoke, and isolation between visitors, plus a Spanish run.
 
 ## Challenges we ran into
 - **Next.js 16 Cache Components.** The embedded database reads the clock while a page renders, which Next.js flags during prerendering. We moved every database read behind the request (cookies, then `connection()`) inside Suspense boundaries.
@@ -84,7 +84,7 @@ Roadmap, not built:
 Nova Credit, Plaid and credit-builder apps (Kikoff, Self, Wollit) work for lenders or require you to take on a credit line that gets reported to bureaus. Proofly Trail works on the person's side: they own the file, see why each number came out, choose who sees it, and can appeal.
 
 ## Built with
-Next.js, React, TypeScript, Tailwind CSS, Zod, postgres.js, PGlite, PostgreSQL, Vitest, Playwright, Pillow, Geist font, Vercel, Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
+Next.js, React, TypeScript, Tailwind CSS, Zod, postgres.js, PGlite, PostgreSQL, Vitest, Playwright, Pillow, Inter font, Vercel, Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
 TODO: add Supabase if used. TODO: state how the logo was made.
 
 ## Devpost form fields

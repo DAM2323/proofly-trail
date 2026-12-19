@@ -3,7 +3,10 @@ import { computeReport, suggestImprovements, type Report, type Suggestion } from
 import { coachMessage, DOC_KINDS, extractDocument, ExtractionError, type CoachOutput, type DocKind } from "@proofly/extract";
 import { documentsWithData, LUCIA } from "@proofly/demo-data";
 import type { Repo, StoredReport, User } from "@proofly/store";
+import type { Locale } from "@/i18n/config";
+import { suggestionText } from "@/i18n/report-text";
 import { DOC_KIND_LABEL } from "@/lib/fields";
+import { toSpanish } from "./errors-es";
 import { getProvider, getRepo } from "./context";
 import { serverEnv } from "./env";
 
@@ -121,7 +124,7 @@ export interface CoachResult {
 }
 
 /** Deterministic suggestions from the engine, plus the AI explainer's plain-language version when available. */
-export async function coach(repo: Repo, user: User, stored: StoredReport): Promise<CoachResult> {
+export async function coach(repo: Repo, user: User, stored: StoredReport, locale: Locale = "en"): Promise<CoachResult> {
   const input = await repo.engineInput(user.id, stored.report.asOf);
   const suggestions = suggestImprovements(input, stored.report);
   const r: Report = stored.report;
@@ -135,11 +138,13 @@ export async function coach(repo: Repo, user: User, stored: StoredReport): Promi
       affordableQuota: r.affordableQuota,
       monthsAnalysed: r.monthly.length,
       flags: r.flags,
-      suggestions: suggestions.map(({ title, detail, quotaNow, quotaIf }) => ({ title, detail, quotaNow, quotaIf })),
-    });
+      // The model rephrases the suggestions in the page language, so it gets them already in that language.
+      suggestions: suggestions.map((s) => ({ ...suggestionText(s, r, locale), quotaNow: s.quotaNow, quotaIf: s.quotaIf })),
+    }, locale);
     await repo.audit({ actor: `user:${user.id}`, action: "coach.generated", userId: user.id, targetId: stored.id, detail: { provider: ai.provider, model: ai.model } });
     return { suggestions, ai, aiError: null };
   } catch (err) {
-    return { suggestions, ai: null, aiError: err instanceof Error ? err.message : "The AI explainer is unavailable." };
+    const message = err instanceof Error ? err.message : "The AI explainer is unavailable.";
+    return { suggestions, ai: null, aiError: locale === "es" ? toSpanish(message) : message };
   }
 }

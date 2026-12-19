@@ -14,13 +14,13 @@ Hackathon: GenHacks on Devpost. Deadline Sat Dec 26, 2026, 5:00 pm ET (5:00 pm L
 - `packages/engine`: pure, deterministic rules engine. No I/O, no dates from the clock, no randomness. Every tunable number lives in `DEFAULT_PARAMS` and is an assumption.
 - `packages/extract`: AI extraction behind the `AiProvider` interface (Gemini adapter today). Model output is always validated with Zod before use. Counterparty names are HMAC-hashed and redacted from labels and notes before anything is stored.
 - `packages/store`: the only data access layer (`Repo`). Every query that touches a person's data filters by their user id. Runs on Postgres when `DATABASE_URL` is set, otherwise on embedded PGlite in memory.
-- `demo-data`: synthetic personas only, labelled as synthetic. `scripts/make_samples.py` draws the synthetic sample bills in `apps/web/public/samples`.
+- `demo-data`: synthetic personas only, labelled as synthetic. `scripts/make_samples.py` draws the synthetic sample bills in `apps/web/public/samples`; `scripts/make_topo.py` draws `public/brand/topo.svg`.
 - `db/schema.sql`: PostgreSQL schema, the source of truth. After editing it run `npm run schema:sync` (a test fails if the embedded copy drifts).
 - `docs/SUBMISSION.md` (Devpost texts, updated whenever a feature changes) and `docs/PITCH.md` (video script, kept out of the README).
 - `.claude/agents/`: one subagent per role.
 
 ## Rules
-- Everything the jury sees is in English. Never use the em dash character.
+- English is the default for everything the jury sees (code, commits, docs, and the UI at `/en`). The UI also has a Spanish version at `/es`: every interface string lives in `apps/web/src/i18n/en.ts` and `es.ts`, never inline. Never use the em dash character.
 - No invented data or figures. Unsourced figures are marked `TODO: source`; business numbers that are not data are labelled assumptions.
 - No real personal data in the repo. Demo rows have `is_synthetic = true`.
 - Secrets only in `apps/web/.env.local` and Vercel environment variables. Never in code, commits or logs.

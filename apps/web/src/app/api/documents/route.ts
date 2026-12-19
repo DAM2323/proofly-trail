@@ -17,6 +17,6 @@ export async function POST(req: Request) {
     if (file.size > MAX_DOCUMENT_BYTES) throw new UserError("The file is larger than 8 MB.");
     return Response.json(await ingestDocument(user, file, kind));
   } catch (err) {
-    return errorResponse(err);
+    return errorResponse(err, req);
   }
 }

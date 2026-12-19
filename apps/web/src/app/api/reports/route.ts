@@ -12,6 +12,6 @@ export async function POST(req: Request) {
     const stored = await regenerateReport(repo, user);
     return Response.json({ id: stored.id, version: stored.version });
   } catch (err) {
-    return errorResponse(err);
+    return errorResponse(err, req);
   }
 }
