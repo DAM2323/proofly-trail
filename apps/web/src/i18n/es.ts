@@ -38,6 +38,8 @@ export const es: Dict = {
   landing: {
     title: "Tu historial de pagos, verificado.",
     lead: "Pagas el alquiler y tus recibos a tiempo, pero ninguna central de riesgo lo ve. Proofly Trail convierte los recibos y estados de cuenta que ya tienes en un reporte que es tuyo y que tú controlas.",
+    heroAlt: "Un joven en una mesa junto a la ventana al anochecer revisa un recibo en su celular, con un montón de boletas al lado",
+    proof: ["Sin entrar a tu banco", "Sin consulta de crédito", "Tus archivos originales nunca se guardan"],
     demoNote:
       "Sin crear cuenta. La demostración usa una persona sintética.",
     trail: {
@@ -59,7 +61,7 @@ export const es: Dict = {
         { title: "Cobra por entrega", body: "Sus ingresos llegan en muchas transferencias pequeñas, no en una sola boleta.", alt: "Un repartidor sentado en la vereda junto a su bicicleta revisa su celular" },
         { title: "Tiene una tienda", body: "Sus ventas entran por una billetera móvil que ninguna central lee.", alt: "Una comerciante sonríe en la puerta de su tienda de barrio con el celular en la mano" },
       ],
-      aiNote: "Fotos ilustrativas generadas con IA. No muestran a usuarios reales.",
+      aiNote: "Las fotos de esta página son ilustrativas y fueron generadas con IA. No muestran a usuarios reales.",
     },
     inputs: {
       title: "Lo que entra",

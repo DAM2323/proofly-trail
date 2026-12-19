@@ -210,6 +210,19 @@ body {
   animation: drift 22s ease-in-out infinite alternate;
 }
 
+/* Slow settle of the hero photo on load. */
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.hero-zoom {
+  animation: hero-zoom 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
 /* Gentle float for the hero card. */
 @keyframes float {
   50% {
@@ -231,6 +244,7 @@ body {
     stroke-dashoffset: 0;
   }
   .drift,
+  .hero-zoom,
   .float {
     animation: none;
   }

@@ -47,40 +47,62 @@ export default async function Home() {
         {sandbox && <NavLink href={`/${locale}/app`}>{t.common.nav.app}</NavLink>}
       </SiteHeader>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="topo drift pointer-events-none absolute -inset-[6%] opacity-[0.13] dark:opacity-[0.16]" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-20">
-          <div>
-            <h1 className="rise max-w-[14ch] text-[2.75rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.5rem]">{t.landing.title}</h1>
-            <p className="rise mt-6 max-w-[54ch] text-lg leading-relaxed text-ink/75" style={{ "--d": "120ms" } as React.CSSProperties}>
-              {t.landing.lead}
-            </p>
-            <div className="rise mt-9 flex flex-wrap items-center gap-x-5 gap-y-3" style={{ "--d": "240ms" } as React.CSSProperties}>
-              {sandbox ? (
-                <>
-                  <StartDemoButton />
-                  <Link
-                    href={`/${locale}/demo`}
-                    className="text-sm font-medium text-ink/80 underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-trail"
-                  >
-                    {t.cta.readOnly}
-                  </Link>
-                </>
-              ) : (
+      {/* Hero: a full-bleed photo, then the real payment trail overlapping its edge */}
+      <section className="relative isolate overflow-hidden bg-[#0b1411]">
+        <Image src="/people/hero.webp" alt={t.landing.heroAlt} fill priority sizes="100vw" className="hero-zoom -z-20 object-cover object-[68%_center]" />
+        <div
+          className="absolute inset-0 -z-10 bg-gradient-to-b from-black/75 via-black/55 to-black/30 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/45 lg:to-black/0"
+          aria-hidden
+        />
+        <div className="mx-auto flex min-h-[min(78vh,720px)] max-w-6xl flex-col justify-center px-5 pb-36 pt-16 text-white sm:px-8 lg:pb-40">
+          <h1 className="rise max-w-[13ch] text-[2.75rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.75rem]">{t.landing.title}</h1>
+          <p className="rise mt-6 max-w-[48ch] text-lg leading-relaxed text-white/85" style={{ "--d": "120ms" } as React.CSSProperties}>
+            {t.landing.lead}
+          </p>
+          <div className="rise mt-9 flex flex-wrap items-center gap-x-5 gap-y-3" style={{ "--d": "240ms" } as React.CSSProperties}>
+            {sandbox ? (
+              <>
+                <StartDemoButton onPhoto />
                 <Link
                   href={`/${locale}/demo`}
-                  className="inline-flex items-center gap-2 rounded-full bg-inverse px-6 py-3.5 text-sm font-semibold text-on-inverse shadow-sm transition-transform hover:-translate-y-0.5"
+                  className="text-sm font-medium text-white/90 underline decoration-white/40 decoration-2 underline-offset-4 transition-colors hover:decoration-trail"
                 >
-                  {t.cta.seeDemo}
+                  {t.cta.readOnly}
                 </Link>
-              )}
-            </div>
-            <p className="rise mt-4 max-w-[52ch] text-sm text-muted" style={{ "--d": "320ms" } as React.CSSProperties}>
-              {sandbox ? t.landing.demoNote : t.cta.sandboxOffline}
-            </p>
+              </>
+            ) : (
+              <Link
+                href={`/${locale}/demo`}
+                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-900 shadow-sm transition-transform hover:-translate-y-0.5"
+              >
+                {t.cta.seeDemo}
+              </Link>
+            )}
           </div>
-
+          <p className="rise mt-4 max-w-[52ch] text-sm text-white/70" style={{ "--d": "320ms" } as React.CSSProperties}>
+            {sandbox ? t.landing.demoNote : t.cta.sandboxOffline}
+          </p>
+        </div>
+      </section>
+      <div className="relative z-10 mx-auto -mt-28 grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_36rem] lg:items-end">
+        <ul className="order-2 space-y-4 lg:order-1 lg:pb-6">
+          {t.landing.proof.map((x, i) => (
+            <li
+              key={x}
+              data-reveal="left"
+              className="flex items-center gap-3 text-lg font-medium tracking-[-0.01em]"
+              style={{ "--d": `${i * 110}ms` } as React.CSSProperties}
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint text-trail-dark" aria-hidden>
+                <svg viewBox="0 0 20 20" className="h-4 w-4">
+                  <path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              {x}
+            </li>
+          ))}
+        </ul>
+        <div className="rise order-1 w-full lg:order-2" style={{ "--d": "420ms" } as React.CSSProperties}>
           <div className="float">
             <PaymentTrail
               months={months.map((m) => monthShort(m, locale))}
@@ -95,7 +117,7 @@ export default async function Home() {
             />
           </div>
         </div>
-      </section>
+      </div>
 
       {/* Who it is for */}
       <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
