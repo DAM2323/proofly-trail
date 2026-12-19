@@ -13,6 +13,7 @@
     "@proofly/demo-data": "0.1.0",
     "@proofly/engine": "0.1.0",
     "@proofly/extract": "0.1.0",
+    "@proofly/store": "0.1.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
