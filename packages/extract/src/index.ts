@@ -6,3 +6,5 @@ export type { DocumentInput } from "./extract";
 export { hashCounterparty, normalizeName, redactLabel } from "./privacy";
 export { ModelOutputSchema, DOC_KINDS } from "./schema";
 export type { DocKind, ExtractionResult, ModelOutput, SanitizedTransaction } from "./schema";
+export { coachMessage, checkGrounding, CoachGroundingError, CoachOutputSchema } from "./coach";
+export type { CoachInput, CoachOutput } from "./coach";
