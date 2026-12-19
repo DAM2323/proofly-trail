@@ -100,7 +100,7 @@ export const es: Dict = {
       monthly_income: "Ingreso mensual",
       income_stability: "Estabilidad del ingreso",
       payment_compliance: "Recibos pagados a tiempo",
-      affordable_quota: "Cuota que puedes pagar",
+      affordable_quota: "Cuota que puede pagar",
     },
     why: "¿Por qué esta cifra?",
     hide: "Ocultar explicación",
@@ -209,11 +209,6 @@ export const es: Dict = {
     noReportBody: "Inicia la demostración para tener tu propio entorno con una persona sintética. No necesitas cuenta ni datos personales.",
     myReport: "Mi reporte",
     sandboxNote: "Un entorno privado con una persona sintética. Nada de lo que hagas aquí sale de él.",
-    role: {
-      title: "Estás interpretando a Lucía",
-      who: "Lucía es una persona sintética, no una persona real. Es diseñadora gráfica independiente y sus clientes le pagan por una billetera digital. Alquila un cuarto y paga sus propios servicios. Nunca tuvo un préstamo ni una tarjeta de crédito, así que para un prestamista no tiene ningún historial.",
-      next: "En el paso 3 cambias de lado e interpretas al prestamista que recibe su enlace.",
-    },
     ownFile: "Tu expediente, hecho con tus propios documentos.",
     memoryNote: " Este despliegue guarda los datos de prueba en memoria, así que un entorno puede reiniciarse si el servidor se reinicia.",
     print: "Descargar PDF",
@@ -337,14 +332,16 @@ export const es: Dict = {
     file: "Presentar un reclamo",
     filed: "Reclamo presentado. Los prestamistas con un enlace a este reporte lo verán.",
   },
+  demoBar: {
+    label: "Vista de la demo",
+    person: "Lucía, la persona",
+    lender: "El prestamista",
+    personBody: "Lucía es una persona sintética, no una persona real. Es diseñadora independiente, cobra por billetera digital y nunca tuvo un préstamo. Este es su expediente.",
+    lenderBody: (lender: string) => `${lender} recibió el enlace de Lucía. Esta es la consola que usaría su oficial de crédito, el mismo producto visto desde el otro lado.`,
+    needLink: "Crea un enlace para abrir la vista del prestamista.",
+  },
   lender: {
     badge: "Consola del prestamista",
-    role: {
-      title: "Ahora estás interpretando al prestamista",
-      body: (lender: string) =>
-        `Lucía compartió su reporte con ${lender}. Esta es la pantalla que vería un oficial de crédito, con sus cifras y cómo se calculó cada una, nunca sus documentos. Simula un préstamo abajo y luego aprueba, haz una contraoferta o rechaza.`,
-      back: "Volver a la vista de Lucía",
-    },
     opening: "Abriendo el reporte compartido...",
     invalid: "Este enlace ya no es válido",
     invalidBody: "Venció o la persona lo revocó. Pídele un enlace nuevo.",

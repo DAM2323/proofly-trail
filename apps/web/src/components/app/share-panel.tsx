@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { rememberShare } from "@/components/demo-view-bar";
 import { useLocale, useT } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { dateTime } from "@/lib/format";
@@ -16,7 +17,17 @@ export interface ShareItem {
   active: boolean;
 }
 
-export function SharePanel({ reportId, lenders, shares }: { reportId: string; lenders: { id: string; name: string }[]; shares: ShareItem[] }) {
+export function SharePanel({
+  ownerId,
+  reportId,
+  lenders,
+  shares,
+}: {
+  ownerId: string;
+  reportId: string;
+  lenders: { id: string; name: string }[];
+  shares: ShareItem[];
+}) {
   const t = useT();
   const locale = useLocale();
   const fmt = (iso: string) => dateTime(iso, locale);
@@ -36,6 +47,7 @@ export function SharePanel({ reportId, lenders, shares }: { reportId: string; le
     try {
       const r = await api<{ url: string }>("/api/shares", { method: "POST", json: { reportId, lenderId, days } });
       setLink(r.url);
+      rememberShare(ownerId, r.url);
       startTransition(() => router.refresh());
     } catch (e) {
       setError((e as Error).message);
@@ -77,7 +89,11 @@ export function SharePanel({ reportId, lenders, shares }: { reportId: string; le
               ))}
             </select>
           </label>
-          <button onClick={create} disabled={busy || !lenderId} className="rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50">
+          <button
+            onClick={create}
+            disabled={busy || !lenderId}
+            className="rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50"
+          >
             {busy ? t.share.creating : t.share.create}
           </button>
         </div>
@@ -96,7 +112,7 @@ export function SharePanel({ reportId, lenders, shares }: { reportId: string; le
               >
                 {copied ? t.share.copied : t.share.copy}
               </button>
-              <a href={link} target="_blank" rel="noreferrer" className="rounded-full bg-inverse px-3 py-1.5 text-xs font-semibold text-on-inverse">
+              <a href={link} className="rounded-full bg-lender px-3 py-1.5 text-xs font-semibold text-white">
                 {t.share.open}
               </a>
             </div>
