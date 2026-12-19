@@ -17,8 +17,8 @@ export interface DocItem {
 }
 
 const SAMPLES = [
-  { file: "/samples/synthetic-electricity-history-2026.png", kind: "utility_bill", key: "electricity" },
-  { file: "/samples/synthetic-phone-history-2026.png", kind: "utility_bill", key: "phone" },
+  { file: "/samples/synthetic-electricity-history-2026.jpg", kind: "utility_bill", key: "electricity" },
+  { file: "/samples/synthetic-phone-history-2026.jpg", kind: "utility_bill", key: "phone" },
 ] as const;
 
 export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[]; aiConfigured: boolean; maxDocs: number }) {
@@ -51,7 +51,7 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
 
   async function uploadSample(s: (typeof SAMPLES)[number]) {
     const blob = await (await fetch(s.file)).blob();
-    await upload(new File([blob], s.file.split("/").pop()!, { type: "image/png" }), s.kind, t.documents.samples[s.key]);
+    await upload(new File([blob], s.file.split("/").pop()!, { type: blob.type || "image/jpeg" }), s.kind, t.documents.samples[s.key]);
   }
 
   async function remove(d: DocItem) {
