@@ -7,7 +7,8 @@ export function proxy(request: NextRequest) {
   const prefix = LOCALES.find((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
   if (prefix) {
     // Remember the language being read, so an unprefixed link (such as a share link) opens in it too.
-    if (request.cookies.get(LANG_COOKIE)?.value === prefix) return;
+    // Only a page the visitor actually opens counts: background prefetches (such as the language switch's link) must not.
+    if (request.headers.get("sec-fetch-dest") !== "document" || request.cookies.get(LANG_COOKIE)?.value === prefix) return;
     const res = NextResponse.next();
     res.cookies.set(LANG_COOKIE, prefix, { path: "/", maxAge: 31_536_000, sameSite: "lax" });
     return res;
