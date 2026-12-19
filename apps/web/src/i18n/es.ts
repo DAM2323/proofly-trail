@@ -334,42 +334,101 @@ export const es: Dict = {
   },
   tour: {
     progress: (n: number, total: number) => `Paso ${n} de ${total}`,
-    skip: "Omitir recorrido",
+    skip: "Omitir simulación",
+    skipStep: "Saltar este paso",
     back: "Atrás",
     next: "Siguiente",
-    start: "Empezar recorrido",
-    replay: "Recorrido",
-    end: { person: "Crear un enlace", lender: "Entendido" },
-    person: [
+    start: "Empezar simulación",
+    end: "Explorar por mi cuenta",
+    replay: "Simulación",
+    running: "Haciéndolo...",
+    doneGeneric: "Listo.",
+    failed: "No respondió a tiempo. Puedes seguir con el siguiente paso.",
+    errorResult: "No se completó, y la pantalla muestra el motivo. Puedes seguir con el siguiente paso.",
+    examples: {
+      lenderNote: "Contraoferta de ejemplo: un monto menor, para que la cuota quede holgada dentro de lo que puede pagar.",
+      appeal: "Ejemplo: el recibo de agua de octubre se pagó a tiempo, pero la fecha del comprobante se leyó mal.",
+    },
+    flow: [
       {
         title: "Bienvenido a Proofly Trail",
-        body: "Mucha gente paga su alquiler y sus recibos a tiempo durante años, pero un prestamista no ve ningún historial. Proofly Trail convierte esos recibos en un reporte de capacidad de pago que la persona controla y comparte. Toma alrededor de un minuto.",
+        body: "En unos tres minutos vas a recorrer el producto de punta a punta, primero como Lucía y luego como el prestamista que recibe su reporte. En los pasos con un botón verde, la simulación lo hace por ti con un ejemplo.",
       },
       {
         title: "Dos vistas del mismo producto",
         body: "Aquí eliges qué lado ver. En verde está Lucía, la persona sintética de esta demo. En azul, el prestamista que recibe su reporte.",
       },
       {
-        title: "Lo que Lucía puede pagar al mes",
-        body: "Un motor de reglas lo calcula con sus recibos e ingresos. La IA no interviene en las cifras, y cada una tiene un \"¿Por qué esta cifra?\" con el cálculo completo.",
+        title: "Lo que puede pagar al mes",
+        body: "Un motor de reglas lo calcula con sus recibos e ingresos, sin IA. Cada cifra muestra cómo se obtuvo.",
+        act: "Ver el cálculo",
+        done: "Debajo de la cifra ves sus datos de entrada y la regla que la produjo.",
       },
       {
-        title: "Cómo puede mejorar",
-        body: "Pasos concretos que subirían su cuota, comprobados con las mismas reglas. La IA solo los explica en palabras simples, y su nota se rechaza si usa un número que no está en el reporte.",
+        title: "Explicación en palabras simples",
+        body: "La IA reformula las sugerencias del motor. Si usa un número que no está en el reporte, su nota se rechaza.",
+        act: "Pedir la explicación",
+        done: "Esta es la nota de la IA, comprobada contra el reporte.",
       },
       {
-        title: "Todo lo demás",
-        body: "En Documentos ves lo que subió y puedes probar un recibo de muestra. En Compartir y decisiones envía un enlace a un prestamista. En Reclamos puede impugnar una cifra.",
+        title: "Agregar un documento",
+        body: "Lucía sube una foto o un PDF de sus recibos. Aquí probamos con un recibo de luz de muestra. La IA lo lee, se valida cada dato y el reporte se recalcula.",
+        act: "Subir el recibo de ejemplo",
+        done: "Recibo leído y reporte recalculado.",
       },
       {
-        title: "Tu turno",
-        body: "Sigue estos tres pasos. El tercero te lleva a la vista del prestamista, donde simulas un préstamo y decides.",
+        title: "Compartir con un prestamista",
+        body: "Lucía elige a quién y por cuántos días. El prestamista recibe un enlace solo a esta versión del reporte, y ella puede revocarlo.",
+        act: "Crear el enlace",
+        done: "Enlace creado.",
+      },
+      {
+        title: "Cambiar de lado",
+        body: "Ahora abrimos ese enlace como lo haría el prestamista.",
+        act: "Abrir la vista del prestamista",
+      },
+      {
+        title: "Ahora eres el prestamista",
+        body: "Esta es la consola de un banco o una cooperativa. La barra azul te recuerda en qué lado estás.",
+      },
+      {
+        title: "Las mismas cifras, sin documentos",
+        body: "El prestamista ve la cuota y cómo se calculó cada cifra. Nunca ve los recibos, los movimientos ni los nombres de quienes le pagaron a Lucía.",
+      },
+      {
+        title: "Simular y decidir",
+        body: "Pon monto, plazo y tasa, y la consola compara la cuota del préstamo con lo que Lucía puede pagar. El ejemplo envía una contraoferta por un monto menor.",
+        act: "Enviar la contraoferta de ejemplo",
+        done: "Contraoferta enviada. Lucía la verá en su expediente.",
+      },
+      {
+        title: "Volver con Lucía",
+        body: "Regresamos a la vista de Lucía para ver qué le llegó.",
+        act: "Volver a la vista de Lucía",
+      },
+      {
+        title: "La respuesta del prestamista",
+        body: "Lucía ve la decisión con el monto, el plazo, la tasa y la nota del prestamista.",
+      },
+      {
+        title: "Si una cifra está mal",
+        body: "Lucía puede reclamar. El reclamo viaja con el reporte y todo prestamista con un enlace lo ve.",
+        act: "Presentar el reclamo de ejemplo",
+        done: "Reclamo presentado.",
+      },
+      {
+        title: "Todo queda registrado",
+        body: "Cada documento, enlace, consulta del prestamista, decisión y reclamo queda en el historial que ve Lucía.",
+      },
+      {
+        title: "Simulación completa",
+        body: "Recorriste el flujo completo. Explora por tu cuenta o repite la simulación desde la barra de arriba.",
       },
     ],
     lender: [
       {
-        title: "Ahora eres el prestamista",
-        body: "Esta es la consola que recibe un banco o una cooperativa. Muestra las mismas cifras que ve Lucía, nunca sus documentos ni los nombres de quienes le pagaron.",
+        title: "Eres el prestamista",
+        body: "Esta es la consola que recibe un banco o una cooperativa. Muestra las mismas cifras que ve la persona, nunca sus documentos ni los nombres de quienes le pagaron.",
       },
       {
         title: "Lo que puede pagar",
@@ -377,7 +436,7 @@ export const es: Dict = {
       },
       {
         title: "Simula y decide",
-        body: "Elige monto, plazo y tasa. La consola compara la cuota del préstamo con lo que Lucía puede pagar. Luego apruebas, haces una contraoferta o rechazas, y ella lo ve en su expediente.",
+        body: "Elige monto, plazo y tasa. La consola compara la cuota del préstamo con lo que la persona puede pagar. Luego apruebas, haces una contraoferta o rechazas, y la persona lo ve en su expediente.",
       },
     ],
   },

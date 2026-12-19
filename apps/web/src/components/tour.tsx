@@ -1,149 +1,276 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocale, useT } from "@/i18n/client";
+import { lastShare } from "@/lib/demo-share";
 
 export type TourSide = "person" | "lender";
+type Tab = "report" | "documents" | "share" | "history";
 
-/** Each step points at an element marked with data-tour="...", or at nothing for a centred card. */
-const TARGETS: Record<TourSide, (string | null)[]> = {
-  person: [null, "views", "quota", "improve", "tabs", "guide"],
-  lender: ["views", "quota", "decide"],
-};
+/**
+ * What a step does when the visitor presses its example button.
+ * click: optionally fill the form with the example, press the marked button, then wait for its result.
+ */
+type Act =
+  | { kind: "why" }
+  | { kind: "click"; button: string; fill?: "lender" | "appeal"; result: string; timeoutMs: number }
+  | { kind: "goLender" }
+  | { kind: "goPerson" };
 
-const doneKey = (side: TourSide) => `pt_tour_${side}`;
+interface Step {
+  side: TourSide;
+  tab?: Tab;
+  /** data-tour value of the element to highlight; none for a centred card. */
+  target: string | null;
+  act?: Act;
+}
+
+const RESULT = "[data-tour-result]";
+
+/** The full simulation: the person's file, the lender's decision, and back. Texts are t.tour.flow[i]. */
+const FLOW: Step[] = [
+  { side: "person", tab: "report", target: null },
+  { side: "person", tab: "report", target: "views" },
+  { side: "person", tab: "report", target: "quota", act: { kind: "why" } },
+  { side: "person", tab: "report", target: "coach", act: { kind: "click", button: "coach", result: RESULT, timeoutMs: 60_000 } },
+  { side: "person", tab: "documents", target: "documents", act: { kind: "click", button: "sample-electricity", result: RESULT, timeoutMs: 120_000 } },
+  { side: "person", tab: "share", target: "share", act: { kind: "click", button: "share", result: "#share code", timeoutMs: 20_000 } },
+  { side: "person", tab: "share", target: "lender-pill", act: { kind: "goLender" } },
+  { side: "lender", target: "views" },
+  { side: "lender", target: "quota" },
+  { side: "lender", target: "decide", act: { kind: "click", button: "counter", fill: "lender", result: RESULT, timeoutMs: 20_000 } },
+  { side: "lender", target: "person-pill", act: { kind: "goPerson" } },
+  { side: "person", tab: "share", target: "decisions" },
+  { side: "person", tab: "history", target: "disputes", act: { kind: "click", button: "appeal", fill: "appeal", result: RESULT, timeoutMs: 20_000 } },
+  { side: "person", tab: "history", target: "activity" },
+  { side: "person", tab: "report", target: null },
+];
+
+/** A short tour for someone who opens a lender link on its own, outside the simulation. Texts are t.tour.lender[i]. */
+const LENDER_ONLY: Step[] = [
+  { side: "lender", target: "views" },
+  { side: "lender", target: "quota" },
+  { side: "lender", target: "decide" },
+];
+
+const FLOW_KEY = "pt_flow"; // index of the simulation step to resume after a page change
+const SEEN_KEY = (side: TourSide) => `pt_tour_${side}`;
 export const TOUR_EVENT = "pt-tour";
+export const EXAMPLE_EVENT = "pt-example";
 
-/** Starts the tour for a side again, from the demo bar's button. */
+/** Starts the tour again, from the demo bar's button. */
 export function replayTour(side: TourSide) {
   window.dispatchEvent(new CustomEvent(TOUR_EVENT, { detail: side }));
 }
 
+const store = {
+  get: (k: string, session = false) => {
+    try {
+      return (session ? sessionStorage : localStorage).getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set: (k: string, v: string | null, session = false) => {
+    try {
+      const s = session ? sessionStorage : localStorage;
+      if (v === null) s.removeItem(k);
+      else s.setItem(k, v);
+    } catch {
+      // without storage the tour still runs, it just cannot resume or remember
+    }
+  },
+};
+
+const currentTab = (): Tab => (new URLSearchParams(window.location.search).get("tab") as Tab | null) ?? "report";
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function waitFor<T>(probe: () => T | null | undefined | false, timeoutMs: number): Promise<T | null> {
+  const end = Date.now() + timeoutMs;
+  while (Date.now() < end) {
+    const v = probe();
+    if (v) return v;
+    await sleep(150);
+  }
+  return null;
+}
+
 type Rect = { top: number; left: number; width: number; height: number };
+type ActState = "idle" | "running" | "done" | "failed" | "error";
 const PAD = 8;
 
 /**
- * A short guided walk through the screen for a first-time visitor. It runs once per side,
- * can be skipped at any step (button or Escape) and replayed from the demo bar.
+ * A guided simulation of the whole product for a first-time visitor: it highlights each part,
+ * and on the steps that do something it can run the step with an example. It crosses from the
+ * person's view to the lender's and back, can be skipped at any step, and replayed from the demo bar.
  */
-export function Tour({ side }: { side: TourSide }) {
+export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
   const t = useT();
   const locale = useLocale();
   const router = useRouter();
-  const pathname = usePathname();
-  const steps = t.tour[side];
-  const [step, setStep] = useState<number | null>(null);
+  const [mode, setMode] = useState<"flow" | "lender" | null>(null);
+  const [step, setStep] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
+  const [tall, setTall] = useState(false);
+  const [act, setAct] = useState<ActState>("idle");
   const card = useRef<HTMLDivElement>(null);
 
-  const target = step === null ? null : TARGETS[side][step];
+  const steps = mode === "lender" ? LENDER_ONLY : FLOW;
+  const texts = mode === "lender" ? t.tour.lender : t.tour.flow;
+  const cur = mode ? steps[step] : undefined;
 
-  const start = useCallback(() => {
-    // The person's tour points at the report tab, so open it first.
-    if (side === "person" && new URLSearchParams(window.location.search).has("tab")) router.replace(`/${locale}/app`, { scroll: false });
+  const show = useCallback((m: "flow" | "lender", i: number) => {
+    // Keep the step so the simulation survives a page change or a remount.
+    if (m === "flow") store.set(FLOW_KEY, String(i), true);
     setRect(null);
-    setStep(0);
-  }, [side, router, locale]);
-
-  // First visit: start on its own, after the page has settled.
-  useEffect(() => {
-    let seen = true;
-    try {
-      seen = localStorage.getItem(doneKey(side)) === "done";
-    } catch {
-      // without storage, do not nag on every visit
-    }
-    if (seen) return;
-    const id = window.setTimeout(start, 700);
-    return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only once per mount
+    setAct("idle");
+    setMode(m);
+    setStep(i);
   }, []);
 
+  // Resume the simulation after a page change, or start it on a first visit.
   useEffect(() => {
-    const onReplay = (e: Event) => (e as CustomEvent<TourSide>).detail === side && start();
+    const resume = store.get(FLOW_KEY, true);
+    let id = 0;
+    if (resume !== null && FLOW[Number(resume)]?.side === side) {
+      id = window.setTimeout(() => show("flow", Number(resume)), 400);
+    } else if (store.get(SEEN_KEY(side)) !== "done") {
+      id = window.setTimeout(() => show(side === "person" ? "flow" : "lender", 0), 700);
+    }
+    return () => window.clearTimeout(id);
+  }, [side, show]);
+
+  useEffect(() => {
+    const onReplay = (e: Event) => {
+      if ((e as CustomEvent<TourSide>).detail !== side) return;
+      if (side === "person") store.set(FLOW_KEY, null, true);
+      show(side === "person" ? "flow" : "lender", 0);
+    };
     window.addEventListener(TOUR_EVENT, onReplay);
     return () => window.removeEventListener(TOUR_EVENT, onReplay);
-  }, [side, start]);
+  }, [side, show]);
 
   const finish = useCallback(() => {
-    try {
-      localStorage.setItem(doneKey(side), "done");
-    } catch {
-      // nothing to remember it in
-    }
-    setStep(null);
+    store.set(SEEN_KEY("person"), "done");
+    store.set(SEEN_KEY("lender"), "done");
+    store.set(FLOW_KEY, null, true);
+    setMode(null);
     setRect(null);
-  }, [side]);
+  }, []);
 
-  // Find the step's element (it may appear a moment later), bring it into view and follow it.
+  const go = useCallback(
+    (i: number) => {
+      if (i >= steps.length) return finish();
+      if (mode === "flow" && FLOW[i]!.side !== side) {
+        // The next step is on the other side: remember it and open that page.
+        store.set(FLOW_KEY, String(i), true);
+        if (side === "person") {
+          const url = ownerId ? lastShare(ownerId) : null;
+          if (!url) return show("flow", 5); // no link yet: back to creating one
+          router.push(new URL(url, window.location.origin).pathname);
+        } else {
+          router.push(`/${locale}/app?tab=share`);
+        }
+        return;
+      }
+      show(mode ?? "flow", i);
+    },
+    [steps.length, mode, side, ownerId, locale, router, finish, show],
+  );
+
+  // Open the step's tab, find its element (it may appear a moment later) and keep the spotlight on it.
   useEffect(() => {
-    if (step === null || !target) return;
+    if (!cur || cur.side !== side) return;
+    let cancelled = false;
     let el: Element | null = null;
-    let frame = 0;
-    let tries = 0;
     const measure = () => {
-      if (!el) return;
+      if (!el || cancelled) return;
       const r = el.getBoundingClientRect();
       setRect({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
     };
-    const find = () => {
-      el = document.querySelector(`[data-tour="${target}"]`);
-      if (!el && tries++ < 40) {
-        frame = window.setTimeout(find, 50);
-        return;
+    void (async () => {
+      if (side === "person" && cur.tab && currentTab() !== cur.tab) {
+        router.push(`/${locale}/app${cur.tab === "report" ? "" : `?tab=${cur.tab}`}`, { scroll: false });
       }
-      if (!el) return setRect(null);
+      if (!cur.target) return;
+      el = await waitFor(() => document.querySelector(`[data-tour="${cur.target}"]`), 6000);
+      if (!el || cancelled) return;
+      const big = el.getBoundingClientRect().height > window.innerHeight * 0.55;
+      setTall(big);
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+      el.scrollIntoView({ block: big ? "start" : "center", behavior: reduce ? "auto" : "smooth" });
       measure();
-    };
-    find();
+    })();
+    const tick = window.setInterval(measure, 250); // results and reveals change sizes
     window.addEventListener("scroll", measure, { passive: true });
     window.addEventListener("resize", measure);
     return () => {
-      window.clearTimeout(frame);
+      cancelled = true;
+      window.clearInterval(tick);
       window.removeEventListener("scroll", measure);
       window.removeEventListener("resize", measure);
     };
-  }, [step, target]);
+  }, [cur, side, router, locale]);
 
-  useLayoutEffect(() => {
-    if (step !== null) card.current?.focus();
-  }, [step]);
-
-  useEffect(() => {
-    if (step === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") finish();
-      if (e.key === "ArrowRight") setStep((s) => (s !== null && s < steps.length - 1 ? s + 1 : s));
-      if (e.key === "ArrowLeft") setStep((s) => (s ? s - 1 : s));
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [step, steps.length, finish]);
-
-  if (step === null) return null;
-  const s = steps[step]!;
-  const last = step === steps.length - 1;
-  const spot = target ? rect : null;
-
-  // Under the highlighted element when there is room, otherwise above it; centred when there is none.
-  let place: React.CSSProperties = { top: "50%", left: "50%", transform: "translate(-50%, -50%)" };
-  if (spot && typeof window !== "undefined") {
-    const w = Math.min(380, window.innerWidth - 24);
-    const left = Math.max(12, Math.min(spot.left, window.innerWidth - w - 12));
-    const below = spot.top + spot.height + 12;
-    place =
-      below + 230 < window.innerHeight ? { top: below, left, width: w } : { top: Math.max(12, spot.top - 12), left, width: w, transform: "translateY(-100%)" };
+  async function runAct() {
+    if (!cur?.act) return;
+    const a = cur.act;
+    if (a.kind === "goLender" || a.kind === "goPerson") return go(step + 1);
+    setAct("running");
+    const scope = document.querySelector(`[data-tour="${cur.target}"]`);
+    if (a.kind === "why") {
+      const d = scope?.querySelector("details");
+      if (d) d.open = true;
+      setAct("done");
+      return;
+    }
+    const before = new Map([...document.querySelectorAll(a.result)].map((n) => [n, n.textContent]));
+    if (a.fill) {
+      window.dispatchEvent(new CustomEvent(EXAMPLE_EVENT, { detail: a.fill }));
+      await sleep(350); // let the form show the example before it is sent
+    }
+    const btn = document.querySelector<HTMLButtonElement>(`[data-tour-act="${a.button}"]`);
+    if (!btn || btn.disabled) return setAct("failed");
+    btn.click();
+    const changed = await waitFor(() => [...document.querySelectorAll(a.result)].find((n) => before.get(n) !== n.textContent), a.timeoutMs);
+    setAct(!changed ? "failed" : changed.getAttribute("data-tour-result") === "error" ? "error" : "done");
   }
 
-  const finalAction = side === "person" ? () => (finish(), router.push(`${pathname}?tab=share`, { scroll: false })) : finish;
+  useLayoutEffect(() => {
+    if (mode) card.current?.focus();
+  }, [mode, step]);
+
+  useEffect(() => {
+    if (!mode) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && finish();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode, finish]);
+
+  if (!mode || !cur || cur.side !== side) return null;
+  const text = texts[step]!;
+  const last = step === steps.length - 1;
+  const spot = cur.target ? rect : null;
+
+  // Next to the highlighted element when there is room; in a corner when it fills the screen.
+  let place: React.CSSProperties = { top: "50%", left: "50%", transform: "translate(-50%, -50%)" };
+  if (spot) {
+    const w = Math.min(390, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(spot.left, window.innerWidth - w - 12));
+    const below = spot.top + spot.height + 12;
+    if (!tall && below + 260 < window.innerHeight) place = { top: below, left, width: w };
+    else if (!tall && spot.top - 272 > 0) place = { top: spot.top - 12, left, width: w, transform: "translateY(-100%)" };
+    else place = { bottom: 16, right: 16, width: w };
+  }
+
+  const hasAct = Boolean(cur.act) && act !== "done" && act !== "error";
+  const actLabel = cur.act ? (text as { act?: string }).act : undefined;
+  const nextLabel = mode === "flow" && step === 0 ? t.tour.start : last ? t.tour.end : t.tour.next;
 
   return (
     <div className="fixed inset-0 z-50 print:hidden">
-      {/* Blocks the page while the tour runs; the dimmed area around the spotlight comes from its shadow. */}
-      <div className={`absolute inset-0 ${spot ? "" : "bg-[#04100c]/60"}`} onClick={finish} aria-hidden />
+      <div className={`absolute inset-0 ${spot ? "" : "bg-[#04100c]/60"}`} aria-hidden />
       {spot && (
         <div
           className="pointer-events-none absolute rounded-2xl ring-2 ring-trail transition-all duration-300 motion-reduce:transition-none"
@@ -158,34 +285,84 @@ export function Tour({ side }: { side: TourSide }) {
         aria-modal="true"
         aria-labelledby="tour-title"
         aria-describedby="tour-body"
-        className="absolute w-[min(380px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-5 text-ink shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)] outline-none"
+        className="absolute w-[min(390px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-5 text-ink shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)] outline-none"
         style={place}
       >
-        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-trail-dark">{t.tour.progress(step + 1, steps.length)}</p>
-        <h2 id="tour-title" className="mt-1.5 text-lg font-bold tracking-[-0.015em]">
-          {s.title}
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-trail-dark">{t.tour.progress(step + 1, steps.length)}</p>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${cur.side === "person" ? "bg-mint text-trail-dark" : "bg-lender-bg text-lender"}`}
+          >
+            {cur.side === "person" ? t.demoBar.person : t.demoBar.lender}
+          </span>
+        </div>
+        <div className="mt-2 h-1 overflow-hidden rounded-full bg-raised" aria-hidden>
+          <div className="h-full rounded-full bg-trail transition-all duration-300" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
+        </div>
+        <h2 id="tour-title" className="mt-3 text-lg font-bold tracking-[-0.015em]">
+          {text.title}
         </h2>
         <p id="tour-body" className="mt-1.5 text-sm leading-relaxed text-ink/80">
-          {s.body}
+          {text.body}
         </p>
+        {act === "running" && (
+          <p className="mt-3 flex items-center gap-2 text-sm font-medium text-trail-dark" role="status">
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-trail border-t-transparent" aria-hidden />
+            {t.tour.running}
+          </p>
+        )}
+        {act === "done" && (
+          <p className="mt-3 text-sm font-medium text-trail-dark" role="status">
+            ✓ {(text as { done?: string }).done ?? t.tour.doneGeneric}
+          </p>
+        )}
+        {act === "error" && (
+          <p className="mt-3 text-sm text-warn" role="status">
+            {t.tour.errorResult}
+          </p>
+        )}
+        {act === "failed" && (
+          <p className="mt-3 text-sm text-warn" role="status">
+            {t.tour.failed}
+          </p>
+        )}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <button onClick={finish} className="text-sm font-medium text-muted underline decoration-line underline-offset-4 hover:text-ink">
             {t.tour.skip}
           </button>
-          <div className="flex gap-2">
-            {step > 0 && (
-              <button onClick={() => setStep(step - 1)} className="rounded-full border border-line px-4 py-2 text-sm font-medium hover:border-ink">
+          <div className="flex flex-wrap gap-2">
+            {step > 0 && steps[step - 1]!.side === side && (
+              <button
+                onClick={() => go(step - 1)}
+                disabled={act === "running"}
+                className="rounded-full border border-line px-4 py-2 text-sm font-medium hover:border-ink disabled:opacity-50"
+              >
                 {t.tour.back}
               </button>
             )}
-            <button
-              onClick={last ? finalAction : () => setStep(step + 1)}
-              className="rounded-full bg-inverse px-4 py-2 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5"
-            >
-              {step === 0 && side === "person" ? t.tour.start : last ? t.tour.end[side] : t.tour.next}
-            </button>
+            {hasAct && actLabel ? (
+              <button
+                onClick={() => void runAct()}
+                disabled={act === "running"}
+                className="rounded-full bg-trail px-4 py-2 text-sm font-semibold text-[#07110e] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+              >
+                {actLabel}
+              </button>
+            ) : (
+              <button
+                onClick={() => (last ? finish() : go(step + 1))}
+                className="rounded-full bg-inverse px-4 py-2 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5"
+              >
+                {nextLabel}
+              </button>
+            )}
           </div>
         </div>
+        {hasAct && act !== "running" && (
+          <button onClick={() => go(step + 1)} className="mt-3 text-xs font-medium text-muted hover:text-ink">
+            {t.tour.skipStep}
+          </button>
+        )}
       </div>
     </div>
   );

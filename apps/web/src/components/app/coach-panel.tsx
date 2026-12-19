@@ -49,7 +49,10 @@ export function CoachPanel({ suggestions, currency, aiConfigured }: { suggestion
         ) : (
           <ul className="space-y-3">
             {suggestions.map((s) => (
-              <li key={s.id} className="rounded-2xl border border-line bg-surface p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-24px_rgba(15,23,42,0.45)]">
+              <li
+                key={s.id}
+                className="rounded-2xl border border-line bg-surface p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-24px_rgba(15,23,42,0.45)]"
+              >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-semibold">{s.title}</h3>
                   {s.quotaIf !== null && s.quotaIf > s.quotaNow && (
@@ -66,10 +69,11 @@ export function CoachPanel({ suggestions, currency, aiConfigured }: { suggestion
         <p className="text-xs leading-relaxed text-muted">{t.coach.rulesNote}</p>
       </div>
 
-      <div className="h-fit rounded-2xl border border-line bg-raised p-5 sm:p-6">
+      <div data-tour="coach" className="h-fit rounded-2xl border border-line bg-raised p-5 sm:p-6">
         <h3 className="font-semibold">{t.coach.title}</h3>
         <p className="mt-1 text-sm leading-relaxed text-muted">{t.coach.intro}</p>
         <button
+          data-tour-act="coach"
           onClick={explain}
           disabled={busy || !aiConfigured}
           className="mt-4 inline-flex items-center gap-2 rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50"
@@ -79,12 +83,12 @@ export function CoachPanel({ suggestions, currency, aiConfigured }: { suggestion
         </button>
         {!aiConfigured && <p className="mt-3 text-sm text-muted">{t.coach.off}</p>}
         {error && (
-          <p className="mt-3 text-sm text-warn" role="alert">
+          <p data-tour-result="error" className="mt-3 text-sm text-warn" role="alert">
             {error} {t.coach.stillApply}
           </p>
         )}
         {ai && (
-          <div className="rise mt-5 border-t border-line pt-4">
+          <div data-tour-result className="rise mt-5 border-t border-line pt-4">
             <p className="leading-relaxed">{ai.summary}</p>
             {ai.steps.length > 0 && (
               <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">

@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { EXAMPLE_EVENT } from "@/components/tour";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api";
 
@@ -21,6 +22,17 @@ export function AppealPanel({ reportId, appeals }: { reportId: string; appeals: 
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  // The guided tour fills in its example dispute here before filing it.
+  useEffect(() => {
+    const fill = (e: Event) => {
+      if ((e as CustomEvent).detail !== "appeal") return;
+      setField("payment_compliance");
+      setText(t.tour.examples.appeal);
+    };
+    window.addEventListener(EXAMPLE_EVENT, fill);
+    return () => window.removeEventListener(EXAMPLE_EVENT, fill);
+  }, [t]);
   const [, startTransition] = useTransition();
 
   async function submit(e: React.FormEvent) {
@@ -64,11 +76,23 @@ export function AppealPanel({ reportId, appeals }: { reportId: string; appeals: 
           />
         </label>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button disabled={busy} className="rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50">
+          <button
+            data-tour-act="appeal"
+            disabled={busy}
+            className="rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50"
+          >
             {busy ? t.appeal.sending : t.appeal.file}
           </button>
-          {sent && <span className="text-sm text-trail-dark">{t.appeal.filed}</span>}
-          {error && <span className="text-sm text-warn">{error}</span>}
+          {sent && (
+            <span data-tour-result className="text-sm text-trail-dark">
+              {t.appeal.filed}
+            </span>
+          )}
+          {error && (
+            <span data-tour-result="error" className="text-sm text-warn">
+              {error}
+            </span>
+          )}
         </div>
       </form>
       {appeals.length > 0 && (
@@ -76,7 +100,8 @@ export function AppealPanel({ reportId, appeals }: { reportId: string; appeals: 
           {appeals.map((a) => (
             <li key={a.id} className="px-5 py-3.5">
               <p className="font-medium">
-                {t.fields[a.field] ?? a.field} <span className="ml-1 rounded-full bg-warn-bg px-2 py-0.5 text-[11px] text-warn">{t.appealStatus[a.status] ?? a.status}</span>
+                {t.fields[a.field] ?? a.field}{" "}
+                <span className="ml-1 rounded-full bg-warn-bg px-2 py-0.5 text-[11px] text-warn">{t.appealStatus[a.status] ?? a.status}</span>
               </p>
               <p className="mt-1 text-ink/75">{a.explanation}</p>
             </li>

@@ -2,7 +2,8 @@
 
 import { simulateLoan } from "@proofly/engine";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { EXAMPLE_EVENT } from "@/components/tour";
 import { useLocale, useT } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { money } from "@/lib/format";
@@ -20,6 +21,19 @@ export function LenderDecision({ token, affordableQuota, currency }: { token: st
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // The guided tour fills in its example offer here before pressing "Counteroffer".
+  useEffect(() => {
+    const fill = (e: Event) => {
+      if ((e as CustomEvent).detail !== "lender") return;
+      setAmount(2500);
+      setTerm(12);
+      setRate(28);
+      setNote(t.tour.examples.lenderNote);
+    };
+    window.addEventListener(EXAMPLE_EVENT, fill);
+    return () => window.removeEventListener(EXAMPLE_EVENT, fill);
+  }, [t]);
   const [, startTransition] = useTransition();
 
   const sim = simulateLoan({ principal: amount, termMonths, annualRatePct: annualRate }, affordableQuota);
@@ -59,26 +73,46 @@ export function LenderDecision({ token, affordableQuota, currency }: { token: st
         </div>
         <label className="block text-sm">
           <span className="mb-1 block font-medium">{t.lender.noteLabel}</span>
-          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} placeholder={t.lender.notePlaceholder} className="w-full rounded-xl border border-line bg-surface px-3 py-2" />
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={2}
+            maxLength={500}
+            placeholder={t.lender.notePlaceholder}
+            className="w-full rounded-xl border border-line bg-surface px-3 py-2"
+          />
         </label>
         <div className="flex flex-wrap gap-2">
-          <button disabled={busy} onClick={() => decide("approved")} className="rounded-full bg-trail px-5 py-2.5 text-sm font-semibold text-[#07110e] transition-transform hover:-translate-y-0.5 disabled:opacity-50">
+          <button
+            disabled={busy}
+            onClick={() => decide("approved")}
+            className="rounded-full bg-trail px-5 py-2.5 text-sm font-semibold text-[#07110e] transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+          >
             {t.lender.approve}
           </button>
-          <button disabled={busy} onClick={() => decide("countered")} className="rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:opacity-50">
+          <button
+            data-tour-act="counter"
+            disabled={busy}
+            onClick={() => decide("countered")}
+            className="rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+          >
             {t.lender.counter}
           </button>
-          <button disabled={busy} onClick={() => decide("rejected")} className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold transition-colors hover:border-ink disabled:opacity-50">
+          <button
+            disabled={busy}
+            onClick={() => decide("rejected")}
+            className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold transition-colors hover:border-ink disabled:opacity-50"
+          >
             {t.lender.decline}
           </button>
         </div>
         {done && (
-          <p className="text-sm text-trail-dark" role="status">
+          <p data-tour-result className="text-sm text-trail-dark" role="status">
             {done} {t.lender.seen}
           </p>
         )}
         {error && (
-          <p className="text-sm text-warn" role="alert">
+          <p data-tour-result="error" className="text-sm text-warn" role="alert">
             {error}
           </p>
         )}
@@ -88,7 +122,9 @@ export function LenderDecision({ token, affordableQuota, currency }: { token: st
           <>
             <p className="text-muted">{t.lender.installment}</p>
             <p className="tabular mt-1 text-4xl font-bold tracking-[-0.03em]">{money(sim.monthlyInstallment, currency, locale)}</p>
-            <p className={`mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${sim.fitsQuota ? "bg-mint text-trail-dark" : "bg-warn-bg text-warn"}`}>
+            <p
+              className={`mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${sim.fitsQuota ? "bg-mint text-trail-dark" : "bg-warn-bg text-warn"}`}
+            >
               {sim.fitsQuota ? t.lender.within : t.lender.above}
             </p>
             <dl className="mt-4 space-y-1.5">

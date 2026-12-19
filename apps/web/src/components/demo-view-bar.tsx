@@ -2,37 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { replayTour, Tour } from "@/components/tour";
+import { lastShare, subscribe } from "@/lib/demo-share";
 import { useLocale, useT } from "@/i18n/client";
-
-/** Where the share panel remembers the last link it created, so the bar can open it. */
-export const LAST_SHARE_KEY = "pt_last_share";
-
-export function rememberShare(ownerId: string, url: string) {
-  try {
-    localStorage.setItem(LAST_SHARE_KEY, JSON.stringify({ ownerId, url }));
-    window.dispatchEvent(new Event("pt-share"));
-  } catch {
-    // storage can be unavailable (private mode); the bar then points to the share tab
-  }
-}
-
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener("pt-share", onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener("pt-share", onChange);
-  };
-}
-
-function lastShare(ownerId: string): string | null {
-  try {
-    const v = JSON.parse(localStorage.getItem(LAST_SHARE_KEY) ?? "null") as { ownerId?: string; url?: string } | null;
-    return v?.ownerId === ownerId && v.url ? v.url : null;
-  } catch {
-    return null;
-  }
-}
 
 /**
  * The sandbox shows both sides of the product: the person's file and the lender's console.
@@ -65,7 +36,7 @@ export function DemoViewBar(props: { side: "person"; ownerId: string } | { side:
               {t.demoBar.person}
             </span>
           ) : props.personHref ? (
-            <a href={props.personHref} className={`${pill} ${idle}`}>
+            <a href={props.personHref} data-tour="person-pill" className={`${pill} ${idle}`}>
               <PersonIcon />
               {t.demoBar.person}
             </a>
@@ -76,7 +47,7 @@ export function DemoViewBar(props: { side: "person"; ownerId: string } | { side:
             </span>
           )}
           {person ? (
-            <a href={lenderHref} className={`${pill} ${idle}`} title={hasLink ? undefined : t.demoBar.needLink}>
+            <a href={lenderHref} data-tour="lender-pill" className={`${pill} ${idle}`} title={hasLink ? undefined : t.demoBar.needLink}>
               <LenderIcon />
               {t.demoBar.lender}
             </a>
@@ -101,7 +72,7 @@ export function DemoViewBar(props: { side: "person"; ownerId: string } | { side:
           </svg>
           {t.tour.replay}
         </button>
-        <Tour side={props.side} />
+        <Tour side={props.side} ownerId={ownerId ?? undefined} />
       </div>
     </div>
   );

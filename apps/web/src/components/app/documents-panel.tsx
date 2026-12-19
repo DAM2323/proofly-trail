@@ -90,7 +90,11 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
                 )}
               </p>
             </div>
-            <button onClick={() => remove(d)} disabled={!!busy} className="rounded-full px-3 py-1 text-xs font-medium text-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-50">
+            <button
+              onClick={() => remove(d)}
+              disabled={!!busy}
+              className="rounded-full px-3 py-1 text-xs font-medium text-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-50"
+            >
               {t.documents.remove}
             </button>
           </li>
@@ -136,6 +140,7 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
                 {SAMPLES.map((s) => (
                   <button
                     key={s.file}
+                    data-tour-act={`sample-${s.key}`}
                     onClick={() => void uploadSample(s)}
                     disabled={!!busy}
                     className="rounded-full border border-line px-3.5 py-1.5 text-sm transition-colors hover:border-trail disabled:opacity-50"
@@ -152,7 +157,11 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
             <span className="h-3 w-3 animate-spin rounded-full border-2 border-trail border-t-transparent" /> {busy}
           </p>
         )}
-        {message && <p className={`mt-4 text-sm ${message.tone === "ok" ? "text-trail-dark" : "text-warn"}`}>{message.text}</p>}
+        {message && (
+          <p data-tour-result={message.tone === "ok" ? "" : "error"} className={`mt-4 text-sm ${message.tone === "ok" ? "text-trail-dark" : "text-warn"}`}>
+            {message.text}
+          </p>
+        )}
       </div>
     </div>
   );

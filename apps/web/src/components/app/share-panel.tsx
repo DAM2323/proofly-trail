@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { rememberShare } from "@/components/demo-view-bar";
+import { rememberShare } from "@/lib/demo-share";
 import { useLocale, useT } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { dateTime } from "@/lib/format";
@@ -90,6 +90,7 @@ export function SharePanel({
             </select>
           </label>
           <button
+            data-tour-act="share"
             onClick={create}
             disabled={busy || !lenderId}
             className="rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50"

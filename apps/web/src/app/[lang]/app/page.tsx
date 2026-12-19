@@ -209,7 +209,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
           )}
 
           {tab === "documents" && (
-            <Section id="documents" title={t.app.documentsTitle} intro={t.app.documentsIntro}>
+            <Section id="documents" tour="documents" title={t.app.documentsTitle} intro={t.app.documentsIntro}>
               <DocumentsPanel
                 docs={docs.map(({ id, kind, title, status, isSynthetic, errorMessage, transactionCount, billCount }) => ({
                   id,
@@ -230,7 +230,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
           {tab === "share" && (
             <>
               {stored && (
-                <Section id="share" title={t.app.shareTitle} intro={t.app.shareIntro}>
+                <Section id="share" tour="share" title={t.app.shareTitle} intro={t.app.shareIntro}>
                   <SharePanel
                     ownerId={user.id}
                     reportId={stored.id}
@@ -247,7 +247,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
                 </Section>
               )}
 
-              <Section id="decisions" title={t.app.decisionsTitle} intro={t.app.decisionsIntro}>
+              <Section id="decisions" tour="decisions" title={t.app.decisionsTitle} intro={t.app.decisionsIntro}>
                 {requests.length === 0 ? (
                   <p className="rounded-2xl border border-dashed border-line bg-surface p-5 text-sm text-muted">{t.app.noDecisions}</p>
                 ) : (
@@ -284,7 +284,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
           {tab === "history" && (
             <>
               {stored && (
-                <Section id="disputes" title={t.app.disputesTitle} intro={t.app.disputesIntro}>
+                <Section id="disputes" tour="disputes" title={t.app.disputesTitle} intro={t.app.disputesIntro}>
                   <AppealPanel
                     reportId={stored.id}
                     appeals={appeals.map(({ id, field, explanation, status, createdAt }) => ({
@@ -298,7 +298,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
                 </Section>
               )}
 
-              <Section id="activity" title={t.app.activityTitle} intro={t.app.activityIntro}>
+              <Section id="activity" tour="activity" title={t.app.activityTitle} intro={t.app.activityIntro}>
                 {/* A vertical trail of events, newest first. */}
                 <ol className="relative space-y-4 border-l-2 border-dotted border-trail/50 pl-6">
                   {audit.map((a, i) => (
