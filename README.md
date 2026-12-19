@@ -10,7 +10,7 @@ Proofly Trail turns the payments a person already makes (rent, utilities, phone,
 
 Built for GenHacks 2026 (Devpost).
 
-- **Live demo:** TODO (no account needed)
+- **Live demo:** https://proofly-trail.vercel.app (no account needed)
 - **Video:** TODO
 - **Devpost:** TODO
 
@@ -88,6 +88,7 @@ docs/              Devpost submission draft and pitch script
 Required by the GenHacks rules. This list is kept current.
 
 - **Next.js 16, React 19, TypeScript, Tailwind CSS 4**: web app
+- **Vercel**: hosting
 - **Zod**: validation of AI output
 - **Vitest**: tests
 - **Geist** font (via `next/font`)

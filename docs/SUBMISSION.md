@@ -46,7 +46,7 @@ Proofly Trail is not a lender and not a credit bureau. It does not report to bur
 - `packages/engine`: pure, deterministic TypeScript rules engine with unit tests, including inputs that must be rejected. Every parameter is recorded with the report.
 - `packages/extract`: document extraction behind a provider-agnostic `AiProvider` interface. Today it uses the Google Gemini API through a small REST adapter. The model output is validated with Zod; counterparty names are replaced with a keyed HMAC-SHA256 hash and redacted from labels before storage.
 - PostgreSQL schema in `db/schema.sql`. TODO: confirm hosting (Supabase planned).
-- TODO: deploy (Vercel planned).
+- Deployed on Vercel (Hobby plan); every push to `main` redeploys.
 
 ## Challenges we ran into
 TODO: write during the week, not at the end. Note real problems as they happen.
@@ -71,15 +71,15 @@ Nova Credit, Plaid and credit-builder apps (Kikoff, Self, Wollit) work for lende
 
 ## Built with
 Next.js, React, TypeScript, Tailwind CSS, Zod, Vitest, Geist font, Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
-TODO: add hosting and database once deployed. TODO: state how the logo was made.
+Hosting: Vercel. TODO: add the database once integrated. TODO: state how the logo was made.
 
 ## Devpost form fields
 TODO: open the Devpost submission form and copy its exact fields here (could not be reached from the build environment).
 
 ## Links
-- Demo: TODO
+- Demo: https://proofly-trail.vercel.app
 - Video: TODO
-- Repo: TODO
+- Repo: https://github.com/DAM2323/proofly-trail
 
 ---
 
