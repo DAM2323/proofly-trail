@@ -120,9 +120,10 @@ Required by the GenHacks rules. This list is kept current.
 - **Vitest** and **Playwright**: tests
 - **Inter** font (via `next/font`); **Pillow** with **DejaVu Sans** to draw the synthetic sample documents; `scripts/make_topo.py` draws the contour-line background (no randomness)
 - **Vercel**: hosting
+- **Supabase**: hosted PostgreSQL for the live demo
 - **Google Gemini API**: document extraction and the explainer agent
 - **Claude Code** (Anthropic): AI coding assistant used to write code and documentation
-- Logo and brand assets: TODO: state how they were made
+- Logo and brand assets: generated with Google Gemini (AI image generation)
 
 ## License
 
