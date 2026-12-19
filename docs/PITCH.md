@@ -11,14 +11,16 @@ Proofly Trail turns the rent, bills and wallet income people already have into a
 Most alternative-data tools (Nova Credit, Plaid) work for the lender, and credit-builder apps (Kikoff, Self, Wollit) ask you to open a credit line that gets reported to a bureau. Proofly Trail works on the person's side: their own documents, every number explained, they control who sees it, and they can appeal. It is not a lender and not a credit bureau.
 
 ## Script (draft)
+All screens below are built and working. Record on the deployed demo with `GEMINI_API_KEY` set so the upload and explainer scenes are live.
+
 | Time | Scene | Voice-over (draft) |
 |---|---|---|
-| 0:00 to 0:20 | Lucía, synthetic persona | "Lucía pays her rent on time every month and her clients pay her through a digital wallet. To a lender, she does not exist." |
-| 0:20 to 0:50 | Upload and AI extraction | TODO once upload is built |
-| 0:50 to 1:30 | Report with explanations and the improvement agent | "Every number shows how it was computed." |
-| 1:30 to 2:15 | Share link, lender console, simulate and approve | TODO once built |
-| 2:15 to 2:40 | Appeal a data point | TODO once built |
-| 2:40 to 3:00 | Why it is different, what's next | |
+| 0:00 to 0:20 | Landing page, then Lucía's story (synthetic persona) | "Lucía pays her rent on time every month and her clients pay her through a digital wallet. To a lender, she does not exist." |
+| 0:20 to 0:50 | Click "Try the demo". Upload the synthetic electricity history sample; the report recomputes | "She uploads what she already has. AI reads the dates and amounts; names are replaced by a one-way code and the file is not kept." |
+| 0:50 to 1:25 | Open "Why this number?" on two cards; "What would improve your profile"; "Explain my report" | "Every number shows how it was computed. The engine tests what-if scenarios, and the AI explains them, but it is not allowed to invent a single number." |
+| 1:25 to 2:05 | Share with a demo lender for 7 days, open as the lender, simulate, counteroffer | "She decides who sees it and for how long. The lender sees figures, never her documents." |
+| 2:05 to 2:30 | Back as Lucía: the decision, the activity log showing the lender opened it, file a dispute; show the dispute banner on the lender view | "She sees every time her file is opened, and she can dispute any figure." |
+| 2:30 to 3:00 | Differentiation and what's next | "Proofly Trail is not a lender or a bureau. It works for the person. Next: real accounts, document authenticity checks and pilots with community lenders." |
 
 ## Context figures
 Only use a figure with a linkable source. Verify each before it goes on a slide.

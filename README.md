@@ -10,7 +10,7 @@ Proofly Trail turns the payments a person already makes (rent, utilities, phone,
 
 Built for GenHacks 2026 (Devpost).
 
-- **Live demo:** https://proofly-trail.vercel.app (no account needed)
+- **Live demo:** https://proofly-trail.vercel.app (no account needed: one click opens a private sandbox with synthetic data)
 - **Video:** TODO
 - **Devpost:** TODO
 
@@ -18,23 +18,37 @@ Built for GenHacks 2026 (Devpost).
 
 People who pay rent and bills on time and get paid every month through digital wallets are often "credit invisible": none of that reaches a credit bureau, so a lender sees no history at all. Newcomers to a country, freelance and informal workers, and young adults are hit the hardest.
 
+## What it does
+
+1. **Upload.** The person adds wallet statements, payslips, utility bills or rent receipts (PDF or image).
+2. **Extract.** An AI model reads each document into dates, amounts and categories. The output must pass a strict schema or it is rejected. Counterparty names are replaced by a keyed hash, labels are redacted, free-text model notes are not stored, and the original file is never kept.
+3. **Score.** A deterministic, tested rules engine computes monthly income, income stability, on-time bill payments and an affordable monthly installment. Every figure shows how it was computed.
+4. **Improve.** The engine re-runs itself on what-if copies of the data ("all bills paid on time") to show concrete, quantified steps. An AI explainer turns them into a short note and is not allowed to introduce any number that is not in the report.
+5. **Share.** The person creates a link for one lender that expires in 1, 7 or 30 days and can revoke it at any time. Only a hash of the link token is stored.
+6. **Decide.** The lender console shows the report and its explanations (never documents, transactions or names), simulates amount, term and rate against the affordable installment, and records approve, decline or counteroffer.
+7. **Appeal.** The person can dispute any figure. Open disputes are shown to every lender at the top of the report.
+8. **Audit.** The person sees every event on their file, including each time a lender opened it.
+
 ## What works today
 
 | Feature | Status |
 |---|---|
-| Rules engine: monthly income, income stability, on-time bill payments, affordable installment, each with its explanation | Built, unit tested |
-| Loan simulator: installment, total interest, fit against the affordable installment, largest amount that fits | Built, unit tested, in the demo |
-| AI extraction of documents behind a swappable provider interface (Gemini adapter), strict validation, hashed counterparties | Built, unit tested with a fake provider; not yet wired to the UI |
-| One-click demo report from a synthetic persona | Built |
-| Upload, expiring share links, lender console, appeals, explainer agent | In progress |
+| Rules engine, what-if suggestions and loan maths | Built, 48 unit tests including inputs that must be rejected |
+| AI extraction (Gemini adapter behind a provider interface), validation, hashing and redaction | Built, unit tested with a fake provider. Needs `GEMINI_API_KEY` on the deployment to run live |
+| AI explainer with a grounding check on every number | Built, unit tested. Needs `GEMINI_API_KEY` |
+| One-click demo sandbox, documents, versioned reports, share links, lender console, decisions, disputes, activity log, print to PDF | Built, end-to-end tested on embedded PGlite and on PostgreSQL 16 |
+| Persistent database on the public demo | Not yet: the public demo runs on the in-memory database until `DATABASE_URL` is set (see Limits) |
 
-This table is updated as features land. Anything not built is listed under "What's next" in the Devpost submission, not shown as working.
+## Architecture
 
-## How it works
-
-1. **Extract.** An AI model reads each document and returns dates, amounts and categories as JSON. The output is validated against a strict schema and rejected if it does not match. Counterparty names are replaced by a keyed HMAC-SHA256 hash and removed from labels before anything is stored.
-2. **Compute.** A pure TypeScript rules engine (`packages/engine`) turns transactions and bills into the report. It is deterministic: the same input always gives the same report, and every parameter is recorded with it.
-3. **Explain.** Every figure carries a plain-language explanation and the intermediate values used, so it can be recomputed by hand.
+```
+apps/web/          Next.js 16 app: landing, person's dashboard (/app), lender console (/l/<token>), API routes
+packages/engine/   Pure rules engine: report, what-if suggestions, loan maths. No I/O.
+packages/extract/  AiProvider interface, Gemini adapter, extraction schema, privacy helpers, explainer agent
+packages/store/    Repo: the only data access layer, over Postgres (DATABASE_URL) or embedded PGlite
+demo-data/         Synthetic persona used by the demo
+db/schema.sql      PostgreSQL schema (source of truth)
+```
 
 ### The rules (engine v0.1.0)
 
@@ -58,41 +72,52 @@ npm test
 npm run dev
 ```
 
-Then open http://localhost:3000. To try AI extraction, copy `.env.example` to `apps/web/.env.local` and add your own Gemini API key and a hashing secret.
+Open http://localhost:3000 and click "Try the demo". Without any environment variables the app runs on an in-memory database and AI features are disabled. To enable them, copy `.env.example` to `apps/web/.env.local` and fill it in.
 
-## Repository layout
+To run the store tests against a real Postgres as well:
 
-```
-apps/web/          Next.js app (person's app, simulator, lender console)
-packages/engine/   Pure rules engine with tests
-packages/extract/  AI extraction behind a provider interface, with validation and privacy
-demo-data/         Synthetic, labelled demo personas
-db/schema.sql      PostgreSQL schema
-docs/              Devpost submission draft and pitch script
+```bash
+TEST_DATABASE_URL=postgres://user:password@localhost:5432/proofly npm test
 ```
 
-## Privacy
+## Deploy
 
-- Counterparty names are never stored in clear text, only as a keyed hash.
-- All demo data is synthetic and labelled as such. The repository contains no real personal data.
-- API keys live only in local environment files and in the hosting provider's environment variables.
+The app deploys on Vercel with Root Directory `apps/web`. For a persistent demo:
+
+1. Create a Postgres database (for example a free Supabase project) and copy its transaction pooler connection string.
+2. In Vercel, set `DATABASE_URL`, `SESSION_SECRET`, `COUNTERPARTY_HASH_SECRET` (32+ random characters each) and `GEMINI_API_KEY`, then redeploy. The schema is applied automatically on first use.
+
+## Privacy and security
+
+- Counterparty names are stored only as a keyed HMAC-SHA256 hash; they are redacted from labels, and free-text model notes are never stored.
+- Original documents are not stored, only the validated values extracted from them.
+- Lenders see figures and explanations only. Share tokens have 256 bits of randomness, expire, can be revoked, and only their SHA-256 is stored.
+- Sessions are HMAC-signed, HttpOnly, SameSite=Lax cookies. State-changing requests from another origin are rejected.
+- Every query on a person's data is filtered by their user id; tests check that one user cannot reach another's report, documents or disputes.
+- The explainer agent sees aggregated figures only, never names or transactions, and its output is rejected if it contains a number the engine did not produce.
+- All demo data is synthetic and labelled. The repository contains no real personal data.
 
 ## Limits
 
-- Demo data is synthetic.
+- Demo data is synthetic. The sample documents are synthetic images drawn from the same data.
 - The result is an affordability estimate, not a regulated credit score.
-- Document authenticity checks are basic in this MVP: the system trusts that uploaded documents are genuine.
+- Document authenticity is not verified in this MVP: the system trusts that uploaded documents are genuine.
+- The demo uses one-click synthetic accounts. Real sign-up and sign-in are not built.
+- Without `DATABASE_URL`, data lives in the memory of one server instance, so a sandbox can reset when the server restarts or a request reaches another instance.
+- The lender console is reached through the share link itself; there are no lender accounts yet.
+- Only one currency per person is supported.
 
 ## Tools, libraries and AI used
 
 Required by the GenHacks rules. This list is kept current.
 
 - **Next.js 16, React 19, TypeScript, Tailwind CSS 4**: web app
-- **Vercel**: hosting
 - **Zod**: validation of AI output
-- **Vitest**: tests
-- **Geist** font (via `next/font`)
-- **Google Gemini API**: document extraction (and, in progress, the explainer agent)
+- **postgres** (postgres.js) and **PGlite**: database drivers
+- **Vitest** and **Playwright**: tests
+- **Geist** font (via `next/font`); **Pillow** with **DejaVu Sans** to draw the synthetic sample documents
+- **Vercel**: hosting
+- **Google Gemini API**: document extraction and the explainer agent
 - **Claude Code** (Anthropic): AI coding assistant used to write code and documentation
 - Logo and brand assets: TODO: state how they were made
 

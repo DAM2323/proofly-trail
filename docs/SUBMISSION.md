@@ -31,47 +31,61 @@ TODO: add 2 or 3 sourced figures (for example credit-invisible adults in Canada 
 Proofly Trail turns the payments a person already makes into a verifiable, shareable report they own.
 
 1. **Upload.** The user uploads their own documents, such as wallet statements, payslips, utility bills and rent receipts.
-2. **Extract.** AI reads each document and extracts dates, amounts and categories. Counterparty names are hashed, never stored.
-3. **Score.** A deterministic, tested rules engine computes monthly income, income stability, on-time payment rate and an affordable monthly installment.
-4. **Explain.** Every number comes with the reason behind it, and an AI agent tells the user what would improve their profile.
-5. **Share.** The user sends a link that expires to a lender of their choice.
-6. **Decide.** The lender console shows the report, lets the lender simulate amount, term and rate, and records approve, reject or counteroffer.
-7. **Appeal.** The user can dispute any data point.
+2. **Extract.** AI reads each document and extracts dates, amounts and categories. The output must pass a strict schema. Counterparty names are hashed with a secret key, redacted from labels, and the original file is never stored.
+3. **Score.** A deterministic, tested rules engine computes monthly income, income stability, on-time payment rate and an affordable monthly installment. Every number shows how it was computed.
+4. **Improve.** The engine re-runs itself on what-if copies of the data to show quantified steps ("pay every bill on time: PEN 597.61 to PEN 617.49 a month"). An AI explainer rewrites them in plain words and is blocked from introducing any number that is not in the report.
+5. **Share.** The user creates a link for one lender that expires (1, 7 or 30 days) and can be revoked.
+6. **Decide.** The lender console shows the report (never the documents or names), simulates amount, term and rate, and records approve, decline or counteroffer.
+7. **Appeal.** The user can dispute any figure; open disputes appear at the top of the report for every lender.
+8. **Audit.** The user sees every event on their file, including each time a lender opened it.
 
 Proofly Trail is not a lender and not a credit bureau. It does not report to bureaus or sell a credit line. It gives the person a portable file they control.
 
 ## How we built it
-- Monorepo with npm workspaces.
-- `apps/web`: Next.js 16 + React 19 + TypeScript + Tailwind CSS 4 (person's app, loan simulator, lender console).
-- `packages/engine`: pure, deterministic TypeScript rules engine with unit tests, including inputs that must be rejected. Every parameter is recorded with the report.
-- `packages/extract`: document extraction behind a provider-agnostic `AiProvider` interface. Today it uses the Google Gemini API through a small REST adapter. The model output is validated with Zod; counterparty names are replaced with a keyed HMAC-SHA256 hash and redacted from labels before storage.
-- PostgreSQL schema in `db/schema.sql`. TODO: confirm hosting (Supabase planned).
-- Deployed on Vercel (Hobby plan); every push to `main` redeploys.
+- Monorepo with npm workspaces, all TypeScript.
+- `apps/web`: Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS 4. Person's dashboard, lender console and API route handlers. Deployed on Vercel.
+- `packages/engine`: pure, deterministic rules engine with 48 unit tests, including inputs that must be rejected. Every parameter is stored with the report. The same engine powers the what-if suggestions and the loan simulator.
+- `packages/extract`: a provider-agnostic `AiProvider` interface with a small REST adapter for the Google Gemini API. Extraction output is validated with Zod; names are replaced with a keyed HMAC-SHA256 hash and redacted. The explainer agent receives only aggregated figures and its answer goes through a grounding check that rejects any number the engine did not produce.
+- `packages/store`: one SQL repository over Postgres (postgres.js) or embedded PGlite, so the same code runs on a real database and in memory. Tests run on both.
+- Synthetic demo persona and synthetic sample documents drawn with Pillow from the same data.
+- End-to-end tests with Playwright cover the full flow: sandbox, upload, explain, share, dispute, lender decision, revoke, and isolation between visitors.
 
 ## Challenges we ran into
-TODO: write during the week, not at the end. Note real problems as they happen.
+- **Next.js 16 Cache Components.** The embedded database reads the clock while a page renders, which Next.js flags during prerendering. We moved every database read behind the request (cookies, then `connection()`) inside Suspense boundaries.
+- **Secrets across bundles.** Route handlers and pages are separate bundles in one process; per-module fallback secrets made sessions signed in one invalid in the other. We moved the configuration to a process-wide singleton.
+- **A privacy leak found by our own end-to-end test.** The model's free-text notes could repeat the account holder's name, and they were being stored. We now never store model notes, only show them once to the person, and the prompt forbids names in them.
+- **Keeping AI honest.** A language model can invent a reassuring number. We made the engine produce every figure and added a grounding check that rejects any explainer output containing a number that is not in the report.
 
 ## Accomplishments that we're proud of
-TODO: only what is actually built and working.
+- A complete, working loop from documents to a lender decision and back to the person, with disputes and an audit trail, testable in one click without an account.
+- Every number is explainable and reproducible, and the AI is never the source of a figure.
+- Privacy by construction: no original files, no names in clear text, lenders never see transactions.
 
 ## What we learned
-TODO
+- Deterministic rules plus AI for reading and wording is a stronger combination than AI scoring: it is testable, explainable and honest.
+- End-to-end tests that inspect the database catch privacy problems that unit tests miss.
 
 ## What's next
-TODO: keep it short and clearly marked as roadmap (for example, direct wallet export integrations, lender pilots in Peru).
+Roadmap, not built:
+- Real sign-up and sign-in, and lender accounts with their own API keys.
+- Document authenticity checks (issuer signatures, cross-checking amounts across documents).
+- Direct exports from wallets and utilities instead of uploads.
+- Multi-currency files.
+- Pilots with community lenders, starting in Peru.
 
 ## Limits (be honest)
-- Demo data is synthetic and labeled as such.
+- Demo data is synthetic and labeled as such, including the sample documents.
 - The score is an affordability estimate, not a regulated credit score.
-- Document authenticity checks are basic in this MVP.
-- TODO: add any limit found during the build.
+- Document authenticity is not verified in this MVP.
+- Demo accounts are one-click synthetic sandboxes; real sign-up is not built.
+- TODO: confirm whether the public demo uses a persistent database (DATABASE_URL) or the in-memory one by submission day.
 
 ## How it differs from existing tools
 Nova Credit, Plaid and credit-builder apps (Kikoff, Self, Wollit) work for lenders or require you to take on a credit line that gets reported to bureaus. Proofly Trail works on the person's side: they own the file, see why each number came out, choose who sees it, and can appeal.
 
 ## Built with
-Next.js, React, TypeScript, Tailwind CSS, Zod, Vitest, Geist font, Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
-Hosting: Vercel. TODO: add the database once integrated. TODO: state how the logo was made.
+Next.js, React, TypeScript, Tailwind CSS, Zod, postgres.js, PGlite, PostgreSQL, Vitest, Playwright, Pillow, Geist font, Vercel, Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
+TODO: add Supabase if used. TODO: state how the logo was made.
 
 ## Devpost form fields
 TODO: open the Devpost submission form and copy its exact fields here (could not be reached from the build environment).
