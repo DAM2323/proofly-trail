@@ -16,6 +16,7 @@ import { SyntheticBadge } from "@/components/synthetic-badge";
 import { money } from "@/lib/format";
 import { STATUS_LABEL } from "@/lib/fields";
 import { getRepo } from "@/server/context";
+import { SANDBOX_OFFLINE_NOTE, sandboxEnabled } from "@/server/deployment";
 import { serverEnv } from "@/server/env";
 import { MAX_DOCUMENTS_PER_USER } from "@/server/services";
 import { currentUserId } from "@/server/session";
@@ -87,10 +88,23 @@ async function Dashboard() {
     return (
       <div className="mx-auto max-w-xl px-6 py-20 text-center">
         <h1 className="text-2xl font-bold">No report open</h1>
-        <p className="mt-3 text-muted">Start the demo to get your own sandbox with a synthetic persona. No account or personal data needed.</p>
-        <div className="mt-6 flex justify-center">
-          <StartDemoButton />
-        </div>
+        {sandboxEnabled() ? (
+          <>
+            <p className="mt-3 text-muted">Start the demo to get your own sandbox with a synthetic persona. No account or personal data needed.</p>
+            <div className="mt-6 flex justify-center">
+              <StartDemoButton />
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="mt-3 text-muted">{SANDBOX_OFFLINE_NOTE}</p>
+            <div className="mt-6 flex justify-center">
+              <a href="/demo" className="rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-ink/90">
+                See the demo report
+              </a>
+            </div>
+          </>
+        )}
       </div>
     );
   }

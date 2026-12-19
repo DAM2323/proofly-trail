@@ -78,7 +78,7 @@ Roadmap, not built:
 - The score is an affordability estimate, not a regulated credit score.
 - Document authenticity is not verified in this MVP.
 - Demo accounts are one-click synthetic sandboxes; real sign-up is not built.
-- TODO: confirm whether the public demo uses a persistent database (DATABASE_URL) or the in-memory one by submission day.
+- On Vercel the interactive sandbox needs a persistent database (DATABASE_URL). Without it the live site shows the read-only report. TODO: connect the database before submission day and update this line.
 
 ## How it differs from existing tools
 Nova Credit, Plaid and credit-builder apps (Kikoff, Self, Wollit) work for lenders or require you to take on a credit line that gets reported to bureaus. Proofly Trail works on the person's side: they own the file, see why each number came out, choose who sees it, and can appeal.

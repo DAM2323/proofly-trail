@@ -10,7 +10,7 @@ Proofly Trail turns the payments a person already makes (rent, utilities, phone,
 
 Built for GenHacks 2026 (Devpost).
 
-- **Live demo:** https://proofly-trail.vercel.app (no account needed: one click opens a private sandbox with synthetic data)
+- **Live demo:** https://proofly-trail.vercel.app (no account needed. Until the hosted database is connected, the live site shows the read-only demo report; the interactive sandbox runs locally, see Run)
 - **Video:** TODO
 - **Devpost:** TODO
 
@@ -37,7 +37,7 @@ People who pay rent and bills on time and get paid every month through digital w
 | AI extraction (Gemini adapter behind a provider interface), validation, hashing and redaction | Built, unit tested with a fake provider. Needs `GEMINI_API_KEY` on the deployment to run live |
 | AI explainer with a grounding check on every number | Built, unit tested. Needs `GEMINI_API_KEY` |
 | One-click demo sandbox, documents, versioned reports, share links, lender console, decisions, disputes, activity log, print to PDF | Built, end-to-end tested on embedded PGlite and on PostgreSQL 16 |
-| Persistent database on the public demo | Not yet: the public demo runs on the in-memory database until `DATABASE_URL` is set (see Limits) |
+| Interactive sandbox on the public demo | Not yet: it needs `DATABASE_URL` and the secrets in Vercel. Until then the live site offers the read-only report (see Limits) |
 
 ## Architecture
 
@@ -103,7 +103,7 @@ The app deploys on Vercel with Root Directory `apps/web`. For a persistent demo:
 - The result is an affordability estimate, not a regulated credit score.
 - Document authenticity is not verified in this MVP: the system trusts that uploaded documents are genuine.
 - The demo uses one-click synthetic accounts. Real sign-up and sign-in are not built.
-- Without `DATABASE_URL`, data lives in the memory of one server instance, so a sandbox can reset when the server restarts or a request reaches another instance.
+- Without `DATABASE_URL`, data lives in the memory of one server process. That works for `npm run dev` or `npm start`, but on Vercel each route can run in its own instance, so the app detects Vercel without a database and offers the read-only report instead of a sandbox that would lose its session.
 - The lender console is reached through the share link itself; there are no lender accounts yet.
 - Only one currency per person is supported.
 

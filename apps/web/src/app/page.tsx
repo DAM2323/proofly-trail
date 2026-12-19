@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { StartDemoButton } from "@/components/start-demo";
+import { SANDBOX_OFFLINE_NOTE, sandboxEnabled } from "@/server/deployment";
 
 const STEPS = [
   {
@@ -41,12 +42,24 @@ export default function Home() {
           The demo opens a private sandbox filled with a synthetic persona&apos;s documents. Share the report with a demo lender, decide as
           the lender, and dispute a figure, all without an account.
         </p>
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          <StartDemoButton />
-          <Link href="/demo" className="text-sm font-medium text-ink/80 underline-offset-4 hover:underline">
-            Or take a quick read-only look
-          </Link>
-        </div>
+        {sandboxEnabled() ? (
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <StartDemoButton />
+            <Link href="/demo" className="text-sm font-medium text-ink/80 underline-offset-4 hover:underline">
+              Or take a quick read-only look
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-8">
+            <Link
+              href="/demo"
+              className="inline-block rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-ink/90"
+            >
+              See the demo report, no account needed
+            </Link>
+            <p className="mt-3 max-w-2xl text-xs text-muted">{SANDBOX_OFFLINE_NOTE}</p>
+          </div>
+        )}
       </section>
 
       <section className="border-y border-line bg-white">
