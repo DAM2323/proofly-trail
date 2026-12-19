@@ -10,7 +10,7 @@ Proofly Trail turns the payments a person already makes (rent, utilities, phone,
 
 Built for GenHacks 2026 (Devpost).
 
-- **Live demo:** https://proofly-trail.vercel.app (no account needed. Until the hosted database is connected, the live site shows the read-only demo report; the interactive sandbox runs locally, see Run)
+- **Live demo:** https://proofly-trail.vercel.app (no account needed: one click opens a synthetic sandbox backed by a hosted Postgres database on Supabase)
 - **Video:** TODO
 - **Devpost:** TODO
 
@@ -37,8 +37,8 @@ People who pay rent and bills on time and get paid every month through digital w
 | AI extraction (Gemini adapter behind a provider interface), validation, hashing and redaction | Built, unit tested with a fake provider. Needs `GEMINI_API_KEY` on the deployment to run live |
 | AI explainer with a grounding check on every number | Built, unit tested. Needs `GEMINI_API_KEY` |
 | One-click demo sandbox, documents, versioned reports, share links, lender console, decisions, disputes, activity log, print to PDF | Built, end-to-end tested on embedded PGlite and on PostgreSQL 16 |
-| English and Spanish interface (switch on every page, `/en` and `/es` routes), light, dark and device themes, AI explainer answers in the page language | Built, end-to-end tested in both languages |
-| Interactive sandbox on the public demo | Not yet: it needs `DATABASE_URL` and the secrets in Vercel. Until then the live site offers the read-only report (see Limits) |
+| English and Spanish interface (switch on every page, `/en` and `/es` routes), light and dark themes (the first visit follows the device), scroll and data animations that respect reduced motion, AI explainer answers in the page language | Built, end-to-end tested in both languages |
+| Interactive sandbox on the public demo | Built and end-to-end tested on the live site (Supabase Postgres). AI upload and explainer on the live site need `GEMINI_API_KEY`: TODO set it and re-test |
 
 ## Architecture
 
@@ -86,8 +86,9 @@ TEST_DATABASE_URL=postgres://user:password@localhost:5432/proofly npm test
 
 The app deploys on Vercel with Root Directory `apps/web`. For a persistent demo:
 
-1. Create a Postgres database (for example a free Supabase project) and copy its transaction pooler connection string.
-2. In Vercel, set `DATABASE_URL`, `SESSION_SECRET`, `COUNTERPARTY_HASH_SECRET` (32+ random characters each) and `GEMINI_API_KEY`, then redeploy. The schema is applied automatically on first use.
+1. Create a Postgres database (for example a free Supabase project) and copy its session pooler connection string (port 5432). With serverless functions the transaction pooler (port 6543) left some page renders waiting on a query.
+2. Set the Vercel function region next to the database (for a Supabase project in us-west-2, `pdx1`). Every request runs several queries in sequence, so cross-country latency adds up.
+3. In Vercel, set `DATABASE_URL`, `SESSION_SECRET`, `COUNTERPARTY_HASH_SECRET` (32+ random characters each) and `GEMINI_API_KEY`, then redeploy. The schema is applied automatically on first use.
 
 ## Privacy and security
 

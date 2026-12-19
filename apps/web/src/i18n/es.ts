@@ -16,7 +16,7 @@ export const es: Dict = {
     language: "Idioma",
     switchTo: "English",
     switchToShort: "EN",
-    theme: { label: "Tema de color", light: "Claro", dark: "Oscuro", system: "Según el dispositivo" },
+    theme: { label: "Tema de color", light: "Claro", dark: "Oscuro" },
     synthetic: "Datos de demostración sintéticos",
     syntheticShort: "sintético",
     disclaimer:

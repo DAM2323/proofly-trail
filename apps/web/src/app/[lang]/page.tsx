@@ -48,12 +48,12 @@ export default async function Home() {
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="topo pointer-events-none absolute inset-0 opacity-[0.13] dark:opacity-[0.16]" aria-hidden />
+        <div className="topo drift pointer-events-none absolute -inset-[6%] opacity-[0.13] dark:opacity-[0.16]" aria-hidden />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-20">
           <div>
-            <h1 className="max-w-[14ch] text-[2.75rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.5rem]">{t.landing.title}</h1>
-            <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-ink/75">{t.landing.lead}</p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <h1 className="rise max-w-[14ch] text-[2.75rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.5rem]">{t.landing.title}</h1>
+            <p className="rise mt-6 max-w-[54ch] text-lg leading-relaxed text-ink/75" style={{ "--d": "120ms" } as React.CSSProperties}>{t.landing.lead}</p>
+            <div className="rise mt-9 flex flex-wrap items-center gap-x-5 gap-y-3" style={{ "--d": "240ms" } as React.CSSProperties}>
               {sandbox ? (
                 <>
                   <StartDemoButton />
@@ -70,9 +70,10 @@ export default async function Home() {
                 </Link>
               )}
             </div>
-            <p className="mt-4 max-w-[52ch] text-sm text-muted">{sandbox ? t.landing.demoNote : t.cta.sandboxOffline}</p>
+            <p className="rise mt-4 max-w-[52ch] text-sm text-muted" style={{ "--d": "320ms" } as React.CSSProperties}>{sandbox ? t.landing.demoNote : t.cta.sandboxOffline}</p>
           </div>
 
+          <div className="float">
           <PaymentTrail
             months={months.map((m) => monthShort(m, locale))}
             monthTitles={months.map((m) => monthLabel(m, locale))}
@@ -84,13 +85,14 @@ export default async function Home() {
             currency={LUCIA.currency}
             locale={locale}
           />
+          </div>
         </div>
       </section>
 
       {/* What goes in */}
       <section className="border-y border-line bg-surface">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.1fr]">
-          <div>
+          <div data-reveal="left">
             <h2 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{t.landing.inputs.title}</h2>
             <p className="mt-4 max-w-[52ch] leading-relaxed text-ink/75">{t.landing.inputs.body}</p>
             <p className="mt-6 flex max-w-[52ch] gap-3 rounded-2xl bg-mint/70 p-4 text-sm leading-relaxed text-ink/85">
@@ -101,14 +103,14 @@ export default async function Home() {
               {t.landing.inputs.privacy}
             </p>
           </div>
-          <div className="relative mx-auto w-full max-w-xl pb-10 pr-10">
+          <div data-reveal="right" className="group relative mx-auto w-full max-w-xl pb-10 pr-10">
             <Image
               src="/samples/synthetic-electricity-history-2026.png"
               alt={t.landing.inputs.imageAlt(t.landing.inputs.samples.electricity)}
               width={1200}
               height={900}
               sizes="(min-width: 1024px) 520px, 90vw"
-              className="relative z-10 w-full -rotate-2 rounded-2xl border border-line shadow-[0_24px_48px_-24px_rgba(15,23,42,0.45)]"
+              className="relative z-10 w-full -rotate-2 rounded-2xl border border-line shadow-[0_24px_48px_-24px_rgba(15,23,42,0.45)] transition-transform duration-500 ease-out group-hover:-translate-x-2 group-hover:-rotate-4"
             />
             <Image
               src="/samples/synthetic-phone-history-2026.png"
@@ -116,7 +118,7 @@ export default async function Home() {
               width={1200}
               height={900}
               sizes="(min-width: 1024px) 420px, 70vw"
-              className="absolute bottom-0 right-0 z-20 w-[62%] rotate-3 rounded-2xl border border-line shadow-[0_24px_48px_-20px_rgba(15,23,42,0.5)]"
+              className="absolute bottom-0 right-0 z-20 w-[62%] rotate-3 rounded-2xl border border-line shadow-[0_24px_48px_-20px_rgba(15,23,42,0.5)] transition-transform duration-500 ease-out group-hover:translate-x-3 group-hover:translate-y-2 group-hover:rotate-6"
             />
           </div>
         </div>
@@ -124,11 +126,11 @@ export default async function Home() {
 
       {/* How it works: a real sequence, so it is numbered and drawn as a trail */}
       <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8">
-        <h2 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{t.landing.how.title}</h2>
+        <h2 data-reveal className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{t.landing.how.title}</h2>
         <ol className="relative mt-12 grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
           {t.landing.how.steps.map((s, i) => (
-            <li key={s.title} className="relative pl-14">
-              <span className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-full border-2 border-trail bg-paper text-sm font-bold text-trail-dark tabular">
+            <li key={s.title} data-reveal className="group relative pl-14" style={{ "--d": `${i * 110}ms` } as React.CSSProperties}>
+              <span className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-full border-2 border-trail bg-paper text-sm font-bold text-trail-dark tabular transition-colors duration-300 group-hover:bg-trail group-hover:text-white">
                 {i + 1}
               </span>
               {i < t.landing.how.steps.length - 1 && (
@@ -143,14 +145,14 @@ export default async function Home() {
 
       {/* What the lender sees */}
       <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
-        <div className="overflow-hidden rounded-[28px] bg-inverse text-on-inverse dark:border dark:border-line dark:bg-raised dark:text-ink">
+        <div data-reveal="zoom" className="overflow-hidden rounded-[28px] bg-inverse text-on-inverse dark:border dark:border-line dark:bg-raised dark:text-ink">
           <div className="grid gap-10 p-8 sm:p-12 lg:grid-cols-[1fr_1fr_1fr]">
             <h2 className="text-2xl font-bold leading-tight tracking-[-0.03em] sm:text-3xl">{t.landing.lender.title}</h2>
             <div>
               <p className="text-sm font-semibold text-trail">{t.landing.lender.sees}</p>
               <ul className="mt-3 space-y-3">
-                {t.landing.lender.seesItems.map((x) => (
-                  <li key={x} className="flex gap-3 leading-snug">
+                {t.landing.lender.seesItems.map((x, i) => (
+                  <li key={x} data-reveal className="flex gap-3 leading-snug" style={{ "--d": `${200 + i * 90}ms` } as React.CSSProperties}>
                     <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-trail" aria-hidden />
                     {x}
                   </li>
@@ -160,10 +162,10 @@ export default async function Home() {
             <div>
               <p className="text-sm font-semibold opacity-60">{t.landing.lender.never}</p>
               <ul className="mt-3 space-y-3">
-                {t.landing.lender.neverItems.map((x) => (
-                  <li key={x} className="flex gap-3 leading-snug opacity-80">
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full border border-current" aria-hidden />
-                    {x}
+                {t.landing.lender.neverItems.map((x, i) => (
+                  <li key={x} data-reveal className="flex gap-3 leading-snug" style={{ "--d": `${450 + i * 90}ms` } as React.CSSProperties}>
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full border border-current opacity-80" aria-hidden />
+                    <span className="opacity-80">{x}</span>
                   </li>
                 ))}
               </ul>
@@ -174,7 +176,7 @@ export default async function Home() {
 
       {/* Positioning and closing call to action */}
       <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
-        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div data-reveal className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <h2 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{t.landing.side.title}</h2>
             <p className="mt-4 max-w-[62ch] leading-relaxed text-ink/75">{t.landing.side.body}</p>

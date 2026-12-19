@@ -83,14 +83,14 @@ async function SharedReport({ params }: { params: PageProps<"/[lang]/l/[token]">
 
       <ReportView report={stored.report} currency={stored.currency} />
 
-      <section className="rounded-[24px] border border-line bg-surface p-6 sm:p-8">
+      <section data-reveal className="rounded-[24px] border border-line bg-surface p-6 sm:p-8">
         <h2 className="text-2xl font-bold tracking-[-0.025em]">{t.lender.decideTitle}</h2>
         <p className="mb-7 mt-1.5 max-w-[72ch] text-sm text-muted">{t.lender.decideIntro}</p>
         <LenderDecision token={token} affordableQuota={stored.report.affordableQuota} currency={stored.currency} />
       </section>
 
       {decisions.length > 0 && (
-        <section>
+        <section data-reveal>
           <h2 className="mb-4 text-xl font-bold tracking-[-0.02em]">{t.lender.yourDecisions}</h2>
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface text-sm">
             {decisions.map((d) => (

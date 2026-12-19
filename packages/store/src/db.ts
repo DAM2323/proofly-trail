@@ -13,7 +13,7 @@ export interface Db {
 
 async function createPostgres(url: string): Promise<Db> {
   const { default: postgres } = await import("postgres");
-  // prepare:false keeps it compatible with transaction poolers such as Supabase's port 6543.
+  // prepare:false keeps it compatible with connection poolers such as Supabase's (session mode, port 5432, is the tested setup).
   const sql = postgres(url, { prepare: false, max: 3, idle_timeout: 20, connect_timeout: 15, onnotice: () => {} });
   type Unsafe = { unsafe: (text: string, params?: never[]) => PromiseLike<unknown> };
   const wrap = (s: Unsafe): Db => ({

@@ -28,7 +28,7 @@ export default async function DemoPage() {
       </SiteHeader>
 
       <div className="mx-auto max-w-6xl space-y-14 px-5 py-10 sm:px-8 sm:py-14">
-        <section className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+        <section data-reveal className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
           <div>
             <SyntheticBadge />
             <h1 className="mt-4 text-4xl font-bold tracking-[-0.04em] sm:text-5xl">{t.persona.displayName}</h1>
@@ -52,12 +52,12 @@ export default async function DemoPage() {
           </div>
         </section>
 
-        <section>
+        <section data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
           <h2 className="mb-5 text-2xl font-bold tracking-[-0.025em]">{t.demo.reportTitle}</h2>
           <ReportView report={report} currency={persona.currency} />
         </section>
 
-        <section className="rounded-[24px] border border-line bg-surface p-6 sm:p-8">
+        <section data-reveal className="rounded-[24px] border border-line bg-surface p-6 sm:p-8">
           <h2 className="text-2xl font-bold tracking-[-0.025em]">{t.demo.tryTitle}</h2>
           <p className="mb-7 mt-1.5 text-sm text-muted">{t.demo.tryIntro}</p>
           <LoanSimulator affordableQuota={report.affordableQuota} currency={persona.currency} />

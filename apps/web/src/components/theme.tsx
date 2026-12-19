@@ -3,15 +3,16 @@
 import { useEffect, useState } from "react";
 import { useT } from "@/i18n/client";
 
-type Theme = "light" | "dark" | "system";
+type Theme = "light" | "dark";
 const KEY = "pt_theme";
 
 /** Runs before paint so the page never flashes the wrong theme. */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${KEY}")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+// With no saved choice, the first visit follows the device; after that only light or dark exist.
+// It also marks the page as scripted so scroll reveals can start hidden without hiding content from no-JS visitors.
+export const THEME_SCRIPT = `(function(){var h=document.documentElement;h.classList.add("js");try{var t=localStorage.getItem("${KEY}");var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;h.classList.toggle("dark",d);}catch(e){}})();`;
 
-function apply(theme: Theme) {
-  const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.classList.toggle("dark", dark);
+function current(): Theme {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
 const ICONS: Record<Theme, React.ReactNode> = {
@@ -21,12 +22,6 @@ const ICONS: Record<Theme, React.ReactNode> = {
       <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
         <path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4" />
       </g>
-    </svg>
-  ),
-  system: (
-    <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
-      <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor" />
     </svg>
   ),
   dark: (
@@ -43,26 +38,18 @@ export function ThemeToggle() {
   useEffect(() => {
     // Read the saved choice once mounted; the server cannot know it.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTheme((localStorage.getItem(KEY) as Theme | null) ?? "system");
+    setTheme(current());
   }, []);
-
-  useEffect(() => {
-    if (theme !== "system") return;
-    const mq = matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => apply("system");
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, [theme]);
 
   function choose(next: Theme) {
     localStorage.setItem(KEY, next);
     setTheme(next);
-    apply(next);
+    document.documentElement.classList.toggle("dark", next === "dark");
   }
 
   return (
     <div role="radiogroup" aria-label={t.common.theme.label} className="flex items-center rounded-full border border-line bg-surface p-0.5">
-      {(["light", "system", "dark"] as const).map((option) => (
+      {(["light", "dark"] as const).map((option) => (
         <button
           key={option}
           role="radio"

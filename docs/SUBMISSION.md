@@ -43,7 +43,7 @@ Proofly Trail is not a lender and not a credit bureau. It does not report to bur
 
 ## How we built it
 - Monorepo with npm workspaces, all TypeScript.
-- `apps/web`: Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS 4. Person's dashboard, lender console and API route handlers, in English and Spanish (`/en`, `/es`) with light, dark and device themes. The hero shows the demo persona's real bill history as computed by the engine. Deployed on Vercel.
+- `apps/web`: Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS 4. Person's dashboard, lender console and API route handlers, in English and Spanish (`/en`, `/es`) with light and dark themes and scroll animations that respect reduced motion. The hero shows the demo persona's real bill history as computed by the engine. Deployed on Vercel.
 - `packages/engine`: pure, deterministic rules engine with 48 unit tests, including inputs that must be rejected. Every parameter is stored with the report. The same engine powers the what-if suggestions and the loan simulator.
 - `packages/extract`: a provider-agnostic `AiProvider` interface with a small REST adapter for the Google Gemini API. Extraction output is validated with Zod; names are replaced with a keyed HMAC-SHA256 hash and redacted. The explainer agent receives only aggregated figures and its answer goes through a grounding check that rejects any number the engine did not produce.
 - `packages/store`: one SQL repository over Postgres (postgres.js) or embedded PGlite, so the same code runs on a real database and in memory. Tests run on both.
@@ -78,14 +78,14 @@ Roadmap, not built:
 - The score is an affordability estimate, not a regulated credit score.
 - Document authenticity is not verified in this MVP.
 - Demo accounts are one-click synthetic sandboxes; real sign-up is not built.
-- On Vercel the interactive sandbox needs a persistent database (DATABASE_URL). Without it the live site shows the read-only report. TODO: connect the database before submission day and update this line.
+- The live sandbox runs on a free Supabase Postgres project and a single Vercel region (pdx1, next to the database). TODO: set GEMINI_API_KEY on Vercel and re-test AI upload and the explainer on the live site.
 
 ## How it differs from existing tools
 Nova Credit, Plaid and credit-builder apps (Kikoff, Self, Wollit) work for lenders or require you to take on a credit line that gets reported to bureaus. Proofly Trail works on the person's side: they own the file, see why each number came out, choose who sees it, and can appeal.
 
 ## Built with
-Next.js, React, TypeScript, Tailwind CSS, Zod, postgres.js, PGlite, PostgreSQL, Vitest, Playwright, Pillow, Inter font, Vercel, Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
-TODO: add Supabase if used. TODO: state how the logo was made.
+Next.js, React, TypeScript, Tailwind CSS, Zod, postgres.js, PGlite, PostgreSQL, Vitest, Playwright, Pillow, Inter font, Vercel, Supabase (hosted PostgreSQL), Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
+TODO: state how the logo was made.
 
 ## Devpost form fields
 TODO: open the Devpost submission form and copy its exact fields here (could not be reached from the build environment).

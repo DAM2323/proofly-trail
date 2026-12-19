@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
+import { RevealObserver } from "@/components/motion/reveal-observer";
 import { THEME_SCRIPT } from "@/components/theme";
 import { LocaleProvider } from "@/i18n/client";
 import { LOCALES } from "@/i18n/config";
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <LocaleProvider locale={locale}>
           <div className="flex-1">{children}</div>
           <SiteFooter />
+          <RevealObserver />
         </LocaleProvider>
       </body>
     </html>

@@ -49,7 +49,7 @@ export function CoachPanel({ suggestions, currency, aiConfigured }: { suggestion
         ) : (
           <ul className="space-y-3">
             {suggestions.map((s) => (
-              <li key={s.id} className="rounded-2xl border border-line bg-surface p-5">
+              <li key={s.id} className="rounded-2xl border border-line bg-surface p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-24px_rgba(15,23,42,0.45)]">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-semibold">{s.title}</h3>
                   {s.quotaIf !== null && s.quotaIf > s.quotaNow && (

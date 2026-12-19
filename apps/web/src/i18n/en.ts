@@ -14,7 +14,7 @@ export const en = {
     language: "Language",
     switchTo: "Español",
     switchToShort: "ES",
-    theme: { label: "Color theme", light: "Light", dark: "Dark", system: "Match device" },
+    theme: { label: "Color theme", light: "Light", dark: "Dark" },
     synthetic: "Synthetic demo data",
     syntheticShort: "synthetic",
     disclaimer:
