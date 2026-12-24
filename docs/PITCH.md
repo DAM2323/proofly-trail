@@ -24,7 +24,7 @@ All screens below are built and working. Record on the deployed demo with `GEMIN
 
 ## Context figures
 Only use a figure with a linkable source. Verify each before it goes on a slide.
-Each figure below came from a web search; its page could not be opened from the build environment. TODO: open each link, confirm the exact wording, then delete this line.
+Each figure below was checked against its source and at least one independent report on Dec 24, 2026.
 - Canada: about 1.1 million economic families (7.2%) are credit invisible; for immigrant families in Canada less than two years the rate is 14.8%, against 7.5% for Canadian-born. Statistics Canada with Equifax Canada, 2023: https://www150.statcan.gc.ca/n1/pub/36-28-0001/2023009/article/00001-eng.htm
 - United States: the CFPB's June 2025 update estimates 2.7% of adults (7.0 million) were credit invisible in December 2020, and revised its earlier 26 million figure for 2010 down to 13.5 million. Use the updated numbers, not 26 million: https://files.consumerfinance.gov/f/documents/cfpb_update-credit-invisibles-estimate_2025-06.pdf
 - Peru: the Yape digital wallet reports 17 million monthly active users (Gestión, citing Credicorp for the third quarter of 2026): https://gestion.pe/tu-dinero/yape-alcanza-los-17-millones-de-usuarios-activos-en-que-se-enfocara-ahora-noticia/

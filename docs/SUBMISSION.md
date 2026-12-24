@@ -7,7 +7,7 @@
 - [x] Project name and tagline
 - [ ] Demo video, max 3 minutes, public on YouTube or Vimeo
 - [x] Public GitHub repo link
-- [ ] Track selected: TODO (AI, Agentic Systems, Cybersecurity & Dev Tools, or Open)
+- [x] Track selected: AI
 - [ ] All team members added on Devpost
 - [x] Every library, API, template and AI tool listed in "Built with" and in the description
 - [x] Demo link opens without an account or token (test in a private window)
@@ -26,7 +26,6 @@ Your payment history, verified.
 Millions of people pay rent, utilities and phone bills on time and get paid every month through digital wallets, yet lenders treat them as if they had no history at all because none of it reaches a credit bureau. They are "credit invisible": newcomers to a country, gig workers, informal workers and young adults.
 
 In Canada, about 1.1 million economic families (7.2%) are credit invisible, and families who arrived less than two years ago are twice as likely to be: 14.8% against 7.5% for Canadian-born ([Statistics Canada, 2023](https://www150.statcan.gc.ca/n1/pub/36-28-0001/2023009/article/00001-eng.htm)). In Peru, the Yape digital wallet alone has 17 million monthly active users ([Gestión](https://gestion.pe/tu-dinero/yape-alcanza-los-17-millones-de-usuarios-activos-en-que-se-enfocara-ahora-noticia/)): a monthly record of income and payments that no lender reads today.
-TODO: open both links and confirm the figures before submitting (they could not be opened from the build environment).
 
 ## What it does
 Proofly Trail turns the payments a person already makes into a verifiable, shareable report they own.
