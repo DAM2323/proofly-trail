@@ -49,12 +49,20 @@ export default async function Home() {
 
       {/* Hero: a full-bleed photo, then the real payment trail overlapping its edge */}
       <section className="relative isolate overflow-hidden bg-veil">
-        <Image src="/people/hero.webp" alt={t.landing.heroAlt} fill priority quality={90} sizes="100vw" className="hero-zoom -z-20 object-cover object-[68%_center]" />
+        <Image
+          src="/people/hero.webp"
+          alt={t.landing.heroAlt}
+          fill
+          priority
+          quality={90}
+          sizes="100vw"
+          className="hero-zoom -z-20 object-cover object-[68%_center]"
+        />
         <div
           className="absolute inset-0 -z-10 bg-gradient-to-b from-veil/75 via-veil/55 to-veil/30 lg:bg-gradient-to-r lg:from-veil/80 lg:via-veil/45 lg:to-veil/0"
           aria-hidden
         />
-        <div className="mx-auto flex min-h-[min(78vh,720px)] max-w-6xl flex-col justify-center px-5 pb-36 pt-16 text-on-photo sm:px-8 lg:pb-40">
+        <div className="mx-auto flex min-h-[min(78vh,720px)] max-w-6xl flex-col justify-center px-5 pb-16 pt-16 text-on-photo sm:px-8 lg:pb-20">
           <h1 className="rise max-w-[13ch] text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.75rem]">{t.landing.title}</h1>
           <p className="rise mt-6 max-w-[48ch] text-lg leading-relaxed text-on-photo/85" style={{ "--d": "120ms" } as React.CSSProperties}>
             {t.landing.lead}
@@ -84,25 +92,33 @@ export default async function Home() {
           </p>
         </div>
       </section>
-      <div className="relative z-10 mx-auto -mt-28 grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_36rem] lg:items-end">
-        <ul className="order-2 space-y-4 lg:order-1 lg:pb-6">
-          {t.landing.proof.map((x, i) => (
-            <li
-              key={x}
-              data-reveal="left"
-              className="flex items-center gap-3 text-lg font-medium tracking-[-0.01em]"
-              style={{ "--d": `${i * 110}ms` } as React.CSSProperties}
-            >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border-[1.5px] border-ink text-ink" aria-hidden>
-                <svg viewBox="0 0 20 20" className="h-4 w-4">
-                  <path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
-              {x}
-            </li>
-          ))}
-        </ul>
-        <div className="rise order-1 w-full lg:order-2" style={{ "--d": "420ms" } as React.CSSProperties}>
+      <section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_36rem] lg:items-center lg:py-20">
+        <div>
+          <h2 data-reveal className="max-w-[18ch] text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+            {t.landing.trailTitle}
+          </h2>
+          <p data-reveal className="mt-4 max-w-[46ch] text-lg leading-relaxed text-muted">
+            {t.landing.trailLead}
+          </p>
+          <ul className="mt-8 space-y-4">
+            {t.landing.proof.map((x, i) => (
+              <li
+                key={x}
+                data-reveal="left"
+                className="flex items-center gap-3 text-lg font-medium tracking-[-0.01em]"
+                style={{ "--d": `${i * 110}ms` } as React.CSSProperties}
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border-[1.5px] border-ink text-ink" aria-hidden>
+                  <svg viewBox="0 0 20 20" className="h-4 w-4">
+                    <path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                {x}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div data-reveal className="w-full">
           <div className="float">
             <PaymentTrail
               months={months.map((m) => monthShort(m, locale))}
@@ -117,7 +133,7 @@ export default async function Home() {
             />
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Who it is for */}
       <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
@@ -160,7 +176,7 @@ export default async function Home() {
               {t.landing.inputs.privacy}
             </p>
           </div>
-          <div data-reveal="right" className="group relative mx-auto w-full max-w-xl pb-10 pr-10">
+          <div data-reveal className="group relative mx-auto w-full max-w-xl pb-10 pr-10">
             <Image
               src="/samples/synthetic-electricity-photo-2026.jpg"
               alt={t.landing.inputs.imageAlt(t.landing.inputs.samples.electricity)}

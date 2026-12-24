@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useT } from "@/i18n/client";
+import { useLayoutEffect, useState } from "react";
+import { useLocale, useT } from "@/i18n/client";
 
 type Theme = "light" | "dark";
 const KEY = "pt_theme";
@@ -10,6 +10,16 @@ const KEY = "pt_theme";
 // With no saved choice, the first visit follows the device; after that only light or dark exist.
 // It also marks the page as scripted so scroll reveals can start hidden without hiding content from no-JS visitors.
 export const THEME_SCRIPT = `(function(){var h=document.documentElement;h.classList.add("js");try{var t=localStorage.getItem("${KEY}");var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;h.classList.toggle("dark",d);}catch(e){}})();`;
+
+/** Puts the saved theme (or the device's, if none is saved) back on <html>. */
+function applySaved() {
+  const h = document.documentElement;
+  h.classList.add("js");
+  try {
+    const saved = localStorage.getItem(KEY);
+    h.classList.toggle("dark", saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+  } catch {}
+}
 
 function current(): Theme {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
@@ -33,13 +43,16 @@ const ICONS: Record<Theme, React.ReactNode> = {
 
 export function ThemeToggle() {
   const t = useT();
+  const locale = useLocale();
   const [theme, setTheme] = useState<Theme | null>(null);
 
-  useEffect(() => {
-    // Read the saved choice once mounted; the server cannot know it.
+  useLayoutEffect(() => {
+    // Switching language re-renders <html> with the server's classes, which cannot know the
+    // saved theme; put it back before paint so the language and the theme stay independent.
+    applySaved();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTheme(current());
-  }, []);
+  }, [locale]);
 
   function choose(next: Theme) {
     localStorage.setItem(KEY, next);

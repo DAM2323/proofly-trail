@@ -43,6 +43,8 @@ export const es: Dict = {
     title: "Tu historial de pagos, verificado.",
     lead: "Pagas el alquiler y tus recibos a tiempo, pero ninguna central de riesgo lo ve. Proofly Trail convierte los recibos y estados de cuenta que ya tienes en un reporte que es tuyo y que tú controlas.",
     heroAlt: "Un joven en una mesa junto a la ventana al anochecer revisa un recibo en su celular, con un montón de boletas al lado",
+    trailTitle: "Lo que ve un prestamista de un vistazo",
+    trailLead: "Seis meses de recibos de Lucía, leídos por el motor de reglas. Cada casilla es un recibo, pagado a tiempo o con atraso, y la cifra de abajo es la cuota mensual que puede pagar.",
     proof: ["Sin entrar a tu banco", "Sin consulta de crédito", "Tus archivos originales nunca se guardan"],
     demoNote: "Sin crear cuenta. La demostración usa una persona sintética.",
     trail: {

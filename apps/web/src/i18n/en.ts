@@ -36,6 +36,8 @@ export const en = {
     title: "Your payment history, verified.",
     lead: "You pay rent and bills on time, but no credit bureau sees it. Proofly Trail turns the receipts and statements you already have into a report you own and control.",
     heroAlt: "A young man at a table by a window at dusk checks a bill on his phone, with a stack of receipts beside him",
+    trailTitle: "What a lender sees at a glance",
+    trailLead: "Six months of Lucía's bills, read by the rules engine. Each square is one bill, paid on time or late, and the figure below is the monthly installment she can afford.",
     proof: ["No bank login", "No credit check", "Your original files are never stored"],
     demoNote: "No account needed. The demo uses a synthetic persona.",
     trail: {
