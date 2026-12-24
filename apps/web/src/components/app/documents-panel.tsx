@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { useT } from "@/i18n/client";
@@ -14,6 +15,8 @@ export interface DocItem {
   errorMessage: string | null;
   transactionCount: number;
   billCount: number;
+  /** Picture of a synthetic seeded document, if there is one. */
+  preview: string | null;
 }
 
 const SAMPLES = [
@@ -107,13 +110,25 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
                 )}
               </p>
             </div>
-            <button
-              onClick={() => remove(d)}
-              disabled={!!busy}
-              className="rounded-full px-3 py-1 text-xs font-medium text-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-50"
-            >
-              {t.documents.remove}
-            </button>
+            <div className="flex flex-wrap gap-1">
+              {d.preview && (
+                <a
+                  href={d.preview}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex min-h-12 items-center rounded px-3 text-sm font-medium underline decoration-dotted underline-offset-4 hover:bg-raised"
+                >
+                  {t.documents.view}
+                </a>
+              )}
+              <button
+                onClick={() => remove(d)}
+                disabled={!!busy}
+                className="inline-flex min-h-12 items-center rounded px-3 text-sm font-medium text-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-50"
+              >
+                {t.documents.remove}
+              </button>
+            </div>
           </li>
         ))}
         {docs.length === 0 && <li className="px-5 py-6 text-center text-sm text-muted">{t.documents.none}</li>}
@@ -152,21 +167,43 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
                 className="text-sm file:mr-3 file:cursor-pointer file:min-h-12 file:rounded file:border-0 file:bg-inverse file:px-4 file:py-3 file:text-sm file:font-semibold file:text-on-inverse"
               />
             </div>
-            <div className="mt-4 border-t border-line pt-4">
-              <p className="text-sm font-medium">{t.documents.samplesTitle}</p>
-              <div className="mt-2 flex flex-wrap gap-2">
+            <div className="rule mt-5 border-t pt-5">
+              <p className="text-sm font-semibold">{t.documents.samplesTitle}</p>
+              <p className="mt-1 text-sm text-muted">{t.documents.samplesIntro}</p>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2">
                 {SAMPLES.map((s) => (
-                  <button
-                    key={s.file}
-                    data-tour-act={`sample-${s.key}`}
-                    onClick={() => void uploadSample(s)}
-                    disabled={!!busy}
-                    className="rounded-full border border-line px-3.5 py-1.5 text-sm transition-colors hover:border-ink disabled:opacity-50"
-                  >
-                    {t.documents.samples[s.key]}
-                  </button>
+                  <li key={s.file} className="rounded border border-line bg-paper p-3">
+                    <a href={s.file} target="_blank" rel="noopener" className="block overflow-hidden rounded-sm border border-line">
+                      <Image
+                        src={s.file}
+                        alt={t.landing.inputs.imageAlt(t.documents.samples[s.key])}
+                        width={1200}
+                        height={900}
+                        sizes="(min-width: 640px) 320px, 90vw"
+                        className="h-auto w-full"
+                      />
+                    </a>
+                    <p className="mt-2 text-sm font-medium">{t.documents.samples[s.key]}</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <button
+                        data-tour-act={`sample-${s.key}`}
+                        onClick={() => void uploadSample(s)}
+                        disabled={!!busy}
+                        className="inline-flex min-h-12 items-center justify-center rounded bg-inverse px-4 text-sm font-semibold text-on-inverse disabled:opacity-50"
+                      >
+                        {t.documents.tryIt}
+                      </button>
+                      <a
+                        href={s.file}
+                        download
+                        className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-ink/60 px-4 text-sm font-medium hover:border-ink"
+                      >
+                        {t.documents.download}
+                      </a>
+                    </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           </>
         )}

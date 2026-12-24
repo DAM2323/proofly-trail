@@ -109,7 +109,7 @@ export async function ReportView({ report, currency, collapseMonthly = false }: 
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:items-start">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:items-start print:block print:space-y-6">
       {/* The report is a receipt: the headline figure, a stamp, then one dashed line per input. */}
       <div data-reveal data-tour="quota" className="slip px-5 pt-5 sm:px-7 sm:pt-7 print:border print:border-line">
         <div className="flex items-start justify-between gap-3">

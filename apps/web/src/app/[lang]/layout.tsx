@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
 import { OfflineBanner } from "@/components/offline-banner";
+import { PrintPrep } from "@/components/print-prep";
 import { SiteFooter } from "@/components/site-footer";
 import { RevealObserver } from "@/components/motion/reveal-observer";
 import { THEME_SCRIPT } from "@/components/theme";
@@ -48,6 +49,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           <div className="flex-1">{children}</div>
           <SiteFooter />
           <RevealObserver />
+          <PrintPrep />
         </LocaleProvider>
       </body>
     </html>

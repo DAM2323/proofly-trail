@@ -1,8 +1,12 @@
-"""Draws the synthetic sample documents used by the demo upload.
+"""Draws the synthetic sample documents: the two used by the demo upload, and
+the persona's other documents (wallet statement, rent receipts, water bills),
+shown so a visitor can see what the report was built from.
 
 Values come from demo-data (exported to JSON by the caller), so the AI-read
 result matches the synthetic persona. Every image is watermarked SYNTHETIC.
-Usage: python3 scripts/make_samples.py bills.json apps/web/public/samples
+Usage: python3 scripts/make_samples.py lucia.json apps/web/public/samples
+where lucia.json is {"tx": LUCIA.input.transactions, "bills": LUCIA.input.billPayments}
+(a plain list of bills is also accepted, for the two upload samples only).
 """
 import json
 import sys
@@ -17,6 +21,37 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 def fmt_date(iso):
     y, m, d = iso.split("-")
     return f"{d} {MONTHS[int(m) - 1]} {y}"
+
+
+def watermark_and_save(img, path, W, H):
+    wm = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(wm).text((230, H / 2 - 60), "SYNTHETIC SAMPLE", font=f(84, True), fill=(220, 80, 0, 45))
+    img = Image.alpha_composite(img.convert("RGBA"), wm.rotate(18, center=(W / 2, H / 2))).convert("RGB")
+    img.save(path, optimize=True)
+
+
+def draw_wallet(path, txs):
+    """A digital wallet statement: one line per incoming client transfer. No real names."""
+    W, H = 1200, 420 + 42 * len(txs)
+    img = Image.new("RGB", (W, H), "white")
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 110], fill=(88, 40, 140))
+    d.text((50, 30), "Demo Wallet (synthetic)", font=f(40, True), fill="white")
+    d.text((50, 140), "Account statement: money received", font=f(34, True), fill=(20, 20, 20))
+    d.text((50, 190), "Account holder: Lucia Example (synthetic)    Wallet: WL-000-789", font=f(22), fill=(60, 60, 60))
+    d.text((50, 225), "Currency: PEN (Peruvian soles)    Period: June to November 2026", font=f(22), fill=(60, 60, 60))
+    y = 290
+    cols = [50, 330, 820]
+    for x, h in zip(cols, ["Date", "Description", "Amount (PEN)"]):
+        d.text((x, y), h, font=f(24, True), fill=(20, 20, 20))
+    d.line([50, y + 40, W - 50, y + 40], fill=(180, 180, 180), width=2)
+    y += 56
+    for i, t in enumerate(txs):
+        for x, v in zip(cols, [fmt_date(t["occurredOn"]), f"Transfer from client {chr(65 + i % 6)} (synthetic)", f"+{t['amount']:.2f}"]):
+            d.text((x, y), v, font=f(22), fill=(30, 30, 30))
+        y += 42
+    d.text((50, H - 60), "This document is SYNTHETIC demo data generated for Proofly Trail. It is not a real statement.", font=f(20), fill=(150, 60, 0))
+    watermark_and_save(img, path, W, H)
 
 
 def draw_history(path, company, service, account, rows):
@@ -41,17 +76,20 @@ def draw_history(path, company, service, account, rows):
             d.text((x, y), v, font=f(24), fill=(30, 30, 30))
         y += 50
     d.text((50, H - 80), "This document is SYNTHETIC demo data generated for Proofly Trail. It is not a real bill.", font=f(20), fill=(150, 60, 0))
-    # diagonal watermark
-    wm = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(wm).text((230, 390), "SYNTHETIC SAMPLE", font=f(84, True), fill=(220, 80, 0, 45))
-    img = Image.alpha_composite(img.convert("RGBA"), wm.rotate(18, center=(W / 2, H / 2))).convert("RGB")
-    img.save(path, optimize=True)
+    watermark_and_save(img, path, W, H)
 
 
-bills = json.load(open(sys.argv[1]))
+data = json.load(open(sys.argv[1]))
+bills = data["bills"] if isinstance(data, dict) else data
 out = sys.argv[2]
 draw_history(f"{out}/synthetic-electricity-history-2026.png", "Lumina Electric (synthetic)", "Electricity", "EL-000-123",
              [b for b in bills if b["kind"] == "electricity"])
 draw_history(f"{out}/synthetic-phone-history-2026.png", "Ondas Mobile (synthetic)", "Mobile phone", "PH-000-456",
              [b for b in bills if b["kind"] == "phone"])
+if isinstance(data, dict):
+    draw_wallet(f"{out}/synthetic-wallet-statement-2026.png", [t for t in data["tx"] if t["direction"] == "in"])
+    draw_history(f"{out}/synthetic-rent-receipts-2026.png", "Room rent (synthetic landlord)", "Rent", "Room 3B",
+                 [b for b in bills if b["kind"] == "rent"])
+    draw_history(f"{out}/synthetic-water-history-2026.png", "Aqua Lima (synthetic)", "Water", "WA-000-321",
+                 [b for b in bills if b["kind"] == "water"])
 print("ok")

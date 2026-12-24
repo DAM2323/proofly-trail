@@ -24,6 +24,19 @@ import { serverEnv } from "@/server/env";
 import { MAX_DOCUMENTS_PER_USER } from "@/server/services";
 import { currentUserId } from "@/server/session";
 
+/** The synthetic image each of Lucía's seeded documents was drawn as (scripts/make_samples.py). */
+function seededPreview(title: string): string | null {
+  const map: [string, string][] = [
+    ["Digital wallet statement", "wallet-statement"],
+    ["Rent receipts", "rent-receipts"],
+    ["Water bills", "water-history"],
+    ["Electricity bills", "electricity-history"],
+    ["Phone bills", "phone-history"],
+  ];
+  const hit = map.find(([prefix]) => title.startsWith(prefix));
+  return hit ? `/samples/synthetic-${hit[1]}-2026.png` : null;
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
   return { title: t.meta.appTitle };
@@ -228,6 +241,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
                   id,
                   kind,
                   title: docTitle(title, kind, locale),
+                  // Only the persona's seeded documents have a picture; uploaded originals are never kept.
+                  preview: isSynthetic ? seededPreview(title) : null,
                   status,
                   isSynthetic,
                   errorMessage,

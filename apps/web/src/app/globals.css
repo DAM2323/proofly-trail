@@ -362,6 +362,38 @@ body {
     --muted: #4b4e53;
     --line: #d8d1bf;
   }
+  @page {
+    margin: 14mm;
+  }
+  /* Keep bar and stamp colors on paper. */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* A receipt may run onto the next page, but never splits one of its lines; paper has no torn edge to mask. */
+  .slip {
+    -webkit-mask: none;
+    mask: none;
+    border: 1px solid var(--line);
+    padding-bottom: 1rem;
+  }
+  .slip .rule > div,
+  details,
+  li {
+    break-inside: avoid;
+  }
+  /* Everything animated is printed in its final state. */
+  .js [data-reveal],
+  .js [data-grow],
+  .js details[open] [data-grow] {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  /* The print script opens every explanation, so the toggles are not needed on paper. */
+  details > summary {
+    display: none;
+  }
 }
 
 /* Range sliders: track filled by an inline gradient, round thumb in the brand color. */

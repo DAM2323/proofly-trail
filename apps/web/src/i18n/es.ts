@@ -340,6 +340,10 @@ export const es: Dict = {
     reading: (label: string) => `Leyendo "${label}" con IA. Puede tardar hasta un minuto.`,
     addedNotes: (notes: string) => `Agregado, con notas: ${notes}`,
     added: "Agregado. Tu reporte se recalculó.",
+    samplesIntro: "Recibos sintéticos hechos para esta demo y marcados SYNTHETIC. Súbelos con un clic, o descárgalos y súbelos tú con el botón de arriba.",
+    view: "Ver documento",
+    tryIt: "Subir este",
+    download: "Descargar",
     samplesTitle: "¿No tienes un documento a mano? Prueba una muestra sintética:",
     samples: {
       electricity: "Historial de pagos de luz",
