@@ -42,7 +42,7 @@ function SwitchLink({ href }: { href: string }) {
       }}
       aria-label={`${t.common.language}: ${t.common.switchTo}`}
       title={t.common.switchTo}
-      className="flex h-8 items-center rounded-full border border-line bg-surface px-3 text-xs font-semibold tracking-wide text-ink transition-colors hover:border-trail"
+      className="flex h-8 items-center rounded-full border border-line bg-surface px-3 text-xs font-semibold tracking-wide text-ink transition-colors hover:border-ink"
     >
       {t.common.switchToShort}
     </Link>

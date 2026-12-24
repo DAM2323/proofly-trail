@@ -6,7 +6,7 @@ export function Logo({ href, label, size = 30 }: { href: string; label: string; 
     <Link href={href} className="inline-flex shrink-0 items-center gap-2" aria-label={label}>
       <Image src="/brand/mark.png" alt="" width={Math.round(size * 1.16)} height={size} priority />
       <span className="text-[1.05rem] font-bold tracking-[-0.02em]">
-        Proofly <span className="text-trail-dark">Trail</span>
+        Proofly <span className="font-normal">Trail</span>
       </span>
     </Link>
   );

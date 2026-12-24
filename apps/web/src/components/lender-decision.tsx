@@ -42,7 +42,10 @@ export function LenderDecision({ token, affordableQuota, currency }: { token: st
     setBusy(true);
     setError(null);
     try {
-      await api(`/api/l/${token}/decision`, { method: "POST", json: { status, amount, termMonths, annualRate, note } });
+      await api(`/api/l/${token}/decision`, {
+        method: "POST",
+        json: { status, amount, termMonths, annualRate, note },
+      });
       setDone(status === "approved" ? t.lender.approved : status === "rejected" ? t.lender.declined : t.lender.countered);
       setNote("");
       startTransition(() => router.refresh());
@@ -53,7 +56,7 @@ export function LenderDecision({ token, affordableQuota, currency }: { token: st
     }
   }
 
-  const input = "w-full rounded-xl border border-line bg-surface px-3 py-2 tabular";
+  const input = "w-full min-h-12 rounded border-[1.5px] border-ink/60 bg-surface px-3 py-2.5 tabular";
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <div className="space-y-4">
@@ -79,14 +82,14 @@ export function LenderDecision({ token, affordableQuota, currency }: { token: st
             rows={2}
             maxLength={500}
             placeholder={t.lender.notePlaceholder}
-            className="w-full rounded-xl border border-line bg-surface px-3 py-2"
+            className="w-full min-h-12 rounded border-[1.5px] border-ink/60 bg-surface px-3 py-2.5"
           />
         </label>
         <div className="flex flex-wrap gap-2">
           <button
             disabled={busy}
             onClick={() => decide("approved")}
-            className="rounded-full bg-trail px-5 py-2.5 text-sm font-semibold text-[#07110e] transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+            className="inline-flex min-h-12 items-center justify-center rounded bg-inverse px-5 py-3 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:opacity-50"
           >
             {t.lender.approve}
           </button>
@@ -94,20 +97,20 @@ export function LenderDecision({ token, affordableQuota, currency }: { token: st
             data-tour-act="counter"
             disabled={busy}
             onClick={() => decide("countered")}
-            className="rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+            className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-ink px-5 py-3 text-sm font-semibold transition-colors hover:bg-raised disabled:opacity-50"
           >
             {t.lender.counter}
           </button>
           <button
             disabled={busy}
             onClick={() => decide("rejected")}
-            className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold transition-colors hover:border-ink disabled:opacity-50"
+            className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-ink/60 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-ink disabled:opacity-50"
           >
             {t.lender.decline}
           </button>
         </div>
         {done && (
-          <p data-tour-result className="text-sm text-trail-dark" role="status">
+          <p data-tour-result className="text-sm font-medium" role="status">
             {done} {t.lender.seen}
           </p>
         )}
@@ -117,13 +120,13 @@ export function LenderDecision({ token, affordableQuota, currency }: { token: st
           </p>
         )}
       </div>
-      <div className="rounded-2xl border border-line bg-raised p-5 text-sm sm:p-6">
+      <div className="slip rule border p-5 text-sm sm:p-6">
         {Number.isFinite(sim.monthlyInstallment) && (
           <>
             <p className="text-muted">{t.lender.installment}</p>
-            <p className="tabular mt-1 text-4xl font-bold tracking-[-0.03em]">{money(sim.monthlyInstallment, currency, locale)}</p>
+            <p className="tabular mt-1 text-4xl font-semibold">{money(sim.monthlyInstallment, currency, locale)}</p>
             <p
-              className={`mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${sim.fitsQuota ? "bg-mint text-trail-dark" : "bg-warn-bg text-warn"}`}
+              className={`mt-2 inline-flex rounded-sm px-2 py-0.5 text-xs font-semibold ${sim.fitsQuota ? "bg-mint text-trail-dark" : "bg-warn-bg text-warn"}`}
             >
               {sim.fitsQuota ? t.lender.within : t.lender.above}
             </p>

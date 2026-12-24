@@ -12,7 +12,7 @@ export async function SiteFooter() {
           <Disclaimer />
           <p className="text-xs text-muted">{t.common.footerSynthetic}</p>
           <p className="text-xs print:hidden">
-            <a href="https://github.com/DAM2323/proofly-trail" className="font-medium text-trail-dark underline-offset-4 hover:underline">
+            <a href="https://github.com/DAM2323/proofly-trail" className="font-medium underline underline-offset-4">
               {t.common.footerCode}
             </a>
           </p>

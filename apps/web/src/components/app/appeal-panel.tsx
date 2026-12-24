@@ -40,7 +40,10 @@ export function AppealPanel({ reportId, appeals }: { reportId: string; appeals: 
     setBusy(true);
     setError(null);
     try {
-      await api("/api/appeals", { method: "POST", json: { reportId, field, explanation: text } });
+      await api("/api/appeals", {
+        method: "POST",
+        json: { reportId, field, explanation: text },
+      });
       setText("");
       setSent(true);
       startTransition(() => router.refresh());
@@ -56,7 +59,11 @@ export function AppealPanel({ reportId, appeals }: { reportId: string; appeals: 
       <form onSubmit={submit} className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <label className="block text-sm">
           <span className="mb-1 block font-medium">{t.appeal.which}</span>
-          <select value={field} onChange={(e) => setField(e.target.value)} className="rounded-xl border border-line bg-surface px-3 py-2">
+          <select
+            value={field}
+            onChange={(e) => setField(e.target.value)}
+            className="min-h-12 w-full max-w-full rounded border-[1.5px] border-ink/60 bg-surface px-3 py-2.5 sm:w-auto"
+          >
             {Object.entries(t.fields).map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
@@ -72,14 +79,14 @@ export function AppealPanel({ reportId, appeals }: { reportId: string; appeals: 
             rows={3}
             maxLength={1000}
             placeholder={t.appeal.placeholder}
-            className="w-full rounded-xl border border-line bg-surface px-3 py-2"
+            className="w-full min-h-12 rounded border-[1.5px] border-ink/60 bg-surface px-3 py-2.5"
           />
         </label>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
             data-tour-act="appeal"
             disabled={busy}
-            className="rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50"
+            className="rounded bg-inverse min-h-12 inline-flex items-center justify-center px-5 py-3 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50"
           >
             {busy ? t.appeal.sending : t.appeal.file}
           </button>

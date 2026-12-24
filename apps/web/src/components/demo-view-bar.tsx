@@ -26,12 +26,12 @@ export function DemoViewBar(props: { side: "person"; ownerId: string } | { side:
   const idle = "text-ink/70 hover:bg-raised hover:text-ink";
 
   return (
-    <div data-tour="views" className={`border-b ${person ? "border-trail/30 bg-mint/50" : "border-lender/30 bg-lender-bg"} print:hidden`}>
+    <div data-tour="views" className={`border-b ${person ? "border-line bg-raised" : "border-lender/30 bg-lender-bg"} print:hidden`}>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-5 py-3 sm:px-8">
         <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">{t.demoBar.label}</span>
         <nav aria-label={t.demoBar.label} className="flex rounded-full border border-line bg-paper p-1">
           {person ? (
-            <span aria-current="page" className={`${pill} bg-trail-dark text-white dark:bg-trail dark:text-[#04261b]`}>
+            <span aria-current="page" className={`${pill} bg-inverse text-on-inverse`}>
               <PersonIcon />
               {t.demoBar.person}
             </span>
@@ -52,7 +52,7 @@ export function DemoViewBar(props: { side: "person"; ownerId: string } | { side:
               {t.demoBar.lender}
             </a>
           ) : (
-            <span aria-current="page" className={`${pill} bg-lender text-white`}>
+            <span aria-current="page" className={`${pill} bg-lender text-on-lender`}>
               <LenderIcon />
               {t.demoBar.lender}
             </span>

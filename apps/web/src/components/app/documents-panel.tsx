@@ -17,8 +17,16 @@ export interface DocItem {
 }
 
 const SAMPLES = [
-  { file: "/samples/synthetic-electricity-history-2026.png", kind: "utility_bill", key: "electricity" },
-  { file: "/samples/synthetic-phone-history-2026.png", kind: "utility_bill", key: "phone" },
+  {
+    file: "/samples/synthetic-electricity-history-2026.png",
+    kind: "utility_bill",
+    key: "electricity",
+  },
+  {
+    file: "/samples/synthetic-phone-history-2026.png",
+    kind: "utility_bill",
+    key: "phone",
+  },
 ] as const;
 
 export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[]; aiConfigured: boolean; maxDocs: number }) {
@@ -27,7 +35,10 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
   const fileRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState("wallet_statement");
   const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState<{
+    tone: "ok" | "error";
+    text: string;
+  } | null>(null);
   const [, startTransition] = useTransition();
 
   async function upload(file: File, k: string, label: string) {
@@ -37,8 +48,14 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
       const form = new FormData();
       form.set("file", file);
       form.set("kind", k);
-      const r = await api<{ warnings: string[] }>("/api/documents", { method: "POST", body: form });
-      setMessage({ tone: "ok", text: r.warnings.length ? t.documents.addedNotes(r.warnings.join(" ")) : t.documents.added });
+      const r = await api<{ warnings: string[] }>("/api/documents", {
+        method: "POST",
+        body: form,
+      });
+      setMessage({
+        tone: "ok",
+        text: r.warnings.length ? t.documents.addedNotes(r.warnings.join(" ")) : t.documents.added,
+      });
       startTransition(() => router.refresh());
     } catch (e) {
       setMessage({ tone: "error", text: (e as Error).message });
@@ -114,7 +131,7 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
             <div className="mt-4 flex flex-wrap items-end gap-3">
               <label className="text-sm">
                 <span className="mb-1 block font-medium">{t.documents.type}</span>
-                <select value={kind} onChange={(e) => setKind(e.target.value)} className="rounded-xl border border-line bg-surface px-3 py-2">
+                <select value={kind} onChange={(e) => setKind(e.target.value)} className="min-h-12 rounded border-[1.5px] border-ink/60 bg-surface px-3 py-2.5">
                   {Object.entries(t.kinds).map(([k, v]) => (
                     <option key={k} value={k}>
                       {v}
@@ -125,13 +142,14 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
               <input
                 ref={fileRef}
                 type="file"
+                aria-label={t.documents.choose}
                 accept="application/pdf,image/png,image/jpeg,image/webp"
                 disabled={!!busy}
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   if (f) void upload(f, kind, f.name);
                 }}
-                className="text-sm file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-inverse file:px-4 file:py-2 file:text-sm file:font-semibold file:text-on-inverse"
+                className="text-sm file:mr-3 file:cursor-pointer file:min-h-12 file:rounded file:border-0 file:bg-inverse file:px-4 file:py-3 file:text-sm file:font-semibold file:text-on-inverse"
               />
             </div>
             <div className="mt-4 border-t border-line pt-4">
@@ -143,7 +161,7 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
                     data-tour-act={`sample-${s.key}`}
                     onClick={() => void uploadSample(s)}
                     disabled={!!busy}
-                    className="rounded-full border border-line px-3.5 py-1.5 text-sm transition-colors hover:border-trail disabled:opacity-50"
+                    className="rounded-full border border-line px-3.5 py-1.5 text-sm transition-colors hover:border-ink disabled:opacity-50"
                   >
                     {t.documents.samples[s.key]}
                   </button>
@@ -153,8 +171,8 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
           </>
         )}
         {busy && (
-          <p className="mt-4 flex items-center gap-2 text-sm text-trail-dark" role="status">
-            <span className="h-3 w-3 animate-spin rounded-full border-2 border-trail border-t-transparent" /> {busy}
+          <p className="mt-4 flex items-center gap-2 text-sm" role="status">
+            <span className="h-3 w-3 animate-spin rounded-full border-2 border-ink border-t-transparent" /> {busy}
           </p>
         )}
         {message && (

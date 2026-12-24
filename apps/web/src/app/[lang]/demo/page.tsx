@@ -57,12 +57,11 @@ export default async function DemoPage() {
           <ReportView report={report} currency={persona.currency} />
         </section>
 
-        <section data-reveal className="rounded-[24px] border border-line bg-surface p-6 sm:p-8">
+        <section data-reveal className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
           <h2 className="text-2xl font-bold tracking-[-0.025em]">{t.demo.tryTitle}</h2>
           <p className="mb-7 mt-1.5 text-sm text-muted">{t.demo.tryIntro}</p>
           <LoanSimulator affordableQuota={report.affordableQuota} currency={persona.currency} />
         </section>
-
       </div>
     </main>
   );

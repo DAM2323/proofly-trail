@@ -47,7 +47,7 @@ export default async function AppPage({ searchParams }: PageProps<"/[lang]/app">
 function Loading({ text }: { text: string }) {
   return (
     <div className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-16 text-sm text-muted sm:px-8" role="status">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-trail border-t-transparent" />
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-ink border-t-transparent" />
       {text}
     </div>
   );
@@ -69,7 +69,10 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
           {sandbox ? (
             <StartDemoButton />
           ) : (
-            <Link href={`/${locale}/demo`} className="rounded-full bg-inverse px-6 py-3.5 text-sm font-semibold text-on-inverse">
+            <Link
+              href={`/${locale}/demo`}
+              className="rounded bg-inverse min-h-12 inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-on-inverse"
+            >
               {t.cta.seeDemo}
             </Link>
           )}
@@ -102,20 +105,20 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
   return (
     <>
       {user.isSynthetic && <DemoViewBar side="person" ownerId={user.id} />}
-      <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+      <div className="mx-auto max-w-6xl px-5 pb-28 pt-8 sm:px-8 sm:pb-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             {user.isSynthetic && <SyntheticBadge />}
-            <h1 className="mt-3 text-4xl font-bold tracking-[-0.04em]">{name}</h1>
+            <h1 className="mt-3 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{name}</h1>
             <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-muted print:hidden">
               {user.isSynthetic ? t.app.sandboxNote : t.app.ownFile}
               {!env.persistent && t.app.memoryNote}
             </p>
           </div>
-          <div className="flex gap-2 print:hidden">
+          <div className="flex flex-wrap gap-2 print:hidden">
             <PrintButton />
             <form action="/api/logout" method="post">
-              <button className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium transition-colors hover:border-ink">
+              <button className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-ink/60 bg-surface px-4 py-2.5 text-sm font-medium transition-colors hover:border-ink">
                 {t.app.leave}
               </button>
             </form>
@@ -123,7 +126,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
         </div>
 
         {/* Three steps tell a first-time visitor what to do; each opens the tab where it happens. */}
-        <ol data-tour="guide" className="mt-6 grid gap-3 sm:grid-cols-3 print:hidden" aria-label={t.app.guide.title}>
+        <ol data-tour="guide" className="mt-6 grid gap-2 sm:grid-cols-3 sm:gap-3 print:hidden" aria-label={t.app.guide.title}>
           {t.app.guide.steps.map((step, i) => {
             const isDone = done[i];
             const isNow = i === current;
@@ -132,13 +135,13 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
                 <Link
                   href={href(stepTab[i]!)}
                   scroll={false}
-                  className={`group flex h-full gap-3 rounded-2xl border p-4 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 ${
-                    isNow ? "border-trail bg-mint/60 shadow-[0_14px_30px_-22px_rgba(16,185,129,0.9)]" : "border-line bg-surface hover:border-ink/30"
+                  className={`group flex h-full items-center gap-3 rounded-2xl border px-4 py-3 sm:items-start sm:p-4 transition-[transform,border-color] duration-300 hover:-translate-y-0.5 ${
+                    isNow ? "border-ink border-[1.5px] bg-surface" : "border-line bg-surface hover:border-ink/30"
                   }`}
                 >
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                      isDone ? "bg-trail text-white" : isNow ? "border-2 border-trail text-trail-dark" : "border-2 border-line text-muted"
+                      isDone ? "bg-trail text-on-trail" : isNow ? "border-2 border-ink text-ink" : "border-2 border-line text-muted"
                     }`}
                     aria-hidden
                   >
@@ -146,7 +149,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
                   </span>
                   <span>
                     <span className="block font-semibold leading-snug">{step.title}</span>
-                    <span className="mt-0.5 block text-sm leading-snug text-muted">{step.body}</span>
+                    <span className="mt-0.5 hidden text-sm leading-snug text-muted sm:block">{step.body}</span>
                     {isDone && <span className="sr-only"> ({t.app.guide.done})</span>}
                   </span>
                 </Link>
@@ -168,9 +171,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
                 scroll={false}
                 aria-current={tab === id ? "page" : undefined}
                 className={`relative shrink-0 px-3 py-3 text-sm font-medium transition-colors ${
-                  tab === id
-                    ? "text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-trail"
-                    : "text-muted hover:text-ink"
+                  tab === id ? "text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-ink" : "text-muted hover:text-ink"
                 }`}
               >
                 {t.app.tabs[id]}
@@ -182,6 +183,18 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
         <div className="mt-10 space-y-16">
           {tab === "report" && (
             <>
+              {/* The most frequent next step stays under the thumb on a phone. */}
+              {stored && (
+                <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:hidden print:hidden">
+                  <Link
+                    href={href("share")}
+                    scroll={false}
+                    className="flex min-h-12 w-full items-center justify-center rounded bg-inverse px-5 text-base font-semibold text-on-inverse"
+                  >
+                    {t.app.shareCta}
+                  </Link>
+                </div>
+              )}
               <Section
                 id="report"
                 title={t.app.reportTitle}
@@ -249,7 +262,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
 
               <Section id="decisions" tour="decisions" title={t.app.decisionsTitle} intro={t.app.decisionsIntro}>
                 {requests.length === 0 ? (
-                  <p className="rounded-2xl border border-dashed border-line bg-surface p-5 text-sm text-muted">{t.app.noDecisions}</p>
+                  <p className="rule rounded border-[1.5px] bg-surface p-5 text-sm text-muted">{t.app.noDecisions}</p>
                 ) : (
                   <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface text-sm">
                     {requests.map((r) => (
@@ -262,7 +275,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
                           {r.decisionNote && <p className="mt-1 text-ink/75">&ldquo;{r.decisionNote}&rdquo;</p>}
                         </div>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${r.status === "approved" ? "bg-mint text-trail-dark" : "bg-warn-bg text-warn"}`}
+                          className={`rounded-sm px-2 py-0.5 text-xs font-semibold ${r.status === "approved" ? "bg-mint text-trail-dark" : "bg-warn-bg text-warn"}`}
                         >
                           {t.status[r.status] ?? r.status}
                         </span>
@@ -273,7 +286,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
               </Section>
               {stored && (
                 <Section id="simulate" title={t.app.simulateTitle} intro={t.app.simulateIntro}>
-                  <div className="rounded-[24px] border border-line bg-surface p-6 sm:p-8">
+                  <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
                     <LoanSimulator affordableQuota={stored.report.affordableQuota} currency={currency} />
                   </div>
                 </Section>
@@ -300,10 +313,10 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
 
               <Section id="activity" tour="activity" title={t.app.activityTitle} intro={t.app.activityIntro}>
                 {/* A vertical trail of events, newest first. */}
-                <ol className="relative space-y-4 border-l-2 border-dotted border-trail/50 pl-6">
+                <ol className="relative space-y-4 rule border-l-2 pl-6">
                   {audit.map((a, i) => (
                     <li key={i} className="relative text-sm">
-                      <span className="absolute -left-[31px] top-1 h-3 w-3 rounded-full border-2 border-trail bg-paper" aria-hidden />
+                      <span className="absolute -left-[31px] top-1 h-3 w-3 rounded-full border-2 border-ink bg-paper" aria-hidden />
                       <p>
                         {t.app.actions[a.action] ?? a.action}
                         {a.detail && typeof a.detail === "object" && "lender" in a.detail ? (

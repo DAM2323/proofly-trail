@@ -37,7 +37,7 @@ People who pay rent and bills on time and get paid every month through digital w
 | AI extraction (Gemini adapter behind a provider interface), validation, hashing and redaction | Built, unit tested with a fake provider. Needs `GEMINI_API_KEY` on the deployment to run live |
 | AI explainer with a grounding check on every number | Built, unit tested. Needs `GEMINI_API_KEY` |
 | One-click demo sandbox, documents, versioned reports, share links, lender console, decisions, disputes, activity log, print to PDF | Built, end-to-end tested on embedded PGlite and on PostgreSQL 16 |
-| English and Spanish interface (switch on every page, `/en` and `/es` routes), light and dark themes (the first visit follows the device), scroll and data animations that respect reduced motion, AI explainer answers in the page language | Built, end-to-end tested in both languages |
+| English and Spanish interface (switch on every page, `/en` and `/es` routes), a "receipt and carbon copy" design system (the person's report is printed like a receipt, the lender works on its blue carbon copy) in light and dark themes (the first visit follows the device), an offline notice, an internal state gallery at `/en/gallery`, scroll and data animations that respect reduced motion, AI explainer answers in the page language | Built, end-to-end tested in both languages |
 | Interactive sandbox on the public demo | Built and end-to-end tested on the live site (Supabase Postgres, Gemini `gemini-3.5-flash-lite`), including AI upload and the explainer in both languages |
 
 ## Architecture
@@ -118,7 +118,7 @@ Required by the GenHacks rules. This list is kept current.
 - **Zod**: validation of AI output
 - **postgres** (postgres.js) and **PGlite**: database drivers
 - **Vitest** and **Playwright**: tests
-- **Inter** font (via `next/font`); **Pillow** with **DejaVu Sans** to draw the synthetic sample documents; `scripts/make_topo.py` draws the contour-line background (no randomness)
+- **Instrument Sans** and **IBM Plex Mono** fonts (SIL Open Font License, via `next/font`); **Pillow** with **DejaVu Sans** to draw the synthetic sample documents; `scripts/make_topo.py` draws a contour-line pattern (no randomness; not used by the current design)
 - **Vercel**: hosting
 - **Supabase**: hosted PostgreSQL for the live demo
 - **Google Gemini API**: document extraction and the explainer agent

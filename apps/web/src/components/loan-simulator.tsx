@@ -29,8 +29,10 @@ function Field(props: { label: string; value: number; display: string; min: numb
         step={props.step}
         value={props.value}
         onChange={(e) => props.onChange(Number(e.target.value))}
-        className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full accent-trail"
-        style={{ background: `linear-gradient(to right, var(--trail) ${fill}%, var(--line) ${fill}%)` }}
+        className="mt-3 h-2 w-full cursor-pointer appearance-none accent-ink"
+        style={{
+          background: `linear-gradient(to right, var(--ink) ${fill}%, var(--line) ${fill}%)`,
+        }}
       />
     </div>
   );
@@ -50,24 +52,32 @@ export function LoanSimulator({ affordableQuota, currency }: Props) {
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_1.05fr]">
       <div className="space-y-6">
-        <Field label={t.simulator.amount} value={principal} display={money(principal, currency, locale)} min={500} max={20000} step={100} onChange={setPrincipal} />
+        <Field
+          label={t.simulator.amount}
+          value={principal}
+          display={money(principal, currency, locale)}
+          min={500}
+          max={20000}
+          step={100}
+          onChange={setPrincipal}
+        />
         <Field label={t.simulator.term} value={termMonths} display={`${termMonths}${t.simulator.monthsSuffix}`} min={3} max={48} step={1} onChange={setTerm} />
         <Field label={t.simulator.rate} value={annualRatePct} display={`${num(annualRatePct, locale)}%`} min={0} max={80} step={1} onChange={setRate} />
         <p className="text-xs leading-relaxed text-muted">{t.simulator.note}</p>
       </div>
-      <div className="rounded-2xl border border-line bg-raised p-5 sm:p-6">
+      <div className="slip rule border p-5 sm:p-6">
         <p className="text-sm text-muted">{t.simulator.installment}</p>
-        <p className="tabular mt-1 text-4xl font-bold tracking-[-0.03em]">{money(sim.monthlyInstallment, currency, locale)}</p>
+        <p className="tabular mt-1 text-4xl font-semibold">{money(sim.monthlyInstallment, currency, locale)}</p>
         {/* How much of the affordable installment this loan uses; it changes color as soon as it no longer fits. */}
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-line" aria-hidden>
+        <div className="mt-4 h-2 overflow-hidden bg-line" aria-hidden>
           <div
-            className={`h-full rounded-full transition-[width,background-color] duration-300 ${sim.fitsQuota ? "bg-trail" : "bg-warn"}`}
+            className={`h-full transition-[width,background-color] duration-300 ${sim.fitsQuota ? "bg-trail" : "bg-warn"}`}
             style={{ width: `${usage * 100}%` }}
           />
         </div>
         <p
           role="status"
-          className={`mt-3 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${sim.fitsQuota ? "bg-mint text-trail-dark" : "bg-warn-bg text-warn"}`}
+          className={`mt-3 inline-flex rounded-sm px-2 py-0.5 text-xs font-semibold ${sim.fitsQuota ? "bg-mint text-trail-dark" : "bg-warn-bg text-warn"}`}
         >
           {sim.fitsQuota ? t.simulator.fits : t.simulator.above}
         </p>
@@ -84,7 +94,7 @@ export function LoanSimulator({ affordableQuota, currency }: Props) {
             <dt className="text-muted">{t.simulator.paid}</dt>
             <dd className="tabular font-medium">{money(sim.totalPaid, currency, locale)}</dd>
           </div>
-          <div className="flex justify-between gap-4 border-t border-line pt-3">
+          <div className="flex justify-between gap-4 rule border-t pt-3">
             <dt className="text-muted">{t.simulator.ceiling}</dt>
             <dd className="tabular font-semibold">{money(ceiling, currency, locale)}</dd>
           </div>

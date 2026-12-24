@@ -48,15 +48,15 @@ export default async function Home() {
       </SiteHeader>
 
       {/* Hero: a full-bleed photo, then the real payment trail overlapping its edge */}
-      <section className="relative isolate overflow-hidden bg-[#0b1411]">
+      <section className="relative isolate overflow-hidden bg-veil">
         <Image src="/people/hero.webp" alt={t.landing.heroAlt} fill priority sizes="100vw" className="hero-zoom -z-20 object-cover object-[68%_center]" />
         <div
-          className="absolute inset-0 -z-10 bg-gradient-to-b from-black/75 via-black/55 to-black/30 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/45 lg:to-black/0"
+          className="absolute inset-0 -z-10 bg-gradient-to-b from-veil/75 via-veil/55 to-veil/30 lg:bg-gradient-to-r lg:from-veil/80 lg:via-veil/45 lg:to-veil/0"
           aria-hidden
         />
-        <div className="mx-auto flex min-h-[min(78vh,720px)] max-w-6xl flex-col justify-center px-5 pb-36 pt-16 text-white sm:px-8 lg:pb-40">
-          <h1 className="rise max-w-[13ch] text-[2.75rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.75rem]">{t.landing.title}</h1>
-          <p className="rise mt-6 max-w-[48ch] text-lg leading-relaxed text-white/85" style={{ "--d": "120ms" } as React.CSSProperties}>
+        <div className="mx-auto flex min-h-[min(78vh,720px)] max-w-6xl flex-col justify-center px-5 pb-36 pt-16 text-on-photo sm:px-8 lg:pb-40">
+          <h1 className="rise max-w-[13ch] text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.75rem]">{t.landing.title}</h1>
+          <p className="rise mt-6 max-w-[48ch] text-lg leading-relaxed text-on-photo/85" style={{ "--d": "120ms" } as React.CSSProperties}>
             {t.landing.lead}
           </p>
           <div className="rise mt-9 flex flex-wrap items-center gap-x-5 gap-y-3" style={{ "--d": "240ms" } as React.CSSProperties}>
@@ -65,7 +65,7 @@ export default async function Home() {
                 <StartDemoButton onPhoto />
                 <Link
                   href={`/${locale}/demo`}
-                  className="text-sm font-medium text-white/90 underline decoration-white/40 decoration-2 underline-offset-4 transition-colors hover:decoration-trail"
+                  className="text-sm font-medium text-on-photo/90 underline decoration-on-photo/40 decoration-2 underline-offset-4 transition-colors hover:decoration-on-photo"
                 >
                   {t.cta.readOnly}
                 </Link>
@@ -73,13 +73,13 @@ export default async function Home() {
             ) : (
               <Link
                 href={`/${locale}/demo`}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-slate-900 shadow-sm transition-transform hover:-translate-y-0.5"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded bg-on-photo px-6 py-3 text-sm font-semibold text-veil transition-transform hover:-translate-y-0.5"
               >
                 {t.cta.seeDemo}
               </Link>
             )}
           </div>
-          <p className="rise mt-4 max-w-[52ch] text-sm text-white/70" style={{ "--d": "320ms" } as React.CSSProperties}>
+          <p className="rise mt-4 max-w-[52ch] text-sm text-on-photo/70" style={{ "--d": "320ms" } as React.CSSProperties}>
             {sandbox ? t.landing.demoNote : t.cta.sandboxOffline}
           </p>
         </div>
@@ -93,7 +93,7 @@ export default async function Home() {
               className="flex items-center gap-3 text-lg font-medium tracking-[-0.01em]"
               style={{ "--d": `${i * 110}ms` } as React.CSSProperties}
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint text-trail-dark" aria-hidden>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border-[1.5px] border-ink text-ink" aria-hidden>
                 <svg viewBox="0 0 20 20" className="h-4 w-4">
                   <path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -122,7 +122,7 @@ export default async function Home() {
       {/* Who it is for */}
       <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
         <div data-reveal className="max-w-[60ch]">
-          <h2 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{t.landing.people.title}</h2>
+          <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{t.landing.people.title}</h2>
           <p className="mt-4 leading-relaxed text-ink/75">{t.landing.people.body}</p>
         </div>
         <ul className="mt-12 grid gap-6 sm:grid-cols-3">
@@ -150,10 +150,10 @@ export default async function Home() {
       <section className="border-y border-line bg-surface">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.1fr]">
           <div data-reveal="left">
-            <h2 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{t.landing.inputs.title}</h2>
+            <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{t.landing.inputs.title}</h2>
             <p className="mt-4 max-w-[52ch] leading-relaxed text-ink/75">{t.landing.inputs.body}</p>
-            <p className="mt-6 flex max-w-[52ch] gap-3 rounded-2xl bg-mint/70 p-4 text-sm leading-relaxed text-ink/85">
-              <svg viewBox="0 0 20 20" className="mt-0.5 h-5 w-5 shrink-0 text-trail-dark" aria-hidden>
+            <p className="mt-6 flex max-w-[52ch] gap-3 rounded border-l-4 border-ink bg-raised p-4 text-sm leading-relaxed text-ink">
+              <svg viewBox="0 0 20 20" className="mt-0.5 h-5 w-5 shrink-0" aria-hidden>
                 <path d="M10 2l6 2.5v4.6c0 4-2.6 7-6 8.9-3.4-1.9-6-4.9-6-8.9V4.5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
                 <path d="M7.2 10l2 2 3.8-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -167,7 +167,7 @@ export default async function Home() {
               width={1200}
               height={900}
               sizes="(min-width: 1024px) 520px, 90vw"
-              className="relative z-10 w-full -rotate-2 rounded-2xl border border-line shadow-[0_24px_48px_-24px_rgba(15,23,42,0.45)] transition-transform duration-500 ease-out group-hover:-translate-x-2 group-hover:-rotate-4"
+              className="relative z-10 w-full -rotate-2 rounded-2xl border border-line transition-transform duration-500 ease-out group-hover:-translate-x-2 group-hover:-rotate-4"
             />
             <Image
               src="/samples/synthetic-phone-history-2026.png"
@@ -175,7 +175,7 @@ export default async function Home() {
               width={1200}
               height={900}
               sizes="(min-width: 1024px) 420px, 70vw"
-              className="absolute bottom-0 right-0 z-20 w-[62%] rotate-3 rounded-2xl border border-line shadow-[0_24px_48px_-20px_rgba(15,23,42,0.5)] transition-transform duration-500 ease-out group-hover:translate-x-3 group-hover:translate-y-2 group-hover:rotate-6"
+              className="absolute bottom-0 right-0 z-20 w-[62%] rotate-3 rounded-2xl border border-line transition-transform duration-500 ease-out group-hover:translate-x-3 group-hover:translate-y-2 group-hover:rotate-6"
             />
           </div>
         </div>
@@ -183,7 +183,7 @@ export default async function Home() {
 
       {/* How it works: a real sequence, so it is numbered and drawn as a trail */}
       <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8">
-        <h2 data-reveal className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">
+        <h2 data-reveal className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
           {t.landing.how.title}
         </h2>
         <div className="mt-12 grid gap-12 lg:grid-cols-[0.85fr_1.6fr] lg:items-start">
@@ -200,11 +200,11 @@ export default async function Home() {
           <ol className="relative grid gap-x-10 gap-y-10 md:grid-cols-2">
             {t.landing.how.steps.map((s, i) => (
               <li key={s.title} data-reveal className="group relative pl-14" style={{ "--d": `${i * 110}ms` } as React.CSSProperties}>
-                <span className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-full border-2 border-trail bg-paper text-sm font-bold text-trail-dark tabular transition-colors duration-300 group-hover:bg-trail group-hover:text-white">
+                <span className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-sm border-2 border-ink bg-paper text-sm font-semibold text-ink tabular transition-colors duration-300 group-hover:bg-inverse group-hover:text-on-inverse">
                   {i + 1}
                 </span>
                 {i < t.landing.how.steps.length - 1 && (
-                  <span className="absolute left-[19px] top-11 h-[calc(100%-0.5rem)] border-l-2 border-dotted border-trail/50 md:hidden" aria-hidden />
+                  <span className="absolute left-[19px] top-11 h-[calc(100%-0.5rem)] rule border-l-2 md:hidden" aria-hidden />
                 )}
                 <h3 className="text-lg font-semibold tracking-[-0.01em]">{s.title}</h3>
                 <p className="mt-1.5 max-w-[40ch] text-[0.95rem] leading-relaxed text-ink/70">{s.body}</p>
@@ -216,10 +216,10 @@ export default async function Home() {
 
       {/* What the lender sees */}
       <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
-        <div data-reveal="zoom" className="overflow-hidden rounded-[28px] bg-inverse text-on-inverse dark:border dark:border-line dark:bg-raised dark:text-ink">
+        <div data-reveal="zoom" className="carbon rule overflow-hidden rounded border-[1.5px]">
           <div className="grid gap-10 p-8 sm:p-12 lg:grid-cols-[1fr_1fr_1fr]">
             <div>
-              <h2 className="text-2xl font-bold leading-tight tracking-[-0.03em] sm:text-3xl">{t.landing.lender.title}</h2>
+              <h2 className="text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-3xl">{t.landing.lender.title}</h2>
               <Image
                 src="/people/lender.webp"
                 alt={t.landing.lender.imageAlt}
@@ -230,18 +230,18 @@ export default async function Home() {
               />
             </div>
             <div>
-              <p className="text-sm font-semibold text-trail">{t.landing.lender.sees}</p>
+              <p className="label">{t.landing.lender.sees}</p>
               <ul className="mt-3 space-y-3">
                 {t.landing.lender.seesItems.map((x, i) => (
                   <li key={x} data-reveal className="flex gap-3 leading-snug" style={{ "--d": `${200 + i * 90}ms` } as React.CSSProperties}>
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-trail" aria-hidden />
+                    <span className="mt-1.5 h-2 w-2 shrink-0 bg-current" aria-hidden />
                     {x}
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <p className="text-sm font-semibold opacity-60">{t.landing.lender.never}</p>
+              <p className="label">{t.landing.lender.never}</p>
               <ul className="mt-3 space-y-3">
                 {t.landing.lender.neverItems.map((x, i) => (
                   <li key={x} data-reveal className="flex gap-3 leading-snug" style={{ "--d": `${450 + i * 90}ms` } as React.CSSProperties}>
@@ -259,7 +259,7 @@ export default async function Home() {
       <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
         <div data-reveal className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
-            <h2 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{t.landing.side.title}</h2>
+            <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{t.landing.side.title}</h2>
             <p className="mt-4 max-w-[62ch] leading-relaxed text-ink/75">{t.landing.side.body}</p>
           </div>
           <div>
@@ -268,7 +268,7 @@ export default async function Home() {
             ) : (
               <Link
                 href={`/${locale}/demo`}
-                className="inline-flex rounded-full bg-inverse px-6 py-3.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5"
+                className="inline-flex min-h-12 items-center justify-center rounded bg-inverse px-6 py-3 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5"
               >
                 {t.cta.seeDemo}
               </Link>

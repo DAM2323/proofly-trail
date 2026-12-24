@@ -4,48 +4,83 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Brand palette (Proofly Trail brand sheet: ink #0F172A, trail #00BA88, mint #D1FAE5)
- * expressed as semantic tokens so one set of classes works in light and dark.
+ * Design system: direction A, "receipt and carbon copy".
+ * The person's report is printed on receipt paper; the lender receives the blue carbon copy.
+ * Every color, font and radius lives here. Each strong color means one thing and always comes with words or a number:
+ *   --trail  paid on time / within what the person can afford
+ *   --warn   paid late / needs attention
+ *   --lender the lender's carbon copy, nothing else
+ * Contrast (light, on --paper): ink 14.8, muted 5.6, trail 5.6, warn 5.5, lender 7.5 on --lender-bg.
+ * Contrast (dark, on --paper): ink 14.3, trail 8.4, warn 7.2, lender 7.7.
  */
 :root {
-  --paper: #f4f7f5;
-  --surface: #ffffff;
-  --raised: #eef3f0;
-  --ink: #0f172a;
-  --muted: #56665f;
-  --line: #dbe4df;
-  --trail: #00ba88;
-  --trail-dark: #00795a;
-  --mint: #d6f5e8;
-  --warn: #b45309;
-  --warn-bg: #fdf0da;
-  --inverse: #0f172a;
-  --on-inverse: #ffffff;
-  --topo: #00ba88;
-  /* The lender's side of the demo gets its own blue, so the two views never look alike. */
-  --lender: #2453a6;
-  --lender-bg: #e7eefa;
+  --paper: #f6f2e8;
+  --surface: #fffdf7;
+  --raised: #efe9da;
+  --ink: #1c1f22;
+  --muted: #5e6166;
+  --line: #d8d1bf;
+  --trail: #0b6e4f;
+  --trail-dark: #0b6e4f;
+  --on-trail: #ffffff;
+  --mint: #e2efe6;
+  --warn: #a8401a;
+  --on-warn: #ffffff;
+  --warn-bg: #f8e6dc;
+  --inverse: #1c1f22;
+  --on-inverse: #f6f2e8;
+  --lender: #26449a;
+  --on-lender: #ffffff;
+  --lender-bg: #e9edf7;
+  --lender-surface: #f4f6fc;
+  --lender-line: #b9c4e3;
+  --r-sm: 2px;
+  --r: 3px;
   color-scheme: light;
 }
 
 .dark {
-  --paper: #07110e;
-  --surface: #0d1a16;
-  --raised: #12231e;
-  --ink: #e4eeea;
-  --muted: #8da49c;
-  --line: #1d302a;
-  --trail: #1fd3a0;
-  --trail-dark: #5be3ba;
-  --mint: #0d3428;
-  --warn: #f2a65a;
-  --warn-bg: #2a1c0b;
-  --inverse: #e4eeea;
-  --on-inverse: #07110e;
-  --topo: #1fd3a0;
-  --lender: #3b6fd0;
-  --lender-bg: #0d1a2e;
+  --paper: #16181b;
+  --surface: #1e2125;
+  --raised: #262a2f;
+  --ink: #ece6d6;
+  --muted: #a8a59c;
+  --line: #3a3e44;
+  --trail: #4fc79a;
+  --trail-dark: #4fc79a;
+  --on-trail: #0d1f18;
+  --mint: #15291f;
+  --warn: #f08a5d;
+  --on-warn: #23120a;
+  --warn-bg: #2c1b12;
+  --inverse: #ece6d6;
+  --on-inverse: #16181b;
+  --lender: #8fa8f0;
+  --on-lender: #101830;
+  --lender-bg: #121829;
+  --lender-surface: #182036;
+  --lender-line: #34406a;
   color-scheme: dark;
+}
+
+/*
+ * The carbon copy: inside .carbon the same components print in the lender's blue.
+ * Text stays readable: lender on lender-bg is 7.5 light and 7.7 dark.
+ */
+.carbon {
+  --paper: var(--lender-bg);
+  --surface: var(--lender-surface);
+  --raised: var(--lender-bg);
+  --ink: var(--lender);
+  --muted: var(--lender);
+  --line: var(--lender-line);
+  --inverse: var(--lender);
+  --on-inverse: var(--on-lender);
+  background: var(--paper);
+  color: var(--ink);
+}
+.carbon .keep-ink {
+  color: var(--ink);
 }
 
 @theme inline {
@@ -57,49 +92,112 @@
   --color-line: var(--line);
   --color-trail: var(--trail);
   --color-trail-dark: var(--trail-dark);
+  --color-on-trail: var(--on-trail);
   --color-mint: var(--mint);
   --color-warn: var(--warn);
+  --color-on-warn: var(--on-warn);
   --color-warn-bg: var(--warn-bg);
   --color-inverse: var(--inverse);
   --color-on-inverse: var(--on-inverse);
   --color-lender: var(--lender);
+  --color-on-lender: var(--on-lender);
   --color-lender-bg: var(--lender-bg);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Over photos only: a warm near-black veil and paper-white text, the same in both themes (white on veil 17 : 1). */
+  --color-veil: #15120d;
+  --color-on-photo: #fffdf7;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  /* Paper edges, not rounded cards: every rounded-* class resolves to 2 or 3 px. */
+  --radius-xs: var(--r-sm);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r);
+  --radius-lg: var(--r);
+  --radius-xl: var(--r);
+  --radius-2xl: var(--r);
+  --radius-3xl: var(--r);
+  /* No drop shadows: paper lies flat. */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
 }
 
 html {
-  /* Inter's single-storey a and open digits give the text a less default look. */
-  font-feature-settings: "cv11", "ss01", "ss03";
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
 }
 
+/* Figures are printed like a receipt: monospace with tabular digits. Text stays in the sans. */
 .tabular {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Small uppercase label printed on a receipt. */
+.label {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* A dashed rule, like the lines on a till receipt. */
+.rule {
+  border-color: var(--line);
+  border-style: dashed;
+}
+
+/* The receipt slip: flat paper with a torn bottom edge. */
+.slip {
+  position: relative;
+  background: var(--surface);
+  padding-bottom: 1.75rem;
+  --tear: radial-gradient(circle at 6px 0, transparent 5px, #000 5.5px);
+  -webkit-mask:
+    var(--tear) 0 100% / 12px 12px repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat;
+  mask:
+    var(--tear) 0 100% / 12px 12px repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat;
+}
+
+/* The rubber stamp: one per screen, always with words in it. */
+.stamp-mark {
+  display: inline-block;
+  transform: rotate(-7deg);
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  padding: 4px 7px;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
 }
 
 ::selection {
-  background: var(--mint);
+  background: var(--raised);
   color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--trail);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
-  border-radius: 4px;
-}
-
-/* Topographic contour background, tinted by the theme. */
-.topo {
-  background-color: var(--topo);
-  -webkit-mask: url("/brand/topo.svg") center / cover no-repeat;
-  mask: url("/brand/topo.svg") center / cover no-repeat;
 }
 
 /* ---- The one orchestrated moment: the payment trail in the hero ---- */
@@ -204,19 +302,6 @@ body {
   animation-delay: calc(var(--d, 0ms) - 150ms);
 }
 
-/* Slow drift of the contour background. */
-@keyframes drift {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(-3%, 2%, 0) scale(1.06);
-  }
-}
-.drift {
-  animation: drift 22s ease-in-out infinite alternate;
-}
-
 /* Slow settle of the hero photo on load. */
 @keyframes hero-zoom {
   from {
@@ -250,7 +335,6 @@ body {
     animation: none;
     stroke-dashoffset: 0;
   }
-  .drift,
   .hero-zoom,
   .float {
     animation: none;
@@ -274,9 +358,9 @@ body {
   .dark {
     --paper: #ffffff;
     --surface: #ffffff;
-    --ink: #0f172a;
-    --muted: #475569;
-    --line: #dbe4df;
+    --ink: #1c1f22;
+    --muted: #4b4e53;
+    --line: #d8d1bf;
   }
 }
 
@@ -290,18 +374,17 @@ input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   height: 20px;
   width: 20px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--surface);
-  border: 3px solid var(--trail);
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  border: 3px solid var(--ink);
   transition: transform 0.15s ease;
 }
 input[type="range"]::-moz-range-thumb {
   height: 14px;
   width: 14px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--surface);
-  border: 3px solid var(--trail);
+  border: 3px solid var(--ink);
 }
 input[type="range"]:active::-webkit-slider-thumb {
   transform: scale(1.15);

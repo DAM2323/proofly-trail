@@ -14,7 +14,13 @@ type Tab = "report" | "documents" | "share" | "history";
  */
 type Act =
   | { kind: "why" }
-  | { kind: "click"; button: string; fill?: "lender" | "appeal"; result: string; timeoutMs: number }
+  | {
+      kind: "click";
+      button: string;
+      fill?: "lender" | "appeal";
+      result: string;
+      timeoutMs: number;
+    }
   | { kind: "goLender" }
   | { kind: "goPerson" };
 
@@ -33,16 +39,67 @@ const FLOW: Step[] = [
   { side: "person", tab: "report", target: null },
   { side: "person", tab: "report", target: "views" },
   { side: "person", tab: "report", target: "quota", act: { kind: "why" } },
-  { side: "person", tab: "report", target: "coach", act: { kind: "click", button: "coach", result: RESULT, timeoutMs: 60_000 } },
-  { side: "person", tab: "documents", target: "documents", act: { kind: "click", button: "sample-electricity", result: RESULT, timeoutMs: 120_000 } },
-  { side: "person", tab: "share", target: "share", act: { kind: "click", button: "share", result: "#share code", timeoutMs: 20_000 } },
-  { side: "person", tab: "share", target: "lender-pill", act: { kind: "goLender" } },
+  {
+    side: "person",
+    tab: "report",
+    target: "coach",
+    act: { kind: "click", button: "coach", result: RESULT, timeoutMs: 60_000 },
+  },
+  {
+    side: "person",
+    tab: "documents",
+    target: "documents",
+    act: {
+      kind: "click",
+      button: "sample-electricity",
+      result: RESULT,
+      timeoutMs: 120_000,
+    },
+  },
+  {
+    side: "person",
+    tab: "share",
+    target: "share",
+    act: {
+      kind: "click",
+      button: "share",
+      result: "#share code",
+      timeoutMs: 20_000,
+    },
+  },
+  {
+    side: "person",
+    tab: "share",
+    target: "lender-pill",
+    act: { kind: "goLender" },
+  },
   { side: "lender", target: "views" },
   { side: "lender", target: "quota" },
-  { side: "lender", target: "decide", act: { kind: "click", button: "counter", fill: "lender", result: RESULT, timeoutMs: 20_000 } },
+  {
+    side: "lender",
+    target: "decide",
+    act: {
+      kind: "click",
+      button: "counter",
+      fill: "lender",
+      result: RESULT,
+      timeoutMs: 20_000,
+    },
+  },
   { side: "lender", target: "person-pill", act: { kind: "goPerson" } },
   { side: "person", tab: "share", target: "decisions" },
-  { side: "person", tab: "history", target: "disputes", act: { kind: "click", button: "appeal", fill: "appeal", result: RESULT, timeoutMs: 20_000 } },
+  {
+    side: "person",
+    tab: "history",
+    target: "disputes",
+    act: {
+      kind: "click",
+      button: "appeal",
+      fill: "appeal",
+      result: RESULT,
+      timeoutMs: 20_000,
+    },
+  },
   { side: "person", tab: "history", target: "activity" },
   { side: "person", tab: "report", target: null },
 ];
@@ -187,7 +244,12 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
     const measure = () => {
       if (!el || cancelled) return;
       const r = el.getBoundingClientRect();
-      setRect({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
+      setRect({
+        top: r.top - PAD,
+        left: r.left - PAD,
+        width: r.width + PAD * 2,
+        height: r.height + PAD * 2,
+      });
     };
     void (async () => {
       if (side === "person" && cur.tab && currentTab() !== cur.tab) {
@@ -199,7 +261,10 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
       const big = el.getBoundingClientRect().height > window.innerHeight * 0.55;
       setTall(big);
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      el.scrollIntoView({ block: big ? "start" : "center", behavior: reduce ? "auto" : "smooth" });
+      el.scrollIntoView({
+        block: big ? "start" : "center",
+        behavior: reduce ? "auto" : "smooth",
+      });
       measure();
     })();
     const tick = window.setInterval(measure, 250); // results and reveals change sizes
@@ -254,13 +319,23 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
   const spot = cur.target ? rect : null;
 
   // Next to the highlighted element when there is room; in a corner when it fills the screen.
-  let place: React.CSSProperties = { top: "50%", left: "50%", transform: "translate(-50%, -50%)" };
+  let place: React.CSSProperties = {
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+  };
   if (spot) {
     const w = Math.min(390, window.innerWidth - 24);
     const left = Math.max(12, Math.min(spot.left, window.innerWidth - w - 12));
     const below = spot.top + spot.height + 12;
     if (!tall && below + 260 < window.innerHeight) place = { top: below, left, width: w };
-    else if (!tall && spot.top - 272 > 0) place = { top: spot.top - 12, left, width: w, transform: "translateY(-100%)" };
+    else if (!tall && spot.top - 272 > 0)
+      place = {
+        top: spot.top - 12,
+        left,
+        width: w,
+        transform: "translateY(-100%)",
+      };
     else place = { bottom: 16, right: 16, width: w };
   }
 
@@ -270,11 +345,14 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
 
   return (
     <div className="fixed inset-0 z-50 print:hidden">
-      <div className={`absolute inset-0 ${spot ? "" : "bg-[#04100c]/60"}`} aria-hidden />
+      <div className={`absolute inset-0 ${spot ? "" : "bg-veil/60"}`} aria-hidden />
       {spot && (
         <div
-          className="pointer-events-none absolute rounded-2xl ring-2 ring-trail transition-all duration-300 motion-reduce:transition-none"
-          style={{ ...spot, boxShadow: "0 0 0 9999px rgba(4, 16, 12, 0.6)" }}
+          className="pointer-events-none absolute rounded-2xl ring-[3px] ring-ink transition-all duration-300 motion-reduce:transition-none"
+          style={{
+            ...spot,
+            boxShadow: "0 0 0 9999px color-mix(in srgb, var(--color-veil) 60%, transparent)",
+          }}
           aria-hidden
         />
       )}
@@ -285,19 +363,17 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
         aria-modal="true"
         aria-labelledby="tour-title"
         aria-describedby="tour-body"
-        className="absolute w-[min(390px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-5 text-ink shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)] outline-none"
+        className="absolute w-[min(390px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-5 text-ink outline-none"
         style={place}
       >
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-trail-dark">{t.tour.progress(step + 1, steps.length)}</p>
-          <span
-            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${cur.side === "person" ? "bg-mint text-trail-dark" : "bg-lender-bg text-lender"}`}
-          >
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">{t.tour.progress(step + 1, steps.length)}</p>
+          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${cur.side === "person" ? "bg-raised text-ink" : "bg-lender-bg text-lender"}`}>
             {cur.side === "person" ? t.demoBar.person : t.demoBar.lender}
           </span>
         </div>
-        <div className="mt-2 h-1 overflow-hidden rounded-full bg-raised" aria-hidden>
-          <div className="h-full rounded-full bg-trail transition-all duration-300" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
+        <div className="mt-2 h-1 overflow-hidden bg-raised" aria-hidden>
+          <div className="h-full bg-ink transition-all duration-300" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
         </div>
         <h2 id="tour-title" className="mt-3 text-lg font-bold tracking-[-0.015em]">
           {text.title}
@@ -306,8 +382,8 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
           {text.body}
         </p>
         {act === "running" && (
-          <p className="mt-3 flex items-center gap-2 text-sm font-medium text-trail-dark" role="status">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-trail border-t-transparent" aria-hidden />
+          <p className="mt-3 flex items-center gap-2 text-sm font-medium" role="status">
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-ink border-t-transparent" aria-hidden />
             {t.tour.running}
           </p>
         )}
@@ -335,7 +411,7 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
               <button
                 onClick={() => go(step - 1)}
                 disabled={act === "running"}
-                className="rounded-full border border-line px-4 py-2 text-sm font-medium hover:border-ink disabled:opacity-50"
+                className="inline-flex min-h-12 items-center justify-center rounded border-[1.5px] border-ink/60 px-4 py-2.5 text-sm font-medium hover:border-ink disabled:opacity-50"
               >
                 {t.tour.back}
               </button>
@@ -344,14 +420,14 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
               <button
                 onClick={() => void runAct()}
                 disabled={act === "running"}
-                className="rounded-full bg-trail px-4 py-2 text-sm font-semibold text-[#07110e] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+                className="inline-flex min-h-12 items-center justify-center rounded bg-inverse px-4 py-3 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:opacity-60"
               >
                 {actLabel}
               </button>
             ) : (
               <button
                 onClick={() => (last ? finish() : go(step + 1))}
-                className="rounded-full bg-inverse px-4 py-2 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5"
+                className="rounded bg-inverse min-h-12 inline-flex items-center justify-center px-4 py-3 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5"
               >
                 {nextLabel}
               </button>

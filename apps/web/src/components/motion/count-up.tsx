@@ -33,7 +33,8 @@ export function CountUp({ value, currency, locale, duration = 1100 }: { value: n
   }, [value, duration]);
 
   return (
-    <span ref={ref} aria-label={money(value, currency, locale)}>
+    <span ref={ref}>
+      <span className="sr-only">{money(value, currency, locale)}</span>
       <span aria-hidden>{money(shown, currency, locale)}</span>
     </span>
   );

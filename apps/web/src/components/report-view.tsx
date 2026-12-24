@@ -6,26 +6,23 @@ import { money, monthLabel, monthShort, num, pct } from "@/lib/format";
 
 type Field = "monthly_income" | "income_stability" | "payment_compliance" | "affordable_quota";
 
-async function Why({ explanation, report, tone = "default" }: { explanation?: Explanation; report: Report; tone?: "default" | "inverse" }) {
+async function Why({ explanation, report }: { explanation?: Explanation; report: Report }) {
   const { t, locale } = await getT();
   if (!explanation) return null;
-  const sub = tone === "inverse" ? "opacity-70" : "text-muted";
   return (
-    <details className="group mt-4">
-      <summary
-        className={`inline-flex cursor-pointer list-none items-center gap-1.5 text-xs font-semibold ${tone === "inverse" ? "text-trail" : "text-trail-dark"}`}
-      >
+    <details className="group mt-1.5">
+      <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-xs font-semibold underline decoration-dotted underline-offset-4">
         <svg viewBox="0 0 12 12" className="h-3 w-3 transition-transform group-open:rotate-90" aria-hidden>
           <path d="M4 2.5L7.5 6 4 9.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <span className="group-open:hidden">{t.report.why}</span>
         <span className="hidden group-open:inline">{t.report.hide}</span>
       </summary>
-      <p className="mt-2 text-sm leading-relaxed opacity-85">{explanationText(explanation, report, locale)}</p>
+      <p className="mt-2 text-sm leading-relaxed">{explanationText(explanation, report, locale)}</p>
       <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-xs">
         {Object.entries(explanation.inputs).map(([k, v]) => (
           <div key={k} className="contents">
-            <dt className={sub}>{t.report.inputs[k] ?? k.replaceAll("_", " ")}</dt>
+            <dt className="text-muted">{t.report.inputs[k] ?? k.replaceAll("_", " ")}</dt>
             <dd className="tabular text-right font-medium">{v === null ? t.report.na : typeof v === "number" ? num(v, locale) : String(v)}</dd>
           </div>
         ))}
@@ -54,13 +51,13 @@ export async function ReportView({ report, currency, collapseMonthly = false }: 
   const monthly = (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-semibold">{t.report.monthly}</h3>
+        <h3 className="label text-muted">{t.report.monthly}</h3>
         <p className="flex gap-4 text-xs text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-trail" /> {t.report.income}
+            <span className="h-2.5 w-2.5 bg-ink" /> {t.report.income}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-ink/60" /> {t.report.outgoing}
+            <span className="h-2.5 w-2.5 border-2 border-ink" /> {t.report.outgoing}
           </span>
         </p>
       </div>
@@ -77,7 +74,7 @@ export async function ReportView({ report, currency, collapseMonthly = false }: 
                 <div className="flex items-center gap-2">
                   <div
                     data-grow
-                    className="h-2.5 rounded-full bg-trail"
+                    className="h-2.5 bg-ink"
                     style={
                       {
                         width: `${(m.income / maxBar) * 72}%`,
@@ -90,7 +87,7 @@ export async function ReportView({ report, currency, collapseMonthly = false }: 
                 <div className="flex items-center gap-2">
                   <div
                     data-grow
-                    className="h-2.5 rounded-full bg-ink/60"
+                    className="h-2.5 border-2 border-ink"
                     style={
                       {
                         width: `${(out / maxBar) * 72}%`,
@@ -112,66 +109,59 @@ export async function ReportView({ report, currency, collapseMonthly = false }: 
   );
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_2fr]">
-        {/* The headline figure gets its own weight; the inputs to it sit beside it. */}
-        <div
-          data-reveal="zoom"
-          data-tour="quota"
-          className="relative overflow-hidden rounded-[24px] bg-inverse p-6 text-on-inverse sm:p-7 dark:bg-mint dark:text-ink print:border print:border-line print:bg-surface print:text-ink"
-        >
-          <div className="topo drift pointer-events-none absolute -right-24 -top-24 h-72 w-96 opacity-25" aria-hidden />
-          <p className="relative text-sm opacity-75">{t.report.metrics.affordable_quota}</p>
-          <p className="tabular relative mt-2 text-[2.6rem] font-bold leading-none tracking-[-0.035em] sm:text-5xl">
-            <CountUp value={report.affordableQuota} currency={currency} locale={locale} />
-          </p>
-          <p className="relative mt-2 text-sm opacity-75">{t.common.perMonth}</p>
-          <div className="relative">
-            <Why explanation={ex("affordable_quota")} report={report} tone="inverse" />
-          </div>
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:items-start">
+      {/* The report is a receipt: the headline figure, a stamp, then one dashed line per input. */}
+      <div data-reveal data-tour="quota" className="slip px-5 pt-5 sm:px-7 sm:pt-7 print:border print:border-line">
+        <div className="flex items-start justify-between gap-3">
+          <p className="label text-muted">{t.report.metrics.affordable_quota}</p>
+          <span className="stamp-mark stamp shrink-0 text-trail">{t.report.stamp}</span>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {small.map((m, i) => (
-            <div
-              key={m.field}
-              data-reveal
-              style={{ "--d": `${120 + i * 100}ms` } as React.CSSProperties}
-              className="rounded-2xl border border-line bg-surface p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_-24px_rgba(15,23,42,0.45)]"
-            >
-              <p className="text-sm text-muted">{t.report.metrics[m.field]}</p>
-              <p className="tabular mt-1.5 text-2xl font-bold tracking-[-0.02em]">{m.value}</p>
+        <p className="tabular mt-3 text-[2.75rem] font-semibold leading-none sm:text-[3.4rem]">
+          <CountUp value={report.affordableQuota} currency={currency} locale={locale} />
+        </p>
+        <p className="mt-2 text-sm text-muted">{t.common.perMonth}</p>
+        <Why explanation={ex("affordable_quota")} report={report} />
+        <div className="rule mt-5 border-t">
+          {small.map((m) => (
+            <div key={m.field} className="rule border-b py-3">
+              <dl className="flex items-baseline justify-between gap-4">
+                <dt className="text-sm">{t.report.metrics[m.field]}</dt>
+                <dd className="tabular text-lg font-semibold">{m.value}</dd>
+              </dl>
               <Why explanation={ex(m.field)} report={report} />
             </div>
           ))}
         </div>
       </div>
 
-      {report.flags.length > 0 && (
-        <ul className="space-y-1 rounded-2xl border border-warn/30 bg-warn-bg p-4 text-sm text-warn">
-          {report.flags.map((f) => (
-            <li key={f} className="flex gap-2">
-              <span aria-hidden>!</span>
-              {t.report.flags[f] ?? f}
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="space-y-6">
+        {report.flags.length > 0 && (
+          <ul className="max-w-xl space-y-1 rounded border-l-4 border-warn bg-warn-bg p-4 text-sm text-ink">
+            {report.flags.map((f) => (
+              <li key={f} className="flex gap-2">
+                <span className="font-semibold text-warn">!</span>
+                {t.report.flags[f] ?? f}
+              </li>
+            ))}
+          </ul>
+        )}
 
-      {collapseMonthly ? (
-        <details className="group/monthly rounded-2xl border border-line bg-surface">
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 text-sm font-semibold text-trail-dark sm:px-6">
-            <svg viewBox="0 0 12 12" className="h-3 w-3 transition-transform group-open/monthly:rotate-90" aria-hidden>
-              <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            {t.app.showMonthly}
-          </summary>
-          <div className="px-5 pb-5 sm:px-6 sm:pb-6">{monthly}</div>
-        </details>
-      ) : (
-        <div data-reveal className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-          {monthly}
-        </div>
-      )}
+        {collapseMonthly ? (
+          <details className="group/monthly rounded border border-line bg-surface">
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 text-sm font-semibold sm:px-6">
+              <svg viewBox="0 0 12 12" className="h-3 w-3 transition-transform group-open/monthly:rotate-90" aria-hidden>
+                <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {t.app.showMonthly}
+            </summary>
+            <div className="px-5 pb-5 sm:px-6 sm:pb-6">{monthly}</div>
+          </details>
+        ) : (
+          <div data-reveal className="max-w-xl rounded border border-line bg-surface p-5 sm:p-6">
+            {monthly}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

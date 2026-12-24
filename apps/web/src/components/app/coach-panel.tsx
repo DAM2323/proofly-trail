@@ -49,10 +49,7 @@ export function CoachPanel({ suggestions, currency, aiConfigured }: { suggestion
         ) : (
           <ul className="space-y-3">
             {suggestions.map((s) => (
-              <li
-                key={s.id}
-                className="rounded-2xl border border-line bg-surface p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-24px_rgba(15,23,42,0.45)]"
-              >
+              <li key={s.id} className="rounded-2xl border border-line bg-surface p-5 transition-transform duration-300 hover:-translate-y-0.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-semibold">{s.title}</h3>
                   {s.quotaIf !== null && s.quotaIf > s.quotaNow && (
@@ -76,7 +73,7 @@ export function CoachPanel({ suggestions, currency, aiConfigured }: { suggestion
           data-tour-act="coach"
           onClick={explain}
           disabled={busy || !aiConfigured}
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-inverse px-5 py-2.5 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50"
+          className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded bg-inverse px-5 py-3 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50"
         >
           {busy && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />}
           {busy ? t.coach.thinking : ai ? t.coach.again : t.coach.explain}

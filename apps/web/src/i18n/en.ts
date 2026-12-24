@@ -30,22 +30,27 @@ export const en = {
     preparing: "Preparing your sandbox...",
     readOnly: "Or read the demo report",
     seeDemo: "See the demo report",
-    sandboxOffline:
-      "The interactive sandbox is offline on this deployment until its database is connected. The read-only report shows the same engine output.",
+    sandboxOffline: "The interactive sandbox is offline on this deployment until its database is connected. The read-only report shows the same engine output.",
   },
   landing: {
     title: "Your payment history, verified.",
     lead: "You pay rent and bills on time, but no credit bureau sees it. Proofly Trail turns the receipts and statements you already have into a report you own and control.",
     heroAlt: "A young man at a table by a window at dusk checks a bill on his phone, with a stack of receipts beside him",
     proof: ["No bank login", "No credit check", "Your original files are never stored"],
-    demoNote:
-      "No account needed. The demo uses a synthetic persona.",
+    demoNote: "No account needed. The demo uses a synthetic persona.",
     trail: {
+      okShort: "OK",
+      lateShort: "LATE",
       caption: "Lucía's last six months, as the rules engine reads them",
       persona: "Lucía is a synthetic persona",
       onTime: "Paid on time",
       late: "Paid late",
-      rows: { rent: "Rent", electricity: "Electricity", water: "Water", phone: "Phone" } as Record<string, string>,
+      rows: {
+        rent: "Rent",
+        electricity: "Electricity",
+        water: "Water",
+        phone: "Phone",
+      } as Record<string, string>,
       onTimeCount: (onTime: number, total: number) => `${onTime} of ${total} bills paid on time`,
       quotaLabel: "Affordable monthly installment",
       incomeLabel: "Monthly income, median",
@@ -55,9 +60,21 @@ export const en = {
       title: "Built for people the credit system cannot see yet",
       body: "They pay every month. The proof is already on their phone and in a drawer at home.",
       items: [
-        { title: "Just moved to a new country", body: "Rent and bills paid on time, but no local credit file.", alt: "A young woman in a half-unpacked apartment at night pays a bill on her phone" },
-        { title: "Paid per delivery", body: "Income arrives as many small transfers instead of one payslip.", alt: "A delivery rider sits on a sidewalk next to his bike, checking his phone" },
-        { title: "Runs a small shop", body: "Sales come in through a mobile wallet that no bureau reads.", alt: "A shop owner smiles at the door of her neighborhood store, holding her phone" },
+        {
+          title: "Just moved to a new country",
+          body: "Rent and bills paid on time, but no local credit file.",
+          alt: "A young woman in a half-unpacked apartment at night pays a bill on her phone",
+        },
+        {
+          title: "Paid per delivery",
+          body: "Income arrives as many small transfers instead of one payslip.",
+          alt: "A delivery rider sits on a sidewalk next to his bike, checking his phone",
+        },
+        {
+          title: "Runs a small shop",
+          body: "Sales come in through a mobile wallet that no bureau reads.",
+          alt: "A shop owner smiles at the door of her neighborhood store, holding her phone",
+        },
       ],
       aiNote: "The photos on this page are illustrative and generated with AI. They do not show real users.",
     },
@@ -65,19 +82,40 @@ export const en = {
       title: "What goes in",
       body: "Documents people already keep: a wallet statement, rent receipts, utility bills. A photo or a PDF is enough. There is no bank login and no credit check.",
       imageAlt: (what: string) => `Synthetic sample: ${what}`,
-      samples: { electricity: "electricity payment history", phone: "phone payment history" },
+      samples: {
+        electricity: "electricity payment history",
+        phone: "phone payment history",
+      },
       privacy: "Names are replaced by a one-way code before anything is saved, and the file itself is never stored.",
     },
     how: {
       title: "How it works",
       imageAlt: "Hands photographing a utility bill and a receipt with a phone on a kitchen table",
       steps: [
-        { title: "Upload", body: "Add a wallet statement, payslip, rent receipt or utility bill." },
-        { title: "AI reads it", body: "Dates, amounts and categories are extracted and checked against a strict schema. Anything that fails is rejected, not guessed." },
-        { title: "Rules compute", body: "A tested, deterministic engine computes income, stability, on-time payments and an affordable installment. Same input, same result." },
-        { title: "You share", body: "Pick a lender and an expiry. They get a link to this report version only, and you can revoke it." },
-        { title: "The lender decides", body: "They simulate a loan against your installment and approve, decline or counteroffer, with a reason." },
-        { title: "You can dispute", body: "If a figure is wrong, say so. The dispute travels with the report to every lender." },
+        {
+          title: "Upload",
+          body: "Add a wallet statement, payslip, rent receipt or utility bill.",
+        },
+        {
+          title: "AI reads it",
+          body: "Dates, amounts and categories are extracted and checked against a strict schema. Anything that fails is rejected, not guessed.",
+        },
+        {
+          title: "Rules compute",
+          body: "A tested, deterministic engine computes income, stability, on-time payments and an affordable installment. Same input, same result.",
+        },
+        {
+          title: "You share",
+          body: "Pick a lender and an expiry. They get a link to this report version only, and you can revoke it.",
+        },
+        {
+          title: "The lender decides",
+          body: "They simulate a loan against your installment and approve, decline or counteroffer, with a reason.",
+        },
+        {
+          title: "You can dispute",
+          body: "If a figure is wrong, say so. The dispute travels with the report to every lender.",
+        },
       ],
     },
     lender: {
@@ -94,6 +132,7 @@ export const en = {
     },
   },
   report: {
+    stamp: "Calculated by rules",
     metrics: {
       monthly_income: "Monthly income",
       income_stability: "Income stability",
@@ -183,9 +222,33 @@ export const en = {
     affordable_quota: "Affordable installment",
     other: "Something else (a document or a transaction)",
   } as Record<string, string>,
-  status: { approved: "Approved", rejected: "Declined", countered: "Counteroffer", pending: "Pending" } as Record<string, string>,
-  appealStatus: { open: "open", resolved: "resolved", rejected: "rejected" } as Record<string, string>,
+  status: {
+    approved: "Approved",
+    rejected: "Declined",
+    countered: "Counteroffer",
+    pending: "Pending",
+  } as Record<string, string>,
+  appealStatus: {
+    open: "open",
+    resolved: "resolved",
+    rejected: "rejected",
+  } as Record<string, string>,
+  offline: "You are offline. Nothing is saved until you reconnect.",
+  gallery: {
+    title: "State gallery",
+    intro: "Internal page for review. Every state of the main screens, filled with synthetic test data. Nothing here is saved.",
+    empty: "Empty",
+    loading: "Loading",
+    error: "Error",
+    errorSample: "The file could not be read. Try a clearer photo or a PDF.",
+    offline: "Offline",
+    success: "Success",
+    denied: "No permission",
+    report: "Report (person)",
+    carbon: "Report (lender copy)",
+  },
   app: {
+    shareCta: "Share with a lender",
     tabs: {
       report: "My report",
       documents: "Documents",
@@ -195,9 +258,18 @@ export const en = {
     guide: {
       title: "Try it in 3 steps",
       steps: [
-        { title: "See what you can afford", body: "Your monthly installment, built from your bills and income." },
-        { title: "Share it with a lender", body: "Create a link that expires. You pick who sees it." },
-        { title: "Decide as the lender", body: "Open your link, try a loan and approve, reject or counter." },
+        {
+          title: "See what you can afford",
+          body: "Your monthly installment, built from your bills and income.",
+        },
+        {
+          title: "Share it with a lender",
+          body: "Create a link that expires. You pick who sees it.",
+        },
+        {
+          title: "Decide as the lender",
+          body: "Open your link, try a loan and approve, reject or counter.",
+        },
       ],
       done: "Done",
       go: "Go",
@@ -261,7 +333,10 @@ export const en = {
     addedNotes: (notes: string) => `Added, with notes: ${notes}`,
     added: "Added. Your report was recomputed.",
     samplesTitle: "No document at hand? Try a synthetic sample:",
-    samples: { electricity: "Electricity payment history", phone: "Phone payment history" },
+    samples: {
+      electricity: "Electricity payment history",
+      phone: "Phone payment history",
+    },
     uploaded: (kind: string, date: string) => `${kind} (uploaded ${date})`,
   },
   coach: {
@@ -442,11 +517,13 @@ export const en = {
     label: "Demo view",
     person: "Lucía, the person",
     lender: "The lender",
-    personBody: "Lucía is a synthetic persona, not a real person. She is a freelance designer paid through a digital wallet who has never had a loan. This is her file.",
+    personBody:
+      "Lucía is a synthetic persona, not a real person. She is a freelance designer paid through a digital wallet who has never had a loan. This is her file.",
     lenderBody: (lender: string) => `${lender} received Lucía's link. This is the console its loan officer would use, the same product from the other side.`,
     needLink: "Create a share link to open the lender's view.",
   },
   lender: {
+    copy: "Lender copy",
     badge: "Lender console",
     opening: "Opening the shared report...",
     invalid: "This link is no longer valid",

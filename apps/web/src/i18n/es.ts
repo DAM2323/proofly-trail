@@ -12,7 +12,11 @@ export const es: Dict = {
   },
   common: {
     home: "Inicio de Proofly Trail",
-    nav: { how: "Cómo funciona", demo: "Reporte de demostración", app: "Mi reporte" },
+    nav: {
+      how: "Cómo funciona",
+      demo: "Reporte de demostración",
+      app: "Mi reporte",
+    },
     language: "Idioma",
     switchTo: "English",
     switchToShort: "EN",
@@ -40,14 +44,20 @@ export const es: Dict = {
     lead: "Pagas el alquiler y tus recibos a tiempo, pero ninguna central de riesgo lo ve. Proofly Trail convierte los recibos y estados de cuenta que ya tienes en un reporte que es tuyo y que tú controlas.",
     heroAlt: "Un joven en una mesa junto a la ventana al anochecer revisa un recibo en su celular, con un montón de boletas al lado",
     proof: ["Sin entrar a tu banco", "Sin consulta de crédito", "Tus archivos originales nunca se guardan"],
-    demoNote:
-      "Sin crear cuenta. La demostración usa una persona sintética.",
+    demoNote: "Sin crear cuenta. La demostración usa una persona sintética.",
     trail: {
+      okShort: "OK",
+      lateShort: "TARDE",
       caption: "Los últimos seis meses de Lucía, tal como los lee el motor de reglas",
       persona: "Lucía es una persona sintética",
       onTime: "Pagado a tiempo",
       late: "Pagado con atraso",
-      rows: { rent: "Alquiler", electricity: "Luz", water: "Agua", phone: "Teléfono" },
+      rows: {
+        rent: "Alquiler",
+        electricity: "Luz",
+        water: "Agua",
+        phone: "Teléfono",
+      },
       onTimeCount: (onTime: number, total: number) => `${onTime} de ${total} recibos pagados a tiempo`,
       quotaLabel: "Cuota mensual que puede pagar",
       incomeLabel: "Ingreso mensual, mediana",
@@ -57,9 +67,21 @@ export const es: Dict = {
       title: "Hecho para quienes el sistema de crédito todavía no ve",
       body: "Pagan todos los meses. La prueba ya está en su celular y en un cajón de su casa.",
       items: [
-        { title: "Recién llegó a otro país", body: "Alquiler y recibos pagados a tiempo, pero sin historial de crédito local.", alt: "Una mujer joven en un departamento a medio desempacar paga un recibo desde su celular por la noche" },
-        { title: "Cobra por entrega", body: "Sus ingresos llegan en muchas transferencias pequeñas, no en una sola boleta.", alt: "Un repartidor sentado en la vereda junto a su bicicleta revisa su celular" },
-        { title: "Tiene una tienda", body: "Sus ventas entran por una billetera móvil que ninguna central lee.", alt: "Una comerciante sonríe en la puerta de su tienda de barrio con el celular en la mano" },
+        {
+          title: "Recién llegó a otro país",
+          body: "Alquiler y recibos pagados a tiempo, pero sin historial de crédito local.",
+          alt: "Una mujer joven en un departamento a medio desempacar paga un recibo desde su celular por la noche",
+        },
+        {
+          title: "Cobra por entrega",
+          body: "Sus ingresos llegan en muchas transferencias pequeñas, no en una sola boleta.",
+          alt: "Un repartidor sentado en la vereda junto a su bicicleta revisa su celular",
+        },
+        {
+          title: "Tiene una tienda",
+          body: "Sus ventas entran por una billetera móvil que ninguna central lee.",
+          alt: "Una comerciante sonríe en la puerta de su tienda de barrio con el celular en la mano",
+        },
       ],
       aiNote: "Las fotos de esta página son ilustrativas y fueron generadas con IA. No muestran a usuarios reales.",
     },
@@ -67,19 +89,40 @@ export const es: Dict = {
       title: "Lo que entra",
       body: "Documentos que la gente ya guarda: el estado de cuenta de la billetera, los recibos de alquiler y los de luz, agua o teléfono. Basta una foto o un PDF. No hay que entrar al banco ni pasar una consulta de crédito.",
       imageAlt: (what: string) => `Muestra sintética: ${what}`,
-      samples: { electricity: "historial de pagos de luz", phone: "historial de pagos de teléfono" },
+      samples: {
+        electricity: "historial de pagos de luz",
+        phone: "historial de pagos de teléfono",
+      },
       privacy: "Los nombres se reemplazan por un código de un solo sentido antes de guardar nada, y el archivo nunca se almacena.",
     },
     how: {
       title: "Cómo funciona",
       imageAlt: "Manos que fotografían un recibo de luz y una boleta con el celular sobre la mesa de la cocina",
       steps: [
-        { title: "Subes", body: "Agrega un estado de cuenta de billetera, una boleta de pago, un recibo de alquiler o uno de servicios." },
-        { title: "La IA lo lee", body: "Se extraen fechas, montos y categorías, y se validan con un esquema estricto. Lo que no pasa la validación se rechaza, no se adivina." },
-        { title: "Las reglas calculan", body: "Un motor determinista y probado calcula ingreso, estabilidad, pagos a tiempo y una cuota que puedes pagar. Mismos datos, mismo resultado." },
-        { title: "Tú compartes", body: "Eliges un prestamista y un plazo. Recibe un enlace solo a esta versión del reporte, y puedes revocarlo." },
-        { title: "El prestamista decide", body: "Simula un préstamo contra tu cuota y aprueba, rechaza o hace una contraoferta, con un motivo." },
-        { title: "Puedes reclamar", body: "Si una cifra está mal, lo dices. El reclamo viaja con el reporte a cada prestamista." },
+        {
+          title: "Subes",
+          body: "Agrega un estado de cuenta de billetera, una boleta de pago, un recibo de alquiler o uno de servicios.",
+        },
+        {
+          title: "La IA lo lee",
+          body: "Se extraen fechas, montos y categorías, y se validan con un esquema estricto. Lo que no pasa la validación se rechaza, no se adivina.",
+        },
+        {
+          title: "Las reglas calculan",
+          body: "Un motor determinista y probado calcula ingreso, estabilidad, pagos a tiempo y una cuota que puedes pagar. Mismos datos, mismo resultado.",
+        },
+        {
+          title: "Tú compartes",
+          body: "Eliges un prestamista y un plazo. Recibe un enlace solo a esta versión del reporte, y puedes revocarlo.",
+        },
+        {
+          title: "El prestamista decide",
+          body: "Simula un préstamo contra tu cuota y aprueba, rechaza o hace una contraoferta, con un motivo.",
+        },
+        {
+          title: "Puedes reclamar",
+          body: "Si una cifra está mal, lo dices. El reclamo viaja con el reporte a cada prestamista.",
+        },
       ],
     },
     lender: {
@@ -96,6 +139,7 @@ export const es: Dict = {
     },
   },
   report: {
+    stamp: "Calculado con reglas",
     metrics: {
       monthly_income: "Ingreso mensual",
       income_stability: "Estabilidad del ingreso",
@@ -185,9 +229,33 @@ export const es: Dict = {
     affordable_quota: "Cuota que puedes pagar",
     other: "Otra cosa (un documento o un movimiento)",
   },
-  status: { approved: "Aprobado", rejected: "Rechazado", countered: "Contraoferta", pending: "Pendiente" },
-  appealStatus: { open: "abierto", resolved: "resuelto", rejected: "rechazado" },
+  status: {
+    approved: "Aprobado",
+    rejected: "Rechazado",
+    countered: "Contraoferta",
+    pending: "Pendiente",
+  },
+  appealStatus: {
+    open: "abierto",
+    resolved: "resuelto",
+    rejected: "rechazado",
+  },
+  offline: "Estás sin conexión. Nada se guarda hasta que vuelvas a conectarte.",
+  gallery: {
+    title: "Galería de estados",
+    intro: "Página interna para revisión. Cada estado de las pantallas principales, con datos de prueba sintéticos. Aquí no se guarda nada.",
+    empty: "Vacío",
+    loading: "Cargando",
+    error: "Error",
+    errorSample: "No se pudo leer el archivo. Prueba con una foto más clara o un PDF.",
+    offline: "Sin conexión",
+    success: "Éxito",
+    denied: "Sin permiso",
+    report: "Reporte (persona)",
+    carbon: "Reporte (copia del prestamista)",
+  },
   app: {
+    shareCta: "Compartir con un prestamista",
     tabs: {
       report: "Mi reporte",
       documents: "Documentos",
@@ -197,9 +265,18 @@ export const es: Dict = {
     guide: {
       title: "Pruébalo en 3 pasos",
       steps: [
-        { title: "Mira cuánto puedes pagar", body: "Tu cuota mensual, calculada con tus recibos e ingresos." },
-        { title: "Compártelo con un prestamista", body: "Crea un enlace que vence. Tú eliges quién lo ve." },
-        { title: "Decide como prestamista", body: "Abre tu enlace, prueba un préstamo y aprueba, rechaza o contraoferta." },
+        {
+          title: "Mira cuánto puedes pagar",
+          body: "Tu cuota mensual, calculada con tus recibos e ingresos.",
+        },
+        {
+          title: "Compártelo con un prestamista",
+          body: "Crea un enlace que vence. Tú eliges quién lo ve.",
+        },
+        {
+          title: "Decide como prestamista",
+          body: "Abre tu enlace, prueba un préstamo y aprueba, rechaza o contraoferta.",
+        },
       ],
       done: "Hecho",
       go: "Ir",
@@ -254,7 +331,8 @@ export const es: Dict = {
     notUsed: "No se usó:",
     counts: (tx: number, bills: number) => `${tx} movimiento(s), ${bills} recibo(s)`,
     add: "Agregar un documento",
-    aiOff: "La lectura con IA todavía no está configurada en este despliegue, así que las subidas están desactivadas. El reporte de arriba usa los documentos sintéticos.",
+    aiOff:
+      "La lectura con IA todavía no está configurada en este despliegue, así que las subidas están desactivadas. El reporte de arriba usa los documentos sintéticos.",
     full: (max: number) => `Llegaste al límite de ${max} documentos. Quita uno para agregar otro.`,
     help: "PDF o imagen, hasta 8 MB. La IA lee fechas, montos y categorías; los nombres se reemplazan por un código de un solo sentido y el archivo no se guarda.",
     type: "Tipo de documento",
@@ -263,11 +341,15 @@ export const es: Dict = {
     addedNotes: (notes: string) => `Agregado, con notas: ${notes}`,
     added: "Agregado. Tu reporte se recalculó.",
     samplesTitle: "¿No tienes un documento a mano? Prueba una muestra sintética:",
-    samples: { electricity: "Historial de pagos de luz", phone: "Historial de pagos de teléfono" },
+    samples: {
+      electricity: "Historial de pagos de luz",
+      phone: "Historial de pagos de teléfono",
+    },
     uploaded: (kind: string, date: string) => `${kind} (subido el ${date})`,
   },
   coach: {
-    nothing: "No hay nada que corregir: cada regla ya está en su mejor valor con los datos que diste. Sigue pagando a tiempo y agrega los meses nuevos cuando lleguen.",
+    nothing:
+      "No hay nada que corregir: cada regla ya está en su mejor valor con los datos que diste. Sigue pagando a tiempo y agrega los meses nuevos cuando lleguen.",
     rulesNote: "Estas sugerencias y sus cifras salen de volver a correr las mismas reglas sobre una copia hipotética de tus datos. No interviene la IA.",
     title: "Explícamelo con palabras simples",
     intro: "Un explicador con IA convierte las cifras de arriba en una nota breve para ti. Solo puede usar números de tu reporte.",
@@ -288,7 +370,8 @@ export const es: Dict = {
     },
     add_bill_history: {
       title: "Agrega recibos de alquiler o de servicios",
-      detail: "Sin recibos no se puede medir el pago a tiempo y se toma como neutral. Los recibos que pagaste a tiempo son la mejor evidencia que puedes agregar.",
+      detail:
+        "Sin recibos no se puede medir el pago a tiempo y se toma como neutral. Los recibos que pagaste a tiempo son la mejor evidencia que puedes agregar.",
     },
     add_income_months: {
       title: (n: number) => `Agrega al menos ${n} meses de ingresos`,
@@ -444,11 +527,14 @@ export const es: Dict = {
     label: "Vista de la demo",
     person: "Lucía, la persona",
     lender: "El prestamista",
-    personBody: "Lucía es una persona sintética, no una persona real. Es diseñadora independiente, cobra por billetera digital y nunca tuvo un préstamo. Este es su expediente.",
-    lenderBody: (lender: string) => `${lender} recibió el enlace de Lucía. Esta es la consola que usaría su oficial de crédito, el mismo producto visto desde el otro lado.`,
+    personBody:
+      "Lucía es una persona sintética, no una persona real. Es diseñadora independiente, cobra por billetera digital y nunca tuvo un préstamo. Este es su expediente.",
+    lenderBody: (lender: string) =>
+      `${lender} recibió el enlace de Lucía. Esta es la consola que usaría su oficial de crédito, el mismo producto visto desde el otro lado.`,
     needLink: "Crea un enlace para abrir la vista del prestamista.",
   },
   lender: {
+    copy: "Copia prestamista",
     badge: "Consola del prestamista",
     opening: "Abriendo el reporte compartido...",
     invalid: "Este enlace ya no es válido",
