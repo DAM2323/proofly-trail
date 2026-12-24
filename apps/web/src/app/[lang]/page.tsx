@@ -162,20 +162,20 @@ export default async function Home() {
           </div>
           <div data-reveal="right" className="group relative mx-auto w-full max-w-xl pb-10 pr-10">
             <Image
-              src="/samples/synthetic-electricity-history-2026.png"
+              src="/samples/synthetic-electricity-photo-2026.jpg"
               alt={t.landing.inputs.imageAlt(t.landing.inputs.samples.electricity)}
-              width={1200}
-              height={900}
-              sizes="(min-width: 1024px) 520px, 90vw"
-              className="relative z-10 w-full -rotate-2 rounded-2xl border border-line transition-transform duration-500 ease-out group-hover:-translate-x-2 group-hover:-rotate-4"
+              width={864}
+              height={1152}
+              sizes="(min-width: 1024px) 340px, 60vw"
+              className="relative z-10 w-[64%] -rotate-2 rounded-2xl border border-line transition-transform duration-500 ease-out group-hover:-translate-x-2 group-hover:-rotate-4"
             />
             <Image
-              src="/samples/synthetic-phone-history-2026.png"
+              src="/samples/synthetic-phone-photo-2026.jpg"
               alt={t.landing.inputs.imageAlt(t.landing.inputs.samples.phone)}
-              width={1200}
-              height={900}
-              sizes="(min-width: 1024px) 420px, 70vw"
-              className="absolute bottom-0 right-0 z-20 w-[62%] rotate-3 rounded-2xl border border-line transition-transform duration-500 ease-out group-hover:translate-x-3 group-hover:translate-y-2 group-hover:rotate-6"
+              width={864}
+              height={1152}
+              sizes="(min-width: 1024px) 300px, 50vw"
+              className="absolute bottom-0 right-0 z-20 w-[54%] rotate-3 rounded-2xl border border-line transition-transform duration-500 ease-out group-hover:translate-x-3 group-hover:translate-y-2 group-hover:rotate-6"
             />
           </div>
         </div>

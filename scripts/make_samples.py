@@ -1,12 +1,13 @@
-"""Draws the synthetic sample documents: the two used by the demo upload, and
-the persona's other documents (wallet statement, rent receipts, water bills),
-shown so a visitor can see what the report was built from.
+"""Draws the persona's synthetic documents that are not uploaded in the demo
+(wallet statement, rent receipts, water bills), shown so a visitor can see what
+the report was built from. The two upload samples (electricity, phone) are photos
+of printed synthetic bills generated with AI from the same values.
 
 Values come from demo-data (exported to JSON by the caller), so the AI-read
 result matches the synthetic persona. Every image is watermarked SYNTHETIC.
 Usage: python3 scripts/make_samples.py lucia.json apps/web/public/samples
 where lucia.json is {"tx": LUCIA.input.transactions, "bills": LUCIA.input.billPayments}
-(a plain list of bills is also accepted, for the two upload samples only).
+Add --drawn to also draw plain versions of the two upload samples.
 """
 import json
 import sys
@@ -82,10 +83,14 @@ def draw_history(path, company, service, account, rows):
 data = json.load(open(sys.argv[1]))
 bills = data["bills"] if isinstance(data, dict) else data
 out = sys.argv[2]
-draw_history(f"{out}/synthetic-electricity-history-2026.png", "Lumina Electric (synthetic)", "Electricity", "EL-000-123",
-             [b for b in bills if b["kind"] == "electricity"])
-draw_history(f"{out}/synthetic-phone-history-2026.png", "Ondas Mobile (synthetic)", "Mobile phone", "PH-000-456",
-             [b for b in bills if b["kind"] == "phone"])
+# The electricity and phone upload samples are photos of printed synthetic bills
+# (synthetic-*-photo-2026.jpg, AI-generated with the persona's exact values), not drawn here.
+# Pass --drawn to also draw plain versions of them.
+if "--drawn" in sys.argv:
+    draw_history(f"{out}/synthetic-electricity-history-2026.png", "Lumina Electric (synthetic)", "Electricity", "EL-000-123",
+                 [b for b in bills if b["kind"] == "electricity"])
+    draw_history(f"{out}/synthetic-phone-history-2026.png", "Ondas Mobile (synthetic)", "Mobile phone", "PH-000-456",
+                 [b for b in bills if b["kind"] == "phone"])
 if isinstance(data, dict):
     draw_wallet(f"{out}/synthetic-wallet-statement-2026.png", [t for t in data["tx"] if t["direction"] == "in"])
     draw_history(f"{out}/synthetic-rent-receipts-2026.png", "Room rent (synthetic landlord)", "Rent", "Room 3B",

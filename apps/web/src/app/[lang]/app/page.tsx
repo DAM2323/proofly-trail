@@ -30,11 +30,11 @@ function seededPreview(title: string): string | null {
     ["Digital wallet statement", "wallet-statement"],
     ["Rent receipts", "rent-receipts"],
     ["Water bills", "water-history"],
-    ["Electricity bills", "electricity-history"],
-    ["Phone bills", "phone-history"],
+    ["Electricity bills", "electricity-photo"],
+    ["Phone bills", "phone-photo"],
   ];
   const hit = map.find(([prefix]) => title.startsWith(prefix));
-  return hit ? `/samples/synthetic-${hit[1]}-2026.png` : null;
+  return hit ? `/samples/synthetic-${hit[1]}-2026.${hit[1].endsWith("photo") ? "jpg" : "png"}` : null;
 }
 
 export async function generateMetadata(): Promise<Metadata> {

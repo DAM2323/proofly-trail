@@ -332,7 +332,7 @@ export const en = {
     reading: (label: string) => `Reading "${label}" with AI. This can take up to a minute.`,
     addedNotes: (notes: string) => `Added, with notes: ${notes}`,
     added: "Added. Your report was recomputed.",
-    samplesIntro: "Synthetic bills drawn for this demo, marked SYNTHETIC. Upload one with a click, or download it and upload it yourself with the button above.",
+    samplesIntro: "Synthetic bills made for this demo from the persona's data, with fictional companies. Upload one with a click, or download it and upload it yourself with the button above.",
     view: "View document",
     tryIt: "Upload this one",
     download: "Download",

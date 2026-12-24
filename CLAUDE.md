@@ -14,7 +14,7 @@ Hackathon: GenHacks on Devpost. Deadline Sat Dec 26, 2026, 5:00 pm ET (5:00 pm L
 - `packages/engine`: pure, deterministic rules engine. No I/O, no dates from the clock, no randomness. Every tunable number lives in `DEFAULT_PARAMS` and is an assumption.
 - `packages/extract`: AI extraction behind the `AiProvider` interface (Gemini adapter today). Model output is always validated with Zod before use. Counterparty names are HMAC-hashed and redacted from labels and notes before anything is stored.
 - `packages/store`: the only data access layer (`Repo`). Every query that touches a person's data filters by their user id. Runs on Postgres when `DATABASE_URL` is set, otherwise on embedded PGlite in memory.
-- `demo-data`: synthetic personas only, labelled as synthetic. `scripts/make_samples.py` draws the synthetic sample bills in `apps/web/public/samples`; `scripts/make_topo.py` draws `public/brand/topo.svg`.
+- `demo-data`: synthetic personas only, labelled as synthetic. `scripts/make_samples.py` draws the synthetic documents in `apps/web/public/samples` (the electricity and phone upload samples are AI-generated photos with the same values); `scripts/make_topo.py` draws `public/brand/topo.svg`.
 - `db/schema.sql`: PostgreSQL schema, the source of truth. After editing it run `npm run schema:sync` (a test fails if the embedded copy drifts).
 - `docs/SUBMISSION.md` (Devpost texts, updated whenever a feature changes) and `docs/PITCH.md` (video script, kept out of the README).
 - `.claude/agents/`: one subagent per role.

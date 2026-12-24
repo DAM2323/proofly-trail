@@ -21,12 +21,12 @@ export interface DocItem {
 
 const SAMPLES = [
   {
-    file: "/samples/synthetic-electricity-history-2026.png",
+    file: "/samples/synthetic-electricity-photo-2026.jpg",
     kind: "utility_bill",
     key: "electricity",
   },
   {
-    file: "/samples/synthetic-phone-history-2026.png",
+    file: "/samples/synthetic-phone-photo-2026.jpg",
     kind: "utility_bill",
     key: "phone",
   },
@@ -71,7 +71,7 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
 
   async function uploadSample(s: (typeof SAMPLES)[number]) {
     const blob = await (await fetch(s.file)).blob();
-    await upload(new File([blob], s.file.split("/").pop()!, { type: "image/png" }), s.kind, t.documents.samples[s.key]);
+    await upload(new File([blob], s.file.split("/").pop()!, { type: blob.type || "image/jpeg" }), s.kind, t.documents.samples[s.key]);
   }
 
   async function remove(d: DocItem) {
@@ -177,10 +177,10 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
                       <Image
                         src={s.file}
                         alt={t.landing.inputs.imageAlt(t.documents.samples[s.key])}
-                        width={1200}
-                        height={900}
+                        width={864}
+                        height={1152}
                         sizes="(min-width: 640px) 320px, 90vw"
-                        className="h-auto w-full"
+                        className="aspect-[4/3] w-full object-cover object-top"
                       />
                     </a>
                     <p className="mt-2 text-sm font-medium">{t.documents.samples[s.key]}</p>
