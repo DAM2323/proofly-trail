@@ -418,6 +418,7 @@ export const es: Dict = {
   tour: {
     progress: (n: number, total: number) => `Paso ${n} de ${total}`,
     skip: "Omitir simulación",
+    orScreen: "También puedes presionar el botón de la pantalla.",
     skipStep: "Saltar este paso",
     back: "Atrás",
     next: "Siguiente",

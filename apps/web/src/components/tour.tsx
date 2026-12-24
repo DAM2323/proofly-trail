@@ -278,11 +278,44 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
     };
   }, [cur, side, router, locale]);
 
+  /** Waits for the step's result after its button was pressed, by the example button or by the visitor. */
+  const watchResult = useCallback(async (a: Extract<Act, { kind: "click" }>, before: Map<Element, string | null>) => {
+    setAct("running");
+    const changed = await waitFor(() => [...document.querySelectorAll(a.result)].find((n) => before.get(n) !== n.textContent), a.timeoutMs);
+    setAct(!changed ? "failed" : changed.getAttribute("data-tour-result") === "error" ? "error" : "done");
+  }, []);
+
+  // The highlighted area stays usable: pressing the real button there counts as doing the step.
+  useEffect(() => {
+    if (!cur?.act || cur.side !== side || act !== "idle") return;
+    const a = cur.act;
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as Element | null;
+      if (a.kind === "click") {
+        if (!target?.closest(`[data-tour-act="${a.button}"]`)) return;
+        // Capture phase: the snapshot is taken before the button's own handler runs.
+        void watchResult(a, new Map([...document.querySelectorAll(a.result)].map((n) => [n, n.textContent])));
+      } else if (a.kind === "goLender" || a.kind === "goPerson") {
+        // The pill navigates by itself; remember where the simulation continues.
+        if (target?.closest(`[data-tour="${cur.target}"]`)) store.set(FLOW_KEY, String(step + 1), true);
+      }
+    };
+    const onToggle = (e: Event) => {
+      const d = e.target as HTMLDetailsElement;
+      if (a.kind === "why" && d.open && d.closest(`[data-tour="${cur.target}"]`)) setAct("done");
+    };
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("toggle", onToggle, true);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("toggle", onToggle, true);
+    };
+  }, [cur, side, act, step, watchResult]);
+
   async function runAct() {
     if (!cur?.act) return;
     const a = cur.act;
     if (a.kind === "goLender" || a.kind === "goPerson") return go(step + 1);
-    setAct("running");
     const scope = document.querySelector(`[data-tour="${cur.target}"]`);
     if (a.kind === "why") {
       const d = scope?.querySelector("details");
@@ -290,6 +323,7 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
       setAct("done");
       return;
     }
+    setAct("running");
     const before = new Map([...document.querySelectorAll(a.result)].map((n) => [n, n.textContent]));
     if (a.fill) {
       window.dispatchEvent(new CustomEvent(EXAMPLE_EVENT, { detail: a.fill }));
@@ -298,8 +332,7 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
     const btn = document.querySelector<HTMLButtonElement>(`[data-tour-act="${a.button}"]`);
     if (!btn || btn.disabled) return setAct("failed");
     btn.click();
-    const changed = await waitFor(() => [...document.querySelectorAll(a.result)].find((n) => before.get(n) !== n.textContent), a.timeoutMs);
-    setAct(!changed ? "failed" : changed.getAttribute("data-tour-result") === "error" ? "error" : "done");
+    await watchResult(a, before);
   }
 
   useLayoutEffect(() => {
@@ -344,26 +377,31 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
   const nextLabel = mode === "flow" && step === 0 ? t.tour.start : last ? t.tour.end : t.tour.next;
 
   return (
-    <div className="fixed inset-0 z-50 print:hidden">
-      <div className={`absolute inset-0 ${spot ? "" : "bg-veil/60"}`} aria-hidden />
-      {spot && (
-        <div
-          className="pointer-events-none absolute rounded-2xl ring-[3px] ring-ink transition-all duration-300 motion-reduce:transition-none"
-          style={{
-            ...spot,
-            boxShadow: "0 0 0 9999px color-mix(in srgb, var(--color-veil) 60%, transparent)",
-          }}
-          aria-hidden
-        />
+    <div className="pointer-events-none fixed inset-0 z-50 print:hidden">
+      {/* Outside the highlighted area the page is dimmed and blocked; inside it stays clickable. */}
+      {spot ? (
+        <>
+          <div className="pointer-events-auto absolute inset-x-0 top-0 bg-veil/60" style={{ height: Math.max(0, spot.top) }} aria-hidden />
+          <div className="pointer-events-auto absolute inset-x-0 bottom-0 bg-veil/60" style={{ top: spot.top + spot.height }} aria-hidden />
+          <div className="pointer-events-auto absolute left-0 bg-veil/60" style={{ top: spot.top, height: spot.height, width: Math.max(0, spot.left) }} aria-hidden />
+          <div className="pointer-events-auto absolute right-0 bg-veil/60" style={{ top: spot.top, height: spot.height, left: spot.left + spot.width }} aria-hidden />
+          <div
+            className="absolute rounded-2xl ring-[3px] ring-ink transition-all duration-300 motion-reduce:transition-none"
+            style={spot}
+            aria-hidden
+          />
+        </>
+      ) : (
+        <div className="pointer-events-auto absolute inset-0 bg-veil/60" aria-hidden />
       )}
       <div
         ref={card}
         tabIndex={-1}
         role="dialog"
-        aria-modal="true"
+        aria-modal="false"
         aria-labelledby="tour-title"
         aria-describedby="tour-body"
-        className="absolute w-[min(390px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-5 text-ink outline-none"
+        className="pointer-events-auto absolute w-[min(390px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-5 text-ink outline-none"
         style={place}
       >
         <div className="flex items-center justify-between gap-3">
@@ -434,6 +472,7 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
             )}
           </div>
         </div>
+        {hasAct && act === "idle" && cur.act?.kind === "click" && <p className="mt-3 text-xs text-muted">{t.tour.orScreen}</p>}
         {hasAct && act !== "running" && (
           <button onClick={() => go(step + 1)} className="mt-3 text-xs font-medium text-muted hover:text-ink">
             {t.tour.skipStep}

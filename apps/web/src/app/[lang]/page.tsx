@@ -49,7 +49,7 @@ export default async function Home() {
 
       {/* Hero: a full-bleed photo, then the real payment trail overlapping its edge */}
       <section className="relative isolate overflow-hidden bg-veil">
-        <Image src="/people/hero.webp" alt={t.landing.heroAlt} fill priority sizes="100vw" className="hero-zoom -z-20 object-cover object-[68%_center]" />
+        <Image src="/people/hero.webp" alt={t.landing.heroAlt} fill priority quality={90} sizes="100vw" className="hero-zoom -z-20 object-cover object-[68%_center]" />
         <div
           className="absolute inset-0 -z-10 bg-gradient-to-b from-veil/75 via-veil/55 to-veil/30 lg:bg-gradient-to-r lg:from-veil/80 lg:via-veil/45 lg:to-veil/0"
           aria-hidden

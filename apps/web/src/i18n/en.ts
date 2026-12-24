@@ -408,6 +408,7 @@ export const en = {
   tour: {
     progress: (n: number, total: number) => `Step ${n} of ${total}`,
     skip: "Skip the simulation",
+    orScreen: "You can also press the button on the screen.",
     skipStep: "Skip this step",
     back: "Back",
     next: "Next",
