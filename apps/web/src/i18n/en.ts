@@ -33,7 +33,7 @@ export const en = {
     sandboxOffline: "The interactive sandbox is offline on this deployment until its database is connected. The read-only report shows the same engine output.",
   },
   landing: {
-    title: ["You paid", "on time.", "Let it show."],
+    title: ["Your bills", "already speak", "well of you."],
     lead: "Upload your bills and see what loan installment you can afford. Even if you have never had a loan.",
     heroAlt: "A shop owner in an apron smiles, holding her phone",
     demoNote: "No account. The demo uses Lucía, a synthetic persona.",
@@ -42,7 +42,7 @@ export const en = {
       onTime: (n: number, total: number) => `${n} of ${total} on time`,
       result: "She can pay each month",
     },
-    stepsTitle: "Your bills already speak well of you.",
+    stepsTitle: "From a photo to an answer in three steps",
     steps: [
       { title: "Take a photo of your bills", body: "AI reads the dates and amounts." },
       { title: "See what you can pay", body: "Fixed rules do the math, not AI. Every number shows its working." },
@@ -68,17 +68,8 @@ export const en = {
       incomeLabel: "Monthly income",
       replay: "Replay",
     },
-    phone: { hello: "Lucía, you can pay", month: "a month", share: "Share with a lender" },
-    people: {
-      shout: ["No history.", "Got receipts."],
-      title: "An unpaid phone bill can follow you. Rent paid on time often counts for nothing. That is what we want to change.",
-      items: [
-        { title: "Just moved to a new country", body: "Pays everything, but has no local credit file.", alt: "A young woman in a half-unpacked apartment at night pays a bill on her phone" },
-        { title: "Paid per delivery", body: "Earns every week, but has no payslip.", alt: "A delivery rider sits on a sidewalk next to his bike, checking his phone" },
-        { title: "Gets paid by mobile wallet", body: "Has income, but nothing a bank asks for.", alt: "A shop owner smiles at the door of her neighborhood store, holding her phone" },
-      ],
-      aiNote: "Illustrative photos generated with AI. They do not show real users.",
-    },
+    audience: "For people who freelance, deliver, sell through a mobile wallet or have just moved to a new country.",
+    aiNote: "The photos of people are illustrative and generated with AI. They do not show real users.",
     sampleAlt: "Photo of a synthetic electricity bill with six months of payments",
     lender: {
       title: "The lender gets answers, not your private life",
@@ -97,7 +88,6 @@ export const en = {
         { q: "Forges every document", a: "We cannot detect that yet. The report says documents are not checked with the company that issued them." },
       ],
     },
-    closing: "See it with Lucía's receipts",
   },
   report: {
     money: {

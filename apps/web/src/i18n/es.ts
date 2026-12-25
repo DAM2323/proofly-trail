@@ -40,7 +40,7 @@ export const es: Dict = {
       "El entorno de prueba interactivo está apagado en este despliegue hasta que se conecte su base de datos. El reporte de solo lectura muestra el mismo resultado del motor.",
   },
   landing: {
-    title: ["Pagaste", "a tiempo.", "Que se note."],
+    title: ["Tus recibos", "ya hablan", "bien de ti."],
     lead: "Sube tus recibos y descubre qué cuota puedes pagar. Aunque nunca hayas tenido un préstamo.",
     heroAlt: "Una comerciante con delantal sonríe con su celular en las manos",
     demoNote: "Sin crear cuenta. La demo usa a Lucía, una persona sintética.",
@@ -49,7 +49,7 @@ export const es: Dict = {
       onTime: (n: number, total: number) => `${n} de ${total} a tiempo`,
       result: "Puede pagar al mes",
     },
-    stepsTitle: "Tus recibos ya hablan bien de ti.",
+    stepsTitle: "De la foto a la respuesta en tres pasos",
     steps: [
       { title: "Tómales foto a tus recibos", body: "La IA lee las fechas y los montos." },
       { title: "Mira cuánto puedes pagar", body: "Lo calculan reglas fijas, no la IA. Cada cifra muestra su cuenta." },
@@ -75,17 +75,8 @@ export const es: Dict = {
       incomeLabel: "Ingreso mensual",
       replay: "Repetir",
     },
-    phone: { hello: "Lucía, puedes pagar", month: "al mes", share: "Compartir con un prestamista" },
-    people: {
-      shout: ["Sin historial.", "Con recibos."],
-      title: "Un recibo de celular impago puede perseguirte. Un alquiler puntual muchas veces no cuenta. Eso queremos cambiar.",
-      items: [
-        { title: "Recién llegó a otro país", body: "Paga todo, pero no tiene historial local.", alt: "Una mujer joven en un departamento a medio desempacar paga un recibo desde su celular por la noche" },
-        { title: "Cobra por entrega", body: "Gana cada semana, pero no tiene boleta de pago.", alt: "Un repartidor sentado en la vereda junto a su bicicleta revisa su celular" },
-        { title: "Cobra por billetera móvil", body: "Tiene ingresos, pero no los papeles que pide un banco.", alt: "Una comerciante sonríe en la puerta de su tienda de barrio con el celular en la mano" },
-      ],
-      aiNote: "Fotos ilustrativas generadas con IA. No muestran a usuarios reales.",
-    },
+    audience: "Para quien trabaja por su cuenta, reparte, vende por billetera móvil o acaba de llegar a otro país.",
+    aiNote: "Las fotos de personas son ilustrativas y fueron generadas con IA. No muestran a usuarios reales.",
     sampleAlt: "Foto de un recibo de luz sintético con seis meses de pagos",
     lender: {
       title: "El prestamista recibe respuestas, no tu vida privada",
@@ -104,7 +95,6 @@ export const es: Dict = {
         { q: "Falsifica todos los documentos", a: "Todavía no podemos detectarlo. El reporte avisa que no se verifican con la empresa que los emitió." },
       ],
     },
-    closing: "Míralo con los recibos de Lucía",
   },
   report: {
     money: {

@@ -143,7 +143,7 @@ Required by the GenHacks rules. This list is kept current.
 - **Google Gemini API**: document extraction and the explainer agent
 - **Claude Code** (Anthropic): AI coding assistant used to write code and documentation
 - Logo and brand assets: generated with Google Gemini (AI image generation)
-- Landing page photos (`apps/web/public/people`): illustrative, generated with Google Gemini (AI image generation), two of them with the background removed with [rembg](https://github.com/danielgatis/rembg); they do not show real users, and the page says so
+- Landing page photos (`apps/web/public/people`): illustrative, generated with Google Gemini (AI image generation), one of them with the background removed with [rembg](https://github.com/danielgatis/rembg); they do not show real users, and the page says so
 
 ## License
 

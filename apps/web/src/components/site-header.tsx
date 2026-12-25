@@ -9,7 +9,7 @@ export async function SiteHeader({ children, sun = false }: { children?: React.R
   const { t, locale } = await getT();
   return (
     <header className={`sticky top-0 z-30 print:static print:border-0 ${sun ? "sun" : "border-b border-line bg-paper"}`}>
-      <div className={`mx-auto flex items-center justify-between gap-4 px-5 py-3 sm:px-8 ${sun ? "max-w-7xl" : "max-w-6xl"}`}>
+      <div className="mx-auto max-w-6xl flex items-center justify-between gap-4 px-5 py-3 sm:px-8">
         <Logo href={`/${locale}`} label={t.common.home} />
         <div className="flex items-center gap-2 sm:gap-3 print:hidden">
           {children}

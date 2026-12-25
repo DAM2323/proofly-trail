@@ -49,7 +49,7 @@ export default async function Home() {
 
       {/* The person: sunny, smiling, with the result already in front of them. */}
       <section className="sun overflow-hidden">
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 xl:h-[min(calc(100svh-57px),760px)] xl:min-h-[640px]">
+        <div className="relative mx-auto max-w-6xl px-5 sm:px-8 xl:h-[min(calc(100svh-57px),760px)] xl:min-h-[640px]">
           <div className="relative z-10 pt-8 xl:flex xl:h-full xl:max-w-[46rem] xl:flex-col xl:justify-center xl:pb-10 xl:pt-0">
             <h1 className="text-[clamp(2.9rem,13.4vw,5.2rem)] leading-[0.94] xl:text-[6.1rem]">
               {t.landing.title.map((line) => (
@@ -60,16 +60,7 @@ export default async function Home() {
             </h1>
             <p className="mt-6 max-w-[27ch] text-xl font-medium leading-snug sm:text-2xl">{t.landing.lead}</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-              {sandbox ? (
-                <StartDemoButton />
-              ) : (
-                <Link
-                  href={`/${locale}/demo`}
-                  className="inline-flex min-h-12 items-center rounded-full bg-inverse px-8 py-4 text-lg font-bold text-on-inverse"
-                >
-                  {t.cta.seeDemo}
-                </Link>
-              )}
+              <DemoCta />
               {sandbox && (
                 <Link href={`/${locale}/demo`} className="py-2 font-bold underline decoration-2 underline-offset-4">
                   {t.cta.readOnly}
@@ -78,7 +69,7 @@ export default async function Home() {
             </div>
             <p className="mt-5 max-w-[27ch] text-sm font-medium">{sandbox ? t.landing.demoNote : t.cta.sandboxOffline}</p>
           </div>
-          <div className="relative mt-6 h-[30rem] xl:absolute xl:inset-y-0 xl:right-[min(0px,calc((80rem-100vw)/2))] xl:mt-0 xl:h-auto xl:w-[44rem]">
+          <div className="relative mt-6 h-[30rem] xl:absolute xl:inset-y-0 xl:right-[min(0px,calc((72rem-100vw)/2))] xl:mt-0 xl:h-auto xl:w-[44rem]">
             <Image
               src="/people/shop-owner-cut.webp"
               alt={t.landing.heroAlt}
@@ -110,109 +101,77 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* The product: a bill goes in, a figure comes out, a lender receives it. */}
-      <section id="how" className="violet scroll-mt-14 overflow-hidden">
-        <div className="mx-auto grid max-w-7xl gap-14 px-5 pt-20 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:pt-24">
-          <div className="lg:pb-24">
-            <h2 className="max-w-[12ch] text-[clamp(2.7rem,11vw,5rem)] leading-[0.95]">{t.landing.stepsTitle}</h2>
-            <ol className="mt-12 space-y-8">
-              {t.landing.steps.map((s, i) => (
-                <li key={s.title} className="grid grid-cols-[3.25rem_1fr] gap-4">
-                  <span className="figure flex h-13 w-13 items-center justify-center rounded-full bg-inverse text-2xl text-on-inverse" aria-hidden>
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-2xl font-bold leading-tight tracking-[-0.02em]">{s.title}</h3>
-                    <p className="mt-1.5 max-w-[34ch] text-lg leading-snug">{s.body}</p>
+      {/* Three steps, each showing the thing itself */}
+      <section id="how" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-16 sm:px-8 lg:py-20">
+        <h2 className="max-w-[18ch] text-3xl leading-[1.05] sm:text-4xl">{t.landing.stepsTitle}</h2>
+        <ol className="mt-10 grid gap-10 lg:grid-cols-3 lg:gap-8">
+          {t.landing.steps.map((s, i) => (
+            <li key={s.title}>
+              <div className={`flex h-64 items-center overflow-hidden rounded ${i === 1 ? "border border-line bg-surface" : i === 2 ? "carbon" : ""}`}>
+                {i === 0 && (
+                  <Image
+                    src="/samples/synthetic-electricity-photo-2026.jpg"
+                    alt={t.landing.sampleAlt}
+                    width={864}
+                    height={1152}
+                    sizes="(min-width: 1024px) 340px, 92vw"
+                    className="h-full w-full object-cover object-[50%_30%]"
+                  />
+                )}
+                {i === 1 && (
+                  <div data-reveal className="w-full p-6">
+                    <MoneyBar report={report} currency={LUCIA.currency} />
                   </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="relative mx-auto h-[35rem] w-full max-w-[34rem] lg:h-auto lg:min-h-[40rem]">
-            <Image
-              src="/samples/synthetic-electricity-photo-2026.jpg"
-              alt={t.landing.sampleAlt}
-              width={864}
-              height={1152}
-              sizes="280px"
-              className="absolute left-0 top-24 w-[46%] -rotate-12 border-8 border-white lg:top-44"
-            />
-            <div className="absolute right-0 top-0 w-[19rem] max-w-[84%] rotate-6 rounded-[3.2rem] bg-[#12072f] p-3 lg:right-4 lg:w-[23rem]">
-              <div className="sheet min-h-[44rem] rounded-[2.5rem] bg-surface px-5 pt-10 lg:px-6">
-                <p className="font-semibold">{t.landing.phone.hello}</p>
-                <p className="figure whitespace-nowrap text-[2.2rem] leading-tight lg:text-[2.85rem]">
-                  {money(report.affordableQuota, LUCIA.currency, locale)}
-                </p>
-                <p className="font-semibold">{t.landing.phone.month}</p>
-                <div data-reveal className="mt-6">
-                  <MoneyBar report={report} currency={LUCIA.currency} />
-                </div>
-                <p className="mt-6 rounded bg-raised p-4 text-lg font-bold leading-tight">{t.landing.trail.onTimeCount(onTime, total)}</p>
-                <p className="mt-3 rounded-full bg-[#5b2be0] px-4 py-3.5 text-center font-bold text-white">{t.landing.phone.share}</p>
+                )}
+                {i === 2 && (
+                  <div className="w-full p-6">
+                    <span className="stamp-mark">{t.lender.copy}</span>
+                    <p className="mt-4 text-sm font-semibold">{t.landing.receipt.result}</p>
+                    <p className="figure whitespace-nowrap text-[2.2rem] leading-tight">{money(report.affordableQuota, LUCIA.currency, locale)}</p>
+                    <div className="mt-4 flex gap-2 text-sm font-semibold" aria-hidden>
+                      <span className="rounded bg-inverse px-3.5 py-2 text-on-inverse">{t.lender.approve}</span>
+                      <span className="rounded border-[1.5px] border-current px-3.5 py-2">{t.lender.counter}</span>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          </div>
-        </div>
+              <h3 className="mt-5 text-xl font-bold leading-tight tracking-[-0.015em]">
+                {i + 1}. {s.title}
+              </h3>
+              <p className="mt-1.5 max-w-[38ch] leading-snug text-muted">{s.body}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* The evidence behind the figure */}
-      <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_38rem] lg:items-center lg:py-28">
-        <div>
-          <h2 className="max-w-[11ch] text-[clamp(2.4rem,9vw,4rem)] leading-[0.98]">{t.landing.trailTitle}</h2>
-          <p className="mt-6 max-w-[34ch] text-xl leading-snug">{t.landing.trailLead}</p>
-        </div>
-        <PaymentTrail
-          months={months.map((m) => monthShort(m, locale))}
-          monthTitles={months.map((m) => monthLabel(m, locale))}
-          rows={rows}
-          onTime={onTime}
-          total={total}
-          quota={report.affordableQuota}
-          income={report.monthlyIncome}
-          currency={LUCIA.currency}
-          locale={locale}
-        />
-      </section>
-
-      {/* Who it is for, as a street poster */}
-      <section className="poster overflow-hidden">
-        <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-8 lg:pt-20">
-          <h2 className="shout text-[clamp(3.2rem,16.6vw,14.4rem)]">
-            <span className="block whitespace-nowrap text-white">{t.landing.people.shout[0]} </span>
-            <span className="block whitespace-nowrap">{t.landing.people.shout[1]}</span>
-          </h2>
-          <div className="grid lg:grid-cols-[1fr_auto] lg:gap-10">
-            <div className="pb-4 pt-8 lg:pb-16 lg:pt-12">
-              <p className="max-w-[34ch] text-xl font-semibold leading-snug sm:text-2xl">{t.landing.people.title}</p>
-              <ul className="mt-8 grid max-w-3xl gap-5 sm:grid-cols-3">
-                {t.landing.people.items.map((p) => (
-                  <li key={p.title} className="border-t-2 border-ink pt-3">
-                    <h3 className="text-lg font-bold leading-tight">{p.title}</h3>
-                    <p className="mt-1 leading-snug">{p.body}</p>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-8 text-sm font-medium">{t.landing.people.aiNote}</p>
-            </div>
-            <Image
-              src="/people/rider-cut.webp"
-              alt={t.landing.people.items[1]!.alt}
-              width={731}
-              height={624}
-              sizes="(min-width: 1024px) 560px, 92vw"
-              className="mx-auto w-full max-w-[34rem] self-end lg:-mt-10"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* The lender's side */}
-      <section className="carbon">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16 lg:py-28">
+      <section className="border-t border-line">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_36rem] lg:items-center lg:gap-12 lg:py-20">
           <div>
-            <h2 className="max-w-[15ch] text-[clamp(2.3rem,8.6vw,3.8rem)] leading-[0.98] text-lender">{t.landing.lender.title}</h2>
-            <div className="mt-10 grid gap-8 sm:grid-cols-2">
+            <h2 className="max-w-[14ch] text-3xl leading-[1.05] sm:text-4xl">{t.landing.trailTitle}</h2>
+            <p className="mt-5 max-w-[38ch] text-lg leading-snug">{t.landing.trailLead}</p>
+            <p className="mt-4 max-w-[38ch] leading-snug text-muted">{t.landing.audience}</p>
+          </div>
+          <PaymentTrail
+            months={months.map((m) => monthShort(m, locale))}
+            monthTitles={months.map((m) => monthLabel(m, locale))}
+            rows={rows}
+            onTime={onTime}
+            total={total}
+            quota={report.affordableQuota}
+            income={report.monthlyIncome}
+            currency={LUCIA.currency}
+            locale={locale}
+          />
+        </div>
+      </section>
+
+      {/* The lender's side, in the lender's color */}
+      <section className="carbon">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-14 lg:py-20">
+          <div>
+            <h2 className="max-w-[20ch] text-3xl leading-[1.05] sm:text-4xl">{t.landing.lender.title}</h2>
+            <div className="mt-8 grid gap-7 sm:grid-cols-2">
               {(
                 [
                   [t.landing.lender.sees, t.landing.lender.seesItems],
@@ -220,8 +179,8 @@ export default async function Home() {
                 ] as const
               ).map(([title, items]) => (
                 <div key={title}>
-                  <h3 className="border-b-2 border-lender pb-2 text-2xl font-bold">{title}</h3>
-                  <ul className="mt-4 space-y-3 text-lg leading-snug">
+                  <h3 className="border-b-2 border-lender pb-2 text-lg font-bold">{title}</h3>
+                  <ul className="mt-3 space-y-2.5 leading-snug">
                     {items.map((x) => (
                       <li key={x}>{x}</li>
                     ))}
@@ -235,39 +194,46 @@ export default async function Home() {
             alt={t.landing.lender.imageAlt}
             width={1152}
             height={864}
-            sizes="(min-width: 1024px) 560px, 92vw"
-            className="w-full rounded-[2rem]"
+            sizes="(min-width: 1024px) 460px, 92vw"
+            className="w-full rounded"
           />
         </div>
       </section>
 
       {/* The question every lender asks, answered with its limit */}
-      <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:py-28">
-        <h2 className="max-w-[10ch] text-[clamp(2.4rem,9vw,4rem)] leading-[0.98]">{t.landing.trust.title}</h2>
-        <dl className="border-t-2 border-ink">
-          {t.landing.trust.items.map((x) => (
-            <div key={x.q} className="grid gap-1 border-b border-line py-5 sm:grid-cols-2 sm:gap-8">
-              <dt className="text-xl font-bold leading-snug">{x.q}</dt>
-              <dd className="text-lg leading-snug">{x.a}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="sun">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-8 px-5 py-20 sm:px-8">
-          <h2 className="max-w-[13ch] text-[clamp(2.6rem,10vw,4.6rem)] leading-[0.95]">{t.landing.closing}</h2>
-          <div>
-            {sandbox ? (
-              <StartDemoButton />
-            ) : (
-              <Link href={`/${locale}/demo`} className="inline-flex min-h-12 items-center rounded-full bg-inverse px-8 py-4 text-lg font-bold text-on-inverse">
-                {t.cta.seeDemo}
-              </Link>
-            )}
+      <section className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.7fr] lg:py-20">
+        <div>
+          <h2 className="max-w-[15ch] text-3xl leading-[1.05] sm:text-4xl">{t.landing.trust.title}</h2>
+          <div className="mt-8 hidden lg:block">
+            <DemoCta />
+          </div>
+        </div>
+        <div>
+          <dl className="border-t border-line">
+            {t.landing.trust.items.map((x) => (
+              <div key={x.q} className="grid gap-1 border-b border-line py-4 sm:grid-cols-2 sm:gap-8">
+                <dt className="font-bold leading-snug">{x.q}</dt>
+                <dd className="leading-snug text-muted">{x.a}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-6 text-sm text-muted">{t.landing.aiNote}</p>
+          <div className="mt-8 lg:hidden">
+            <DemoCta />
           </div>
         </div>
       </section>
     </main>
+  );
+}
+
+/** Opens the sandbox, or the read-only report when this deployment has no database. */
+async function DemoCta() {
+  const { t, locale } = await getT();
+  if (sandboxEnabled()) return <StartDemoButton />;
+  return (
+    <Link href={`/${locale}/demo`} className="inline-flex min-h-12 items-center rounded-full bg-inverse px-8 py-4 text-lg font-bold text-on-inverse">
+      {t.cta.seeDemo}
+    </Link>
   );
 }

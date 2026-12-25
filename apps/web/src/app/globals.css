@@ -4,10 +4,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design system: three loud colors, each with one job.
+ * Design system: white paper and one loud color per side.
  *   sun     the person: the landing hero, their side of the demo and their figure
  *   violet  the lender, and the moment the report reaches them
- *   poster  one band on the landing page, nowhere else
  * Status colors always come with words or a number:
  *   --trail  paid on time / within what the person can afford
  *   --warn   paid late / needs attention
@@ -105,16 +104,8 @@
   --inverse: #c6ff4a;
   --on-inverse: #1e0d52;
 }
-.poster {
-  --paper: #ff4f2e;
-  --surface: #ff4f2e;
-  --ink: #1b0a05;
-  --muted: #1b0a05;
-  --line: rgb(27 10 5 / 0.4);
-}
 .sun,
-.violet,
-.poster {
+.violet {
   background: var(--paper);
   color: var(--ink);
 }
@@ -156,14 +147,6 @@ h2,
   font-weight: 800;
   letter-spacing: -0.04em;
   text-wrap: balance;
-}
-.shout {
-  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  font-stretch: 62%;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  line-height: 0.84;
-  text-transform: uppercase;
 }
 
 .dark .logo-mark,
