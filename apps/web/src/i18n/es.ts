@@ -32,7 +32,7 @@ export const es: Dict = {
     months: (n: number) => (n === 1 ? "1 mes" : `${n} meses`),
   },
   cta: {
-    start: "Probar con Lucía",
+    start: "Probar",
     preparing: "Preparando tu entorno...",
     readOnly: "Ver el reporte terminado",
     seeDemo: "Ver el reporte de demostración",
@@ -439,9 +439,19 @@ export const es: Dict = {
       },
       {
         title: "Lo que puede pagar al mes",
-        body: "Un motor de reglas lo calcula con sus recibos e ingresos, sin IA. Cada cifra muestra cómo se obtuvo.",
+        body: "Un motor de reglas lo calcula con sus recibos e ingresos, sin IA. Al lado ves a dónde va el dinero del mes y para cuánto préstamo alcanza.",
         act: "Ver el cálculo",
         done: "Debajo de la cifra ves sus datos de entrada y la regla que la produjo.",
+      },
+      {
+        title: "Qué respalda esa cifra",
+        body: "El reporte dice cuántos pagos aparecen también en la billetera, qué falta y qué no se pudo verificar. El prestamista ve lo mismo.",
+      },
+      {
+        title: "La pregunta sobre deudas",
+        body: "Los recibos no muestran otros préstamos, así que se lo preguntamos a Lucía. Su respuesta entra en la cuenta y el prestamista la ve como no verificada.",
+        act: "Responder que no tiene deudas",
+        done: "Respuesta guardada y reporte recalculado.",
       },
       {
         title: "Explicación en palabras simples",

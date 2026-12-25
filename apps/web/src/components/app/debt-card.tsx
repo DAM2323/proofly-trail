@@ -30,7 +30,7 @@ export function DebtCard({ declared, currency }: { declared: number | null; curr
 
   const none = declared === 0;
   return (
-    <section className="rounded border border-line bg-surface p-5 sm:p-6 print:hidden">
+    <section data-tour="debt" className="rounded border border-line bg-surface p-5 sm:p-6 print:hidden">
       <h2 className="text-lg font-semibold tracking-[-0.01em]">{t.debt.title}</h2>
       <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-4">
         <button
@@ -40,6 +40,7 @@ export function DebtCard({ declared, currency }: { declared: number | null; curr
           }}
           disabled={busy}
           aria-pressed={none}
+          data-tour-act="no-debt"
           className={`min-h-12 rounded border-[1.5px] px-4 text-sm font-semibold disabled:opacity-60 ${none ? "border-trail bg-mint text-trail-dark" : "border-ink/60 hover:border-ink"}`}
         >
           {t.debt.none}
@@ -73,7 +74,7 @@ export function DebtCard({ declared, currency }: { declared: number | null; curr
       </div>
       <p className="mt-3 max-w-[60ch] text-sm text-muted">{t.debt.note}</p>
       {message && (
-        <p role="status" className={`mt-2 text-sm font-medium ${message.ok ? "text-trail-dark" : "text-warn"}`}>
+        <p role="status" data-tour-result={message.ok ? "ok" : "error"} className={`mt-2 text-sm font-medium ${message.ok ? "text-trail-dark" : "text-warn"}`}>
           {message.text}
         </p>
       )}

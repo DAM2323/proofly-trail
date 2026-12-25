@@ -19,7 +19,7 @@ export function fixtureProviderIfEnabled(): AiProvider | null {
     generateJson: async (req) =>
       req.files?.length
         ? { documentKind: "utility_bill", currency: "PEN", transactions: [], bills: bills(uploads++ % 2 ? "phone" : "electricity"), confidence: 0.95, notes: ["Account holder Lucia Example"] }
-        : { summary: "Your affordable installment is PEN 597.61 a month.", steps: [] },
+        : { summary: `Your affordable installment is PEN ${/"affordableQuota": ([\d.]+)/.exec(req.prompt)?.[1]} a month.`, steps: [] },
     generateText: async () => "",
   };
 }

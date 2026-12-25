@@ -26,7 +26,7 @@ export const en = {
     months: (n: number) => (n === 1 ? "1 month" : `${n} months`),
   },
   cta: {
-    start: "Try it with Lucía",
+    start: "Try it",
     preparing: "Preparing your sandbox...",
     readOnly: "See the finished report",
     seeDemo: "See the demo report",
@@ -429,9 +429,19 @@ export const en = {
       },
       {
         title: "What she can afford each month",
-        body: "A rules engine computes this from her bills and income, with no AI involved. Every figure shows how it was reached.",
+        body: "A rules engine computes this from her bills and income, with no AI involved. Next to it you see where the month's money goes and what loan it is enough for.",
         act: "Show the working",
         done: "Under the figure you now see its inputs and the rule that produced it.",
+      },
+      {
+        title: "What backs that figure up",
+        body: "The report says how many payments also appear in the wallet, what is missing and what could not be verified. The lender sees the same.",
+      },
+      {
+        title: "The question about debts",
+        body: "Bills do not show other loans, so we ask Lucía. Her answer goes into the math, and the lender sees it marked as unverified.",
+        act: "Answer that she has no debts",
+        done: "Answer saved and report recomputed.",
       },
       {
         title: "Plain-language explanation",

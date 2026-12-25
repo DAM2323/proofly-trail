@@ -88,7 +88,7 @@ npm test
 npm run dev
 ```
 
-Open http://localhost:3000 and click "Try it with Lucía". Without any environment variables the app runs on an in-memory database and AI features are disabled. To enable them, copy `.env.example` to `apps/web/.env.local` and fill it in.
+Open http://localhost:3000 and click "Try it". Without any environment variables the app runs on an in-memory database and AI features are disabled. To enable them, copy `.env.example` to `apps/web/.env.local` and fill it in.
 
 To run the store tests against a real Postgres as well:
 

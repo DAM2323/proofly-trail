@@ -16,7 +16,7 @@ All screens below are built and working. Record on the deployed demo with `GEMIN
 | Time | Scene | Voice-over (draft) |
 |---|---|---|
 | 0:00 to 0:20 | Landing page, then Lucía's story (synthetic persona) | "Lucía paid 22 of her last 24 bills on time, and her clients pay her through a digital wallet. She has never had a loan, so to a lender she does not exist." |
-| 0:20 to 0:50 | Click "Try it with Lucía". Upload the synthetic electricity history sample; the report recomputes | "She uploads what she already has. AI reads the dates and amounts; names are replaced by a one-way code and the file is not kept." |
+| 0:20 to 0:50 | Click "Try it". Upload the synthetic electricity history sample; the report recomputes | "She uploads what she already has. AI reads the dates and amounts; names are replaced by a one-way code and the file is not kept." |
 | 0:50 to 1:25 | Open "Why this number?" on two cards; "What would improve your profile"; "Explain my report" | "Every number shows how it was computed. The engine tests what-if scenarios, and the AI explains them, but it is not allowed to invent a single number." |
 | 1:25 to 2:05 | Share with a demo lender for 7 days, open as the lender, simulate, counteroffer | "She decides who sees it and for how long. The lender sees figures, how many payments her wallet confirms and what is missing, never her documents." |
 | 2:05 to 2:30 | Back as Lucía: the decision, the activity log showing the lender opened it, file a dispute; show the dispute banner on the lender view | "She sees every time her file is opened, and she can dispute any figure." |

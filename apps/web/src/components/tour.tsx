@@ -39,6 +39,13 @@ const FLOW: Step[] = [
   { side: "person", tab: "report", target: null },
   { side: "person", tab: "report", target: "views" },
   { side: "person", tab: "report", target: "quota", act: { kind: "why" } },
+  { side: "person", tab: "report", target: "evidence" },
+  {
+    side: "person",
+    tab: "report",
+    target: "debt",
+    act: { kind: "click", button: "no-debt", result: RESULT, timeoutMs: 20_000 },
+  },
   {
     side: "person",
     tab: "report",
@@ -104,6 +111,8 @@ const FLOW: Step[] = [
   { side: "person", tab: "report", target: null },
 ];
 
+const SHARE_STEP = FLOW.findIndex((s) => s.target === "share");
+
 /** A short tour for someone who opens a lender link on its own, outside the simulation. Texts are t.tour.lender[i]. */
 const LENDER_ONLY: Step[] = [
   { side: "lender", target: "views" },
@@ -156,6 +165,8 @@ async function waitFor<T>(probe: () => T | null | undefined | false, timeoutMs: 
 type Rect = { top: number; left: number; width: number; height: number };
 type ActState = "idle" | "running" | "done" | "failed" | "error";
 const PAD = 8;
+const HEADER = 120; // sticky header plus the tabs
+const CARD = 310; // tallest usual card plus its gap
 
 /**
  * A guided simulation of the whole product for a first-time visitor: it highlights each part,
@@ -224,7 +235,7 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
         store.set(FLOW_KEY, String(i), true);
         if (side === "person") {
           const url = ownerId ? lastShare(ownerId) : null;
-          if (!url) return show("flow", 5); // no link yet: back to creating one
+          if (!url) return show("flow", SHARE_STEP); // no link yet: back to creating one
           router.push(new URL(url, window.location.origin).pathname);
         } else {
           router.push(`/${locale}/app?tab=share`);
@@ -258,11 +269,13 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
       if (!cur.target) return;
       el = await waitFor(() => document.querySelector(`[data-tour="${cur.target}"]`), 6000);
       if (!el || cancelled) return;
-      const big = el.getBoundingClientRect().height > window.innerHeight * 0.55;
+      // When the card cannot fit above or below, align the element under the sticky header and pin the card to the bottom.
+      const { top, height } = el.getBoundingClientRect();
+      const big = height + CARD * 2 > window.innerHeight;
       setTall(big);
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      el.scrollIntoView({
-        block: big ? "start" : "center",
+      window.scrollTo({
+        top: window.scrollY + top - (big ? HEADER : (window.innerHeight - height) / 2),
         behavior: reduce ? "auto" : "smooth",
       });
       measure();
@@ -283,6 +296,14 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
     setAct("running");
     const changed = await waitFor(() => [...document.querySelectorAll(a.result)].find((n) => before.get(n) !== n.textContent), a.timeoutMs);
     setAct(!changed ? "failed" : changed.getAttribute("data-tour-result") === "error" ? "error" : "done");
+    if (!changed) return;
+    await sleep(400); // the card grows with its message and the page may re-render
+    const res = changed.isConnected ? changed : document.querySelector(a.result);
+    const r = res?.getBoundingClientRect();
+    const c = card.current?.getBoundingClientRect();
+    if (!r || !c || r.right < c.left || r.left > c.right || r.bottom < c.top || r.top > c.bottom) return;
+    // The card covers the result: bring the result above it.
+    window.scrollBy({ top: r.top - HEADER, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, []);
 
   // The highlighted area stays usable: pressing the real button there counts as doing the step.
@@ -361,15 +382,19 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
     const w = Math.min(390, window.innerWidth - 24);
     const left = Math.max(12, Math.min(spot.left, window.innerWidth - w - 12));
     const below = spot.top + spot.height + 12;
-    if (!tall && below + 260 < window.innerHeight) place = { top: below, left, width: w };
-    else if (!tall && spot.top - 272 > 0)
+    if (!tall && below + CARD - 24 < window.innerHeight) place = { top: below, left, width: w };
+    else if (!tall && spot.top - CARD > 0)
       place = {
         top: spot.top - 12,
         left,
         width: w,
         transform: "translateY(-100%)",
       };
-    else place = { bottom: 16, right: 16, width: w };
+    else {
+      // In a corner, on the side the highlighted element leaves free.
+      const free = spot.left > w + 28 ? { left: 16 } : { right: 16 };
+      place = { bottom: 16, ...free, width: w };
+    }
   }
 
   const hasAct = Boolean(cur.act) && act !== "done" && act !== "error";
