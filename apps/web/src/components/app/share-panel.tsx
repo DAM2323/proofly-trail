@@ -111,7 +111,7 @@ export function SharePanel({
             {busy ? t.share.creating : t.share.create}
           </button>
         </div>
-        <p className="mt-3 max-w-[72ch] text-xs leading-relaxed text-muted">{t.share.note}</p>
+        <p className="mt-3 max-w-[72ch] text-xs leading-relaxed text-muted">{t.share.fictional} {t.share.note}</p>
         {link && (
           <div className="rise mt-4 rounded border-l-4 border-trail bg-mint p-4">
             <p className="text-sm font-semibold text-trail-dark">{t.share.created}</p>

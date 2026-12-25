@@ -67,6 +67,22 @@ CREATE TABLE IF NOT EXISTS bill_payments (
 );
 CREATE INDEX IF NOT EXISTS bill_payments_user_idx ON bill_payments (user_id);
 
+-- Columns added after v1. Checked first, so a normal start takes no table lock.
+--   documents.file_hash: keyed hash of the file, to refuse the same file twice (the file itself is not kept)
+--   bill_payments.reference_hash: keyed hash of the bill number, to spot one bill used for two months
+--   users.declared_debt: monthly loan payments the person declared; NULL means not answered
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'documents' AND column_name = 'file_hash') THEN
+    ALTER TABLE documents ADD COLUMN IF NOT EXISTS file_hash TEXT;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'bill_payments' AND column_name = 'reference_hash') THEN
+    ALTER TABLE bill_payments ADD COLUMN IF NOT EXISTS reference_hash TEXT;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'users' AND column_name = 'declared_debt') THEN
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS declared_debt NUMERIC(12,2) CHECK (declared_debt >= 0);
+  END IF;
+END $$;
+
 -- Report produced by the rules engine (versioned and reproducible)
 CREATE TABLE IF NOT EXISTS reports (
   id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),

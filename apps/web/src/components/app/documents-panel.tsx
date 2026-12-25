@@ -37,6 +37,7 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState("wallet_statement");
+  const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<{
     tone: "ok" | "error";
@@ -51,6 +52,8 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
       const form = new FormData();
       form.set("file", file);
       form.set("kind", k);
+      // The button is only enabled once the box is ticked; the samples are synthetic.
+      form.set("consent", "yes");
       const r = await api<{ warnings: string[] }>("/api/documents", {
         method: "POST",
         body: form,
@@ -143,6 +146,10 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
         ) : (
           <>
             <p className="mt-1 text-sm text-muted">{t.documents.help}</p>
+            <label className="mt-4 flex max-w-[68ch] cursor-pointer gap-3 rounded border border-line bg-paper p-4 text-sm leading-relaxed">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-trail" />
+              {t.documents.consent}
+            </label>
             <div className="mt-4 flex flex-wrap items-end gap-3">
               <label className="text-sm">
                 <span className="mb-1 block font-medium">{t.documents.type}</span>
@@ -159,12 +166,12 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
                 type="file"
                 aria-label={t.documents.choose}
                 accept="application/pdf,image/png,image/jpeg,image/webp"
-                disabled={!!busy}
+                disabled={!!busy || !consent}
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   if (f) void upload(f, kind, f.name);
                 }}
-                className="text-sm file:mr-3 file:cursor-pointer file:min-h-12 file:rounded file:border-0 file:bg-inverse file:px-4 file:py-3 file:text-sm file:font-semibold file:text-on-inverse"
+                className="text-sm disabled:opacity-50 file:mr-3 file:cursor-pointer file:min-h-12 file:rounded file:border-0 file:bg-inverse file:px-4 file:py-3 file:text-sm file:font-semibold file:text-on-inverse"
               />
             </div>
             <div className="rule mt-5 border-t pt-5">
@@ -176,7 +183,7 @@ export function DocumentsPanel({ docs, aiConfigured, maxDocs }: { docs: DocItem[
                     <a href={s.file} target="_blank" rel="noopener" className="block overflow-hidden rounded-sm border border-line">
                       <Image
                         src={s.file}
-                        alt={t.landing.inputs.imageAlt(t.documents.samples[s.key])}
+                        alt={`${t.documents.samples[s.key]} (${t.common.syntheticShort})`}
                         width={864}
                         height={1152}
                         sizes="(min-width: 640px) 320px, 90vw"

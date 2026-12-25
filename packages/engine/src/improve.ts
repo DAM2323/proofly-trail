@@ -86,6 +86,7 @@ export function suggestImprovements(input: EngineInput, report: Report = compute
   if (report.existingDebtPayments > 0) {
     const noDebt: EngineInput = {
       ...input,
+      declaredMonthlyDebt: 0,
       transactions: input.transactions.filter((t) => t.category !== "loan_payment"),
       billPayments: input.billPayments.filter((b) => b.kind !== "loan"),
     };

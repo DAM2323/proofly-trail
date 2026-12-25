@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
+import { Archivo, Instrument_Sans } from "next/font/google";
 import { OfflineBanner } from "@/components/offline-banner";
 import { PrintPrep } from "@/components/print-prep";
 import { SiteFooter } from "@/components/site-footer";
@@ -16,10 +16,10 @@ const sans = Instrument_Sans({
   subsets: ["latin"],
   display: "swap",
 });
-const mono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
+const display = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const { locale } = await getT();
   return (
-    <html lang={locale} className={`${sans.variable} ${mono.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang={locale} className={`${sans.variable} ${display.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

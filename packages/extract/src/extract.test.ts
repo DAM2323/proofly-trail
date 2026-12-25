@@ -34,6 +34,22 @@ const fakeProvider = (output: unknown): AiProvider => ({
   generateText: vi.fn(async () => ""),
 });
 
+describe("bill numbers", () => {
+  const bill = (month: string, reference?: string | null) => ({ kind: "electricity", dueDate: `2026-${month}-20`, paidDate: null, amount: 80, reference });
+  const read = (bills: unknown[]) => extractDocument(fakeProvider({ ...goodOutput(), bills }), PDF, { hashSecret: SECRET });
+
+  it("keeps only a keyed hash of the number", async () => {
+    const r = await read([bill("11", "F001-000123")]);
+    expect(r.bills[0]!.referenceHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(JSON.stringify(r)).not.toContain("000123");
+  });
+
+  it("ignores an account number repeated on every row, and a missing number", async () => {
+    const r = await read([bill("10", "EL-000"), bill("11", "EL-000"), bill("09", null), bill("08"), bill("07", "--")]);
+    expect(r.bills.map((b) => b.referenceHash)).toEqual([null, null, null, null, null]);
+  });
+});
+
 describe("privacy", () => {
   it("normalises names before hashing so spelling variants match", () => {
     expect(normalizeName("  José   PÉREZ-López ")).toBe("jose perez lopez");

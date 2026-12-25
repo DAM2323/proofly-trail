@@ -3,6 +3,7 @@
 import { maxPrincipal, simulateLoan } from "@proofly/engine";
 import { useId, useState } from "react";
 import { useLocale, useT } from "@/i18n/client";
+import { EXAMPLE_LOAN } from "@/lib/example-loan";
 import { money, num, pct } from "@/lib/format";
 
 interface Props {
@@ -42,8 +43,8 @@ export function LoanSimulator({ affordableQuota, currency }: Props) {
   const t = useT();
   const locale = useLocale();
   const [principal, setPrincipal] = useState(3000);
-  const [termMonths, setTerm] = useState(12);
-  const [annualRatePct, setRate] = useState(30);
+  const [termMonths, setTerm] = useState<number>(EXAMPLE_LOAN.months);
+  const [annualRatePct, setRate] = useState<number>(EXAMPLE_LOAN.ratePct);
 
   const sim = simulateLoan({ principal, termMonths, annualRatePct }, affordableQuota);
   const ceiling = maxPrincipal(affordableQuota, annualRatePct, termMonths);

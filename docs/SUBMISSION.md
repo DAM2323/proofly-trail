@@ -23,7 +23,7 @@ Proofly Trail
 Your payment history, verified.
 
 ## Inspiration
-Millions of people pay rent, utilities and phone bills on time and get paid every month through digital wallets, yet lenders treat them as if they had no history at all because none of it reaches a credit bureau. They are "credit invisible": newcomers to a country, gig workers, informal workers and young adults.
+Millions of people pay rent, utilities and phone bills on time and get paid every month through digital wallets, yet lenders often see little or no history. An unpaid phone bill can reach a credit bureau, but rent and bills paid on time often do not. They are "credit invisible": newcomers to a country, gig workers, informal workers and young adults.
 
 In Canada, about 1.1 million economic families (7.2%) are credit invisible, and families who arrived less than two years ago are twice as likely to be: 14.8% against 7.5% for Canadian-born ([Statistics Canada, 2023](https://www150.statcan.gc.ca/n1/pub/36-28-0001/2023009/article/00001-eng.htm)). In Peru, the Yape digital wallet alone has 17 million monthly active users ([Gestión](https://gestion.pe/tu-dinero/yape-alcanza-los-17-millones-de-usuarios-activos-en-que-se-enfocara-ahora-noticia/)): a monthly record of income and payments that no lender reads today.
 
@@ -32,7 +32,7 @@ Proofly Trail turns the payments a person already makes into a verifiable, share
 
 1. **Upload.** The user uploads their own documents, such as wallet statements, payslips, utility bills and rent receipts.
 2. **Extract.** AI reads each document and extracts dates, amounts and categories. The output must pass a strict schema. Counterparty names are hashed with a secret key, redacted from labels, and the original file is never stored.
-3. **Score.** A deterministic, tested rules engine computes monthly income, income stability, on-time payment rate and an affordable monthly installment. Every number shows how it was computed, and the report opens with a three-line summary in plain words, written by the engine and not by AI.
+3. **Score.** A deterministic, tested rules engine computes monthly income, income stability, on-time payment rate and an affordable monthly installment. Every number shows how it was computed, and a single bar shows where the month's income goes: bills, the new installment and what is left to live on.
 4. **Improve.** The engine re-runs itself on what-if copies of the data to show quantified steps ("pay every bill on time: PEN 597.61 to PEN 617.49 a month"). An AI explainer rewrites them in plain words and is blocked from introducing any number that is not in the report.
 5. **Share.** The user creates a link for one lender that expires (1, 7 or 30 days) and can be revoked.
 6. **Decide.** The lender console shows the report (never the documents or names), simulates amount, term and rate, and records approve, decline or counteroffer.
@@ -43,7 +43,7 @@ Proofly Trail is not a lender and not a credit bureau. It does not report to bur
 
 ## How we built it
 - Monorepo with npm workspaces, all TypeScript.
-- `apps/web`: Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS 4. Person's dashboard, lender console and API route handlers, in English and Spanish (`/en`, `/es`) with light and dark themes and scroll animations that respect reduced motion. The design system follows one metaphor, receipt and carbon copy: the person's report is printed like a receipt with a rubber stamp, and the lender works on its blue carbon copy, so each side is recognisable at a glance. Colors, fonts and radii live in one file; each strong color means one thing (green favorable, rust late, blue lender) and always comes with words or a number. Mobile first at 360 px with 48 px tap targets and the main action under the thumb; an offline notice; an internal gallery (`/en/gallery`) shows every state with synthetic data. The dashboard opens on a three-step guide (see what you can afford, share it, decide as the lender) and four tabs, so a first-time visitor sees one task at a time. A demo bar shows which side of the product is on screen, Lucía (paper) or the lender (blue carbon copy), and switches between them in one click. On a first visit a guided simulation walks through the whole flow in 15 steps, from Lucía's report to the lender's counteroffer and back to her dispute. Steps that do something have an example button (a sample bill, a share link, a counteroffer, a dispute); the simulation can be skipped at any step and replayed from the bar. The hero shows the demo persona's real bill history as computed by the engine. Deployed on Vercel.
+- `apps/web`: Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS 4. Person's dashboard, lender console and API route handlers, in English and Spanish (`/en`, `/es`) with light and dark themes and scroll animations that respect reduced motion. Each side has its own color, yellow for the person and violet for the lender, so it is clear at a glance who is looking at the report. Colors, fonts and radii live in one file; each strong color means one thing (green favorable, rust late, violet lender) and always comes with words or a number. Mobile first at 360 px with 48 px tap targets and the main action under the thumb; an offline notice; an internal gallery (`/en/gallery`) shows every state with synthetic data. The dashboard opens on a three-step guide (see what you can afford, share it, decide as the lender) and four tabs, so a first-time visitor sees one task at a time. A demo bar shows which side of the product is on screen, Lucía (yellow) or the lender (violet), and switches between them in one click. On a first visit a guided simulation walks through the whole flow in 15 steps, from Lucía's report to the lender's counteroffer and back to her dispute. Steps that do something have an example button (a sample bill, a share link, a counteroffer, a dispute); the simulation can be skipped at any step and replayed from the bar. The hero shows the demo persona's real bill history as computed by the engine. Deployed on Vercel.
 - `packages/engine`: pure, deterministic rules engine with 48 unit tests, including inputs that must be rejected. Every parameter is stored with the report. The same engine powers the what-if suggestions and the loan simulator.
 - `packages/extract`: a provider-agnostic `AiProvider` interface with a small REST adapter for the Google Gemini API. Extraction output is validated with Zod; names are replaced with a keyed HMAC-SHA256 hash and redacted. The explainer agent receives only aggregated figures and its answer goes through a grounding check that rejects any number the engine did not produce.
 - `packages/store`: one SQL repository over Postgres (postgres.js) or embedded PGlite, so the same code runs on a real database and in memory. Tests run on both.
@@ -68,7 +68,7 @@ Proofly Trail is not a lender and not a credit bureau. It does not report to bur
 ## What's next
 Roadmap, not built:
 - Real sign-up and sign-in, and lender accounts with their own API keys.
-- Document authenticity checks (issuer signatures, cross-checking amounts across documents).
+- Document authenticity checks with the issuer (signatures or direct confirmation).
 - Direct exports from wallets and utilities instead of uploads.
 - Multi-currency files.
 - Pilots with community lenders, starting in Peru.
@@ -76,7 +76,9 @@ Roadmap, not built:
 ## Limits (be honest)
 - Demo data is synthetic and labeled as such, including the sample documents.
 - The score is an affordability estimate, not a regulated credit score.
-- Document authenticity is not verified in this MVP.
+- Document authenticity is not verified with the issuer. Repeated files and bills count once, a bill number reused for another month is refused, paid bills are matched with wallet movements, and missing rent, utilities or debt answers are shown to the lender. A full set of forgeries would still pass.
+- Debts are declared by the person, not checked with a bureau. Disputes are recorded but cannot be resolved in the app yet.
+- Uploads go to Gemini's free tier, so the public demo asks for synthetic documents only.
 - Demo accounts are one-click synthetic sandboxes; real sign-up is not built.
 - The live sandbox runs on a free Supabase Postgres project and a single Vercel region (pdx1, next to the database). AI upload and the explainer were end-to-end tested on the live site with Gemini (gemini-3.5-flash-lite), in English and Spanish. The free Gemini tier can be briefly overloaded; the app retries once and otherwise says so.
 
@@ -84,8 +86,8 @@ Roadmap, not built:
 Nova Credit, Plaid and credit-builder apps (Kikoff, Self, Wollit) work for lenders or require you to take on a credit line that gets reported to bureaus. Proofly Trail works on the person's side: they own the file, see why each number came out, choose who sees it, and can appeal.
 
 ## Built with
-Next.js, React, TypeScript, Tailwind CSS, Zod, postgres.js, PGlite, PostgreSQL, Vitest, Playwright, Pillow, Instrument Sans and IBM Plex Mono fonts, Vercel, Supabase (hosted PostgreSQL), Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
-The logo, the brand sheet, the landing page cover and the illustrative photos were generated with Google Gemini (AI image generation). The photos do not show real users, and the page says so under them.
+Next.js, React, TypeScript, Tailwind CSS, Zod, postgres.js, PGlite, PostgreSQL, Vitest, Playwright, Pillow, Instrument Sans and Archivo fonts, Vercel, Supabase (hosted PostgreSQL), Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
+The logo, the brand sheet and the illustrative photos were generated with Google Gemini (AI image generation). The photos do not show real users, and the page says so under them.
 
 ## Devpost form fields
 TODO: open the Devpost submission form and copy its exact fields here (could not be reached from the build environment).

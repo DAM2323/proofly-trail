@@ -36,6 +36,7 @@ export const ModelOutputSchema = z.object({
         dueDate: isoDate,
         paidDate: isoDate.nullable(),
         amount,
+        reference: z.string().max(100).nullish(),
       }),
     )
     .max(200),
@@ -55,13 +56,22 @@ export interface SanitizedTransaction {
   label: string;
 }
 
+/** A bill with its printed number replaced by a keyed hash. */
+export interface SanitizedBill {
+  kind: ModelOutput["bills"][number]["kind"];
+  dueDate: string;
+  paidDate: string | null;
+  amount: number;
+  referenceHash: string | null;
+}
+
 export interface ExtractionResult {
   provider: string;
   model: string;
   documentKind: DocKind;
   currency: string;
   transactions: SanitizedTransaction[];
-  bills: ModelOutput["bills"];
+  bills: SanitizedBill[];
   confidence: number;
   notes: string[];
   warnings: string[];
@@ -77,7 +87,9 @@ export const SCHEMA_DESCRIPTION = `Return one JSON object with exactly these key
                       "counterparty": person or company name exactly as printed, or null,
                       "label": short generic description WITHOUT any person name } ],
   "bills": [ { "kind": "rent" | "electricity" | "water" | "phone" | "internet" | "loan",
-               "dueDate": "YYYY-MM-DD", "paidDate": "YYYY-MM-DD" or null, "amount": positive number } ],
+               "dueDate": "YYYY-MM-DD", "paidDate": "YYYY-MM-DD" or null, "amount": positive number,
+               "reference": the number printed for THIS one bill or receipt (invoice or receipt number), or null.
+                            Never the customer, account, supply, contract or phone number, which repeats every month } ],
   "confidence": number from 0 to 1, your confidence that every value was read correctly,
   "notes": array of short strings about anything unreadable or ambiguous
 }`;

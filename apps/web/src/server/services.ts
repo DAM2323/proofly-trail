@@ -1,8 +1,9 @@
 import "server-only";
-import { computeReport, suggestImprovements, type Report, type Suggestion } from "@proofly/engine";
-import { coachMessage, DOC_KINDS, extractDocument, ExtractionError, type CoachOutput, type DocKind } from "@proofly/extract";
+import { createHmac } from "node:crypto";
+import { billKey, computeReport, suggestImprovements, type Report, type Suggestion } from "@proofly/engine";
+import { coachMessage, DOC_KINDS, extractDocument, ExtractionError, type CoachOutput, type DocKind, type ExtractionResult } from "@proofly/extract";
 import { documentsWithData, LUCIA } from "@proofly/demo-data";
-import type { Repo, StoredReport, User } from "@proofly/store";
+import type { Repo, StoredBill, StoredReport, User } from "@proofly/store";
 import type { Locale } from "@/i18n/config";
 import { suggestionText } from "@/i18n/report-text";
 import { DOC_KIND_LABEL } from "@/lib/fields";
@@ -45,7 +46,7 @@ export const SAMPLE_DOC_IDS = ["doc-electricity", "doc-phone"];
 /** Creates a fresh, isolated demo account seeded with the synthetic persona's documents and a first report. */
 export async function startDemo(): Promise<User> {
   const repo = await getRepo();
-  const user = await repo.createUser({ fullName: LUCIA.displayName, country: LUCIA.country, isSynthetic: true });
+  const user = await repo.createUser({ fullName: LUCIA.displayName, country: LUCIA.country, isSynthetic: true, declaredDebt: LUCIA.input.declaredMonthlyDebt });
   const leaveOut = serverEnv().aiConfigured ? SAMPLE_DOC_IDS : [];
   for (const d of documentsWithData(LUCIA).filter((x) => !leaveOut.includes(x.id))) {
     await repo.addDocument(user.id, {
@@ -79,7 +80,10 @@ export async function ingestDocument(user: User, file: File, kind: DocKind): Pro
   if (docs.length >= MAX_DOCUMENTS_PER_USER) throw new UserError(`You can upload up to ${MAX_DOCUMENTS_PER_USER} documents.`);
 
   const provider = getProvider();
-  const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const fileHash = createHmac("sha256", serverEnv().hashSecret).update(bytes).digest("hex");
+  if (await repo.hasFile(user.id, fileHash)) throw new UserError("You already added this exact file. It was not counted again.", 409);
+  const base64 = bytes.toString("base64");
   const title = `${DOC_KIND_LABEL[kind] ?? kind} (uploaded ${new Date().toISOString().slice(0, 10)})`;
   try {
     const result = await extractDocument(provider, { mimeType: file.type, base64, kindHint: kind }, { hashSecret: serverEnv().hashSecret });
@@ -87,7 +91,9 @@ export async function ingestDocument(user: User, file: File, kind: DocKind): Pro
     if (existing && result.currency !== existing && result.transactions.length + result.bills.length > 0) {
       throw new ExtractionError(`This document is in ${result.currency} but your file is in ${existing}; mixing currencies is not supported yet`);
     }
+    const repeated = checkRepeats(result, await repo.listBills(user.id));
     const documentId = await repo.addDocument(user.id, {
+      fileHash,
       kind: result.documentKind,
       title,
       status: "extracted",
@@ -107,7 +113,12 @@ export async function ingestDocument(user: User, file: File, kind: DocKind): Pro
     });
     await repo.audit({ actor: `user:${user.id}`, action: "document.extracted", userId: user.id, targetId: documentId, detail: { provider: result.provider, model: result.model } });
     await regenerateReport(repo, user);
-    return { documentId, warnings: [...result.warnings, ...result.notes] };
+    return { documentId, warnings: [
+        ...result.warnings,
+        ...(repeated ? [`${repeated} bill(s) were already in your file, so they are not counted twice.`] : []),
+        ...result.notes,
+      ],
+    };
   } catch (err) {
     if (err instanceof ExtractionError) {
       await repo.addDocument(user.id, { kind, title, status: "failed", isSynthetic: user.isSynthetic, errorMessage: err.message });
@@ -115,6 +126,29 @@ export async function ingestDocument(user: User, file: File, kind: DocKind): Pro
     }
     throw err;
   }
+}
+
+/**
+ * Refuses a bill number that already belongs to another month (one receipt with
+ * its date changed) and a document whose bills are all already paid in the file.
+ * Returns how many bills are repeats; the engine counts each of them once.
+ */
+function checkRepeats(result: ExtractionResult, known: StoredBill[]): number {
+  for (const b of result.bills) {
+    const twin = b.referenceHash && known.find((k) => k.referenceHash === b.referenceHash && k.kind === b.kind && k.dueDate.slice(0, 7) !== b.dueDate.slice(0, 7));
+    if (twin) throw new ExtractionError(`This bill has the same number as the one you added for ${twin.dueDate.slice(0, 7)}, but a different month`);
+  }
+  const paid = new Set(known.filter((k) => k.paidDate !== null).map(billKey));
+  const repeated = result.bills.filter((b) => paid.has(billKey(b))).length;
+  if (repeated > 0 && repeated === result.bills.length && result.transactions.length === 0) throw new ExtractionError("Every bill in this document is already in your file");
+  return repeated;
+}
+
+export async function setDeclaredDebt(user: User, amount: number): Promise<void> {
+  const repo = await getRepo();
+  await repo.setDeclaredDebt(user.id, amount);
+  await repo.audit({ actor: `user:${user.id}`, action: "debt.declared", userId: user.id, detail: { amount } });
+  await regenerateReport(repo, user);
 }
 
 export interface CoachResult {

@@ -381,10 +381,10 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
       {/* Outside the highlighted area the page is dimmed and blocked; inside it stays clickable. */}
       {spot ? (
         <>
-          <div className="pointer-events-auto absolute inset-x-0 top-0 bg-veil/60" style={{ height: Math.max(0, spot.top) }} aria-hidden />
-          <div className="pointer-events-auto absolute inset-x-0 bottom-0 bg-veil/60" style={{ top: spot.top + spot.height }} aria-hidden />
-          <div className="pointer-events-auto absolute left-0 bg-veil/60" style={{ top: spot.top, height: spot.height, width: Math.max(0, spot.left) }} aria-hidden />
-          <div className="pointer-events-auto absolute right-0 bg-veil/60" style={{ top: spot.top, height: spot.height, left: spot.left + spot.width }} aria-hidden />
+          <div className="pointer-events-auto absolute inset-x-0 top-0 bg-black/60" style={{ height: Math.max(0, spot.top) }} aria-hidden />
+          <div className="pointer-events-auto absolute inset-x-0 bottom-0 bg-black/60" style={{ top: spot.top + spot.height }} aria-hidden />
+          <div className="pointer-events-auto absolute left-0 bg-black/60" style={{ top: spot.top, height: spot.height, width: Math.max(0, spot.left) }} aria-hidden />
+          <div className="pointer-events-auto absolute right-0 bg-black/60" style={{ top: spot.top, height: spot.height, left: spot.left + spot.width }} aria-hidden />
           <div
             className="absolute rounded-2xl ring-[3px] ring-ink transition-all duration-300 motion-reduce:transition-none"
             style={spot}
@@ -392,7 +392,7 @@ export function Tour({ side, ownerId }: { side: TourSide; ownerId?: string }) {
           />
         </>
       ) : (
-        <div className="pointer-events-auto absolute inset-0 bg-veil/60" aria-hidden />
+        <div className="pointer-events-auto absolute inset-0 bg-black/60" aria-hidden />
       )}
       <div
         ref={card}

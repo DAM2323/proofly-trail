@@ -3,13 +3,13 @@ import { LUCIA } from "@proofly/demo-data";
 import Image from "next/image";
 import Link from "next/link";
 import { PaymentTrail, type TrailRow } from "@/components/landing/payment-trail";
+import { MoneyBar } from "@/components/money-bar";
 import { NavLink, SiteHeader } from "@/components/site-header";
 import { StartDemoButton } from "@/components/start-demo";
 import { getT } from "@/i18n/server";
-import { monthLabel, monthShort } from "@/lib/format";
+import { money, monthLabel, monthShort } from "@/lib/format";
 import { sandboxEnabled } from "@/server/deployment";
 
-const PEOPLE = ["newcomer", "rider", "shop-owner"] as const;
 const ROW_KINDS = ["rent", "electricity", "water", "phone"] as const;
 const DAY = 86_400_000;
 
@@ -41,254 +41,227 @@ export default async function Home() {
 
   return (
     <main>
-      <SiteHeader>
+      <SiteHeader sun>
         <NavLink href="#how">{t.common.nav.how}</NavLink>
         <NavLink href={`/${locale}/demo`}>{t.common.nav.demo}</NavLink>
         {sandbox && <NavLink href={`/${locale}/app`}>{t.common.nav.app}</NavLink>}
       </SiteHeader>
 
-      {/* Hero: a full-bleed photo, then the real payment trail overlapping its edge */}
-      <section className="relative isolate overflow-hidden bg-veil">
-        <Image
-          src="/people/hero.webp"
-          alt={t.landing.heroAlt}
-          fill
-          priority
-          quality={90}
-          sizes="100vw"
-          className="hero-zoom -z-20 object-cover object-[68%_center]"
-        />
-        <div
-          className="absolute inset-0 -z-10 bg-gradient-to-b from-veil/75 via-veil/55 to-veil/30 lg:bg-gradient-to-r lg:from-veil/80 lg:via-veil/45 lg:to-veil/0"
-          aria-hidden
-        />
-        <div className="mx-auto flex min-h-[min(78vh,720px)] max-w-6xl flex-col justify-center px-5 pb-16 pt-16 text-on-photo sm:px-8 lg:pb-20">
-          <p className="rise label text-on-photo/80">{t.landing.eyebrow}</p>
-          <h1 className="rise mt-4 max-w-[17ch] text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-6xl lg:text-[4.25rem]">
-            {t.landing.title}
-          </h1>
-          <p className="rise mt-6 max-w-[48ch] text-lg leading-relaxed text-on-photo/85" style={{ "--d": "120ms" } as React.CSSProperties}>
-            {t.landing.lead}
-          </p>
-          <div className="rise mt-9 flex flex-wrap items-center gap-x-5 gap-y-3" style={{ "--d": "240ms" } as React.CSSProperties}>
-            {sandbox ? (
-              <>
-                <StartDemoButton onPhoto />
+      {/* The person: sunny, smiling, with the result already in front of them. */}
+      <section className="sun overflow-hidden">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 xl:h-[min(calc(100svh-57px),760px)] xl:min-h-[640px]">
+          <div className="relative z-10 pt-8 xl:flex xl:h-full xl:max-w-[46rem] xl:flex-col xl:justify-center xl:pb-10 xl:pt-0">
+            <h1 className="text-[clamp(2.9rem,13.4vw,5.2rem)] leading-[0.94] xl:text-[6.1rem]">
+              {t.landing.title.map((line) => (
+                <span key={line} className="block whitespace-nowrap">
+                  {line}{" "}
+                </span>
+              ))}
+            </h1>
+            <p className="mt-6 max-w-[27ch] text-xl font-medium leading-snug sm:text-2xl">{t.landing.lead}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              {sandbox ? (
+                <StartDemoButton />
+              ) : (
                 <Link
                   href={`/${locale}/demo`}
-                  className="text-sm font-medium text-on-photo/90 underline decoration-on-photo/40 decoration-2 underline-offset-4 transition-colors hover:decoration-on-photo"
+                  className="inline-flex min-h-12 items-center rounded-full bg-inverse px-8 py-4 text-lg font-bold text-on-inverse"
                 >
+                  {t.cta.seeDemo}
+                </Link>
+              )}
+              {sandbox && (
+                <Link href={`/${locale}/demo`} className="py-2 font-bold underline decoration-2 underline-offset-4">
                   {t.cta.readOnly}
                 </Link>
-              </>
-            ) : (
-              <Link
-                href={`/${locale}/demo`}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded bg-on-photo px-6 py-3 text-sm font-semibold text-veil transition-transform hover:-translate-y-0.5"
-              >
-                {t.cta.seeDemo}
-              </Link>
-            )}
+              )}
+            </div>
+            <p className="mt-5 max-w-[27ch] text-sm font-medium">{sandbox ? t.landing.demoNote : t.cta.sandboxOffline}</p>
           </div>
-          <p className="rise mt-4 max-w-[52ch] text-sm text-on-photo/70" style={{ "--d": "320ms" } as React.CSSProperties}>
-            {sandbox ? t.landing.demoNote : t.cta.sandboxOffline}
-          </p>
-        </div>
-      </section>
-      <section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_36rem] lg:items-center lg:py-20">
-        <div>
-          <h2 data-reveal className="max-w-[18ch] text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-            {t.landing.trailTitle}
-          </h2>
-          <p data-reveal className="mt-4 max-w-[46ch] text-lg leading-relaxed text-muted">
-            {t.landing.trailLead}
-          </p>
-          <ul className="mt-8 space-y-4">
-            {t.landing.proof.map((x, i) => (
-              <li
-                key={x}
-                data-reveal="left"
-                className="flex items-center gap-3 text-lg font-medium tracking-[-0.01em]"
-                style={{ "--d": `${i * 110}ms` } as React.CSSProperties}
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border-[1.5px] border-ink text-ink" aria-hidden>
-                  <svg viewBox="0 0 20 20" className="h-4 w-4">
-                    <path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-                {x}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div data-reveal className="w-full">
-          <div className="float">
-            <PaymentTrail
-              months={months.map((m) => monthShort(m, locale))}
-              monthTitles={months.map((m) => monthLabel(m, locale))}
-              rows={rows}
-              onTime={onTime}
-              total={total}
-              quota={report.affordableQuota}
-              income={report.monthlyIncome}
-              currency={LUCIA.currency}
-              locale={locale}
+          <div className="relative mt-6 h-[30rem] xl:absolute xl:inset-y-0 xl:right-[min(0px,calc((80rem-100vw)/2))] xl:mt-0 xl:h-auto xl:w-[44rem]">
+            <Image
+              src="/people/shop-owner-cut.webp"
+              alt={t.landing.heroAlt}
+              width={868}
+              height={1029}
+              priority
+              quality={90}
+              sizes="(min-width: 1024px) 600px, 100vw"
+              className="absolute -right-10 bottom-0 h-full w-auto max-w-none sm:-right-8 xl:right-0 xl:h-[94%]"
             />
-          </div>
-        </div>
-      </section>
-
-      {/* Who it is for */}
-      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-        <div data-reveal className="max-w-[60ch]">
-          <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{t.landing.people.title}</h2>
-          <p className="mt-4 leading-relaxed text-ink/75">{t.landing.people.body}</p>
-        </div>
-        <ul className="mt-12 grid gap-6 sm:grid-cols-3">
-          {t.landing.people.items.map((p, i) => (
-            <li key={p.title} data-reveal className="group" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
-              <div className="overflow-hidden rounded-2xl border border-line">
-                <Image
-                  src={`/people/${PEOPLE[i]}.webp`}
-                  alt={p.alt}
-                  width={864}
-                  height={1080}
-                  sizes="(min-width: 1152px) 360px, (min-width: 640px) 31vw, 92vw"
-                  className="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] dark:brightness-[0.88]"
-                />
+            <div className="rise absolute bottom-5 left-0 w-[15.5rem] xl:bottom-10 xl:left-2 xl:w-[18.5rem]" style={{ "--d": "300ms" } as React.CSSProperties}>
+              <div className="sheet slip -rotate-3 px-5 pt-5 xl:px-6 xl:pt-6">
+                <p className="text-lg font-bold">{t.landing.receipt.title}</p>
+                <dl className="rule mt-3 space-y-1.5 border-t-2 pt-3 text-sm xl:text-[0.95rem]">
+                  {rows.map((row) => (
+                    <div key={row.kind} className="flex justify-between gap-3">
+                      <dt>{t.landing.trail.rows[row.kind]}</dt>
+                      <dd className="tabular font-bold">{t.landing.receipt.onTime(row.cells.filter((c) => c === "on_time").length, row.cells.length)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="rule mt-3 border-t-2 pt-3">
+                  <p className="font-semibold">{t.landing.receipt.result}</p>
+                  <p className="figure whitespace-nowrap text-[2rem] leading-tight xl:text-[2.5rem]">{money(report.affordableQuota, LUCIA.currency, locale)}</p>
+                </div>
               </div>
-              <h3 className="mt-4 text-lg font-semibold tracking-[-0.01em]">{p.title}</h3>
-              <p className="mt-1 max-w-[36ch] text-[0.95rem] leading-relaxed text-ink/70">{p.body}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-8 text-xs text-muted">{t.landing.people.aiNote}</p>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* What goes in */}
-      <section className="border-y border-line bg-surface">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.1fr]">
-          <div data-reveal="left">
-            <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{t.landing.inputs.title}</h2>
-            <p className="mt-4 max-w-[52ch] leading-relaxed text-ink/75">{t.landing.inputs.body}</p>
-            <p className="mt-6 flex max-w-[52ch] gap-3 rounded border-l-4 border-ink bg-raised p-4 text-sm leading-relaxed text-ink">
-              <svg viewBox="0 0 20 20" className="mt-0.5 h-5 w-5 shrink-0" aria-hidden>
-                <path d="M10 2l6 2.5v4.6c0 4-2.6 7-6 8.9-3.4-1.9-6-4.9-6-8.9V4.5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                <path d="M7.2 10l2 2 3.8-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              {t.landing.inputs.privacy}
-            </p>
+      {/* The product: a bill goes in, a figure comes out, a lender receives it. */}
+      <section id="how" className="violet scroll-mt-14 overflow-hidden">
+        <div className="mx-auto grid max-w-7xl gap-14 px-5 pt-20 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:pt-24">
+          <div className="lg:pb-24">
+            <h2 className="max-w-[12ch] text-[clamp(2.7rem,11vw,5rem)] leading-[0.95]">{t.landing.stepsTitle}</h2>
+            <ol className="mt-12 space-y-8">
+              {t.landing.steps.map((s, i) => (
+                <li key={s.title} className="grid grid-cols-[3.25rem_1fr] gap-4">
+                  <span className="figure flex h-13 w-13 items-center justify-center rounded-full bg-inverse text-2xl text-on-inverse" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <div>
+                    <h3 className="text-2xl font-bold leading-tight tracking-[-0.02em]">{s.title}</h3>
+                    <p className="mt-1.5 max-w-[34ch] text-lg leading-snug">{s.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
-          <div data-reveal className="group relative mx-auto w-full max-w-xl pb-10 pr-10">
+          <div className="relative mx-auto h-[35rem] w-full max-w-[34rem] lg:h-auto lg:min-h-[40rem]">
             <Image
               src="/samples/synthetic-electricity-photo-2026.jpg"
-              alt={t.landing.inputs.imageAlt(t.landing.inputs.samples.electricity)}
+              alt={t.landing.sampleAlt}
               width={864}
               height={1152}
-              sizes="(min-width: 1024px) 340px, 60vw"
-              className="relative z-10 w-[64%] -rotate-2 rounded-2xl border border-line transition-transform duration-500 ease-out group-hover:-translate-x-2 group-hover:-rotate-4"
+              sizes="280px"
+              className="absolute left-0 top-24 w-[46%] -rotate-12 border-8 border-white lg:top-44"
             />
-            <Image
-              src="/samples/synthetic-phone-photo-2026.jpg"
-              alt={t.landing.inputs.imageAlt(t.landing.inputs.samples.phone)}
-              width={864}
-              height={1152}
-              sizes="(min-width: 1024px) 300px, 50vw"
-              className="absolute bottom-0 right-0 z-20 w-[54%] rotate-3 rounded-2xl border border-line transition-transform duration-500 ease-out group-hover:translate-x-3 group-hover:translate-y-2 group-hover:rotate-6"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* How it works: a real sequence, so it is numbered and drawn as a trail */}
-      <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8">
-        <h2 data-reveal className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-          {t.landing.how.title}
-        </h2>
-        <div className="mt-12 grid gap-12 lg:grid-cols-[0.85fr_1.6fr] lg:items-start">
-          <div data-reveal="left" className="overflow-hidden rounded-2xl border border-line lg:sticky lg:top-24">
-            <Image
-              src="/people/documents.webp"
-              alt={t.landing.how.imageAlt}
-              width={1448}
-              height={1086}
-              sizes="(min-width: 1024px) 400px, 92vw"
-              className="w-full dark:brightness-[0.88]"
-            />
-          </div>
-          <ol className="relative grid gap-x-10 gap-y-10 md:grid-cols-2">
-            {t.landing.how.steps.map((s, i) => (
-              <li key={s.title} data-reveal className="group relative pl-14" style={{ "--d": `${i * 110}ms` } as React.CSSProperties}>
-                <span className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-sm border-2 border-ink bg-paper text-sm font-semibold text-ink tabular transition-colors duration-300 group-hover:bg-inverse group-hover:text-on-inverse">
-                  {i + 1}
-                </span>
-                {i < t.landing.how.steps.length - 1 && (
-                  <span className="absolute left-[19px] top-11 h-[calc(100%-0.5rem)] rule border-l-2 md:hidden" aria-hidden />
-                )}
-                <h3 className="text-lg font-semibold tracking-[-0.01em]">{s.title}</h3>
-                <p className="mt-1.5 max-w-[40ch] text-[0.95rem] leading-relaxed text-ink/70">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* What the lender sees */}
-      <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
-        <div data-reveal="zoom" className="carbon rule overflow-hidden rounded border-[1.5px]">
-          <div className="grid gap-10 p-8 sm:p-12 lg:grid-cols-[1fr_1fr_1fr]">
-            <div>
-              <h2 className="text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-3xl">{t.landing.lender.title}</h2>
-              <Image
-                src="/people/lender.webp"
-                alt={t.landing.lender.imageAlt}
-                width={1152}
-                height={864}
-                sizes="(min-width: 1024px) 320px, 88vw"
-                className="mt-6 w-full rounded-2xl dark:brightness-[0.88]"
-              />
+            <div className="absolute right-0 top-0 w-[19rem] max-w-[84%] rotate-6 rounded-[3.2rem] bg-[#12072f] p-3 lg:right-4 lg:w-[23rem]">
+              <div className="sheet min-h-[44rem] rounded-[2.5rem] bg-surface px-5 pt-10 lg:px-6">
+                <p className="font-semibold">{t.landing.phone.hello}</p>
+                <p className="figure whitespace-nowrap text-[2.2rem] leading-tight lg:text-[2.85rem]">
+                  {money(report.affordableQuota, LUCIA.currency, locale)}
+                </p>
+                <p className="font-semibold">{t.landing.phone.month}</p>
+                <div data-reveal className="mt-6">
+                  <MoneyBar report={report} currency={LUCIA.currency} />
+                </div>
+                <p className="mt-6 rounded bg-raised p-4 text-lg font-bold leading-tight">{t.landing.trail.onTimeCount(onTime, total)}</p>
+                <p className="mt-3 rounded-full bg-[#5b2be0] px-4 py-3.5 text-center font-bold text-white">{t.landing.phone.share}</p>
+              </div>
             </div>
-            <div>
-              <p className="label">{t.landing.lender.sees}</p>
-              <ul className="mt-3 space-y-3">
-                {t.landing.lender.seesItems.map((x, i) => (
-                  <li key={x} data-reveal className="flex gap-3 leading-snug" style={{ "--d": `${200 + i * 90}ms` } as React.CSSProperties}>
-                    <span className="mt-1.5 h-2 w-2 shrink-0 bg-current" aria-hidden />
-                    {x}
+          </div>
+        </div>
+      </section>
+
+      {/* The evidence behind the figure */}
+      <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_38rem] lg:items-center lg:py-28">
+        <div>
+          <h2 className="max-w-[11ch] text-[clamp(2.4rem,9vw,4rem)] leading-[0.98]">{t.landing.trailTitle}</h2>
+          <p className="mt-6 max-w-[34ch] text-xl leading-snug">{t.landing.trailLead}</p>
+        </div>
+        <PaymentTrail
+          months={months.map((m) => monthShort(m, locale))}
+          monthTitles={months.map((m) => monthLabel(m, locale))}
+          rows={rows}
+          onTime={onTime}
+          total={total}
+          quota={report.affordableQuota}
+          income={report.monthlyIncome}
+          currency={LUCIA.currency}
+          locale={locale}
+        />
+      </section>
+
+      {/* Who it is for, as a street poster */}
+      <section className="poster overflow-hidden">
+        <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-8 lg:pt-20">
+          <h2 className="shout text-[clamp(3.2rem,16.6vw,14.4rem)]">
+            <span className="block whitespace-nowrap text-white">{t.landing.people.shout[0]} </span>
+            <span className="block whitespace-nowrap">{t.landing.people.shout[1]}</span>
+          </h2>
+          <div className="grid lg:grid-cols-[1fr_auto] lg:gap-10">
+            <div className="pb-4 pt-8 lg:pb-16 lg:pt-12">
+              <p className="max-w-[34ch] text-xl font-semibold leading-snug sm:text-2xl">{t.landing.people.title}</p>
+              <ul className="mt-8 grid max-w-3xl gap-5 sm:grid-cols-3">
+                {t.landing.people.items.map((p) => (
+                  <li key={p.title} className="border-t-2 border-ink pt-3">
+                    <h3 className="text-lg font-bold leading-tight">{p.title}</h3>
+                    <p className="mt-1 leading-snug">{p.body}</p>
                   </li>
                 ))}
               </ul>
+              <p className="mt-8 text-sm font-medium">{t.landing.people.aiNote}</p>
             </div>
-            <div>
-              <p className="label">{t.landing.lender.never}</p>
-              <ul className="mt-3 space-y-3">
-                {t.landing.lender.neverItems.map((x, i) => (
-                  <li key={x} data-reveal className="flex gap-3 leading-snug" style={{ "--d": `${450 + i * 90}ms` } as React.CSSProperties}>
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full border border-current opacity-80" aria-hidden />
-                    <span className="opacity-80">{x}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <Image
+              src="/people/rider-cut.webp"
+              alt={t.landing.people.items[1]!.alt}
+              width={731}
+              height={624}
+              sizes="(min-width: 1024px) 560px, 92vw"
+              className="mx-auto w-full max-w-[34rem] self-end lg:-mt-10"
+            />
           </div>
         </div>
       </section>
 
-      {/* Positioning and closing call to action */}
-      <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
-        <div data-reveal className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+      {/* The lender's side */}
+      <section className="carbon">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16 lg:py-28">
           <div>
-            <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{t.landing.side.title}</h2>
-            <p className="mt-4 max-w-[62ch] leading-relaxed text-ink/75">{t.landing.side.body}</p>
+            <h2 className="max-w-[15ch] text-[clamp(2.3rem,8.6vw,3.8rem)] leading-[0.98] text-lender">{t.landing.lender.title}</h2>
+            <div className="mt-10 grid gap-8 sm:grid-cols-2">
+              {(
+                [
+                  [t.landing.lender.sees, t.landing.lender.seesItems],
+                  [t.landing.lender.never, t.landing.lender.neverItems],
+                ] as const
+              ).map(([title, items]) => (
+                <div key={title}>
+                  <h3 className="border-b-2 border-lender pb-2 text-2xl font-bold">{title}</h3>
+                  <ul className="mt-4 space-y-3 text-lg leading-snug">
+                    {items.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </div>
+          <Image
+            src="/people/lender.webp"
+            alt={t.landing.lender.imageAlt}
+            width={1152}
+            height={864}
+            sizes="(min-width: 1024px) 560px, 92vw"
+            className="w-full rounded-[2rem]"
+          />
+        </div>
+      </section>
+
+      {/* The question every lender asks, answered with its limit */}
+      <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:py-28">
+        <h2 className="max-w-[10ch] text-[clamp(2.4rem,9vw,4rem)] leading-[0.98]">{t.landing.trust.title}</h2>
+        <dl className="border-t-2 border-ink">
+          {t.landing.trust.items.map((x) => (
+            <div key={x.q} className="grid gap-1 border-b border-line py-5 sm:grid-cols-2 sm:gap-8">
+              <dt className="text-xl font-bold leading-snug">{x.q}</dt>
+              <dd className="text-lg leading-snug">{x.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="sun">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-8 px-5 py-20 sm:px-8">
+          <h2 className="max-w-[13ch] text-[clamp(2.6rem,10vw,4.6rem)] leading-[0.95]">{t.landing.closing}</h2>
           <div>
             {sandbox ? (
               <StartDemoButton />
             ) : (
-              <Link
-                href={`/${locale}/demo`}
-                className="inline-flex min-h-12 items-center justify-center rounded bg-inverse px-6 py-3 text-sm font-semibold text-on-inverse transition-transform hover:-translate-y-0.5"
-              >
+              <Link href={`/${locale}/demo`} className="inline-flex min-h-12 items-center rounded-full bg-inverse px-8 py-4 text-lg font-bold text-on-inverse">
                 {t.cta.seeDemo}
               </Link>
             )}

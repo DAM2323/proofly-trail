@@ -22,14 +22,14 @@ export function DemoViewBar(props: { side: "person"; ownerId: string } | { side:
   const lenderHref = saved ?? `/${locale}/app?tab=share`;
 
   const person = props.side === "person";
-  const pill = "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors";
-  const idle = "text-ink/70 hover:bg-raised hover:text-ink";
+  const pill = "flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold transition-colors sm:px-4 sm:text-sm";
+  const idle = "text-ink hover:bg-raised hover:text-ink";
 
   return (
-    <div data-tour="views" className={`border-b ${person ? "border-line bg-raised" : "border-lender/30 bg-lender-bg"} print:hidden`}>
+    <div data-tour="views" className={`${person ? "sun" : "violet"} print:hidden`}>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-5 py-3 sm:px-8">
-        <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">{t.demoBar.label}</span>
-        <nav aria-label={t.demoBar.label} className="flex rounded-full border border-line bg-paper p-1">
+        <span className="text-sm font-semibold">{t.demoBar.label}</span>
+        <nav aria-label={t.demoBar.label} className="flex rounded-full border-2 border-ink p-1">
           {person ? (
             <span aria-current="page" className={`${pill} bg-inverse text-on-inverse`}>
               <PersonIcon />
@@ -41,7 +41,7 @@ export function DemoViewBar(props: { side: "person"; ownerId: string } | { side:
               {t.demoBar.person}
             </a>
           ) : (
-            <span className={`${pill} text-ink/40`}>
+            <span className={`${pill} text-ink/70`}>
               <PersonIcon />
               {t.demoBar.person}
             </span>
@@ -52,19 +52,19 @@ export function DemoViewBar(props: { side: "person"; ownerId: string } | { side:
               {t.demoBar.lender}
             </a>
           ) : (
-            <span aria-current="page" className={`${pill} bg-lender text-on-lender`}>
+            <span aria-current="page" className={`${pill} bg-ink text-paper`}>
               <LenderIcon />
               {t.demoBar.lender}
             </span>
           )}
         </nav>
-        <p className="min-w-0 flex-1 basis-72 text-sm leading-snug text-ink/80">
+        <p className="min-w-0 flex-1 basis-72 text-sm leading-snug text-ink">
           {person ? t.demoBar.personBody : t.demoBar.lenderBody(props.lenderName)}
           {person && !hasLink && <span className="text-muted"> {t.demoBar.needLink}</span>}
         </p>
         <button
           onClick={() => replayTour(props.side)}
-          className="flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink/80 transition-colors hover:border-ink hover:text-ink"
+          className="flex items-center gap-1.5 rounded-full border border-ink px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:text-ink"
         >
           <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" aria-hidden>
             <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.6" />

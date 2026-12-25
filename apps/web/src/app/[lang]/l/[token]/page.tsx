@@ -126,7 +126,7 @@ async function SharedReport({ params }: { params: PageProps<"/[lang]/l/[token]">
               </ul>
             </section>
           )}
-          <div className="keep-ink">
+          <div>
             <Disclaimer />
           </div>
         </div>

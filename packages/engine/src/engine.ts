@@ -1,10 +1,12 @@
 import { addMonths, monthKey, monthRange, toDayNumber } from "./dates";
 import { EngineInputError } from "./errors";
+import { countConfirmed, countLargeDeposits, dropRepeatedBills, dropRepeatedTransactions } from "./evidence";
 import type {
   BillKind,
   BillPayment,
   EngineInput,
   EngineParams,
+  Evidence,
   Explanation,
   Flag,
   MonthlyBucket,
@@ -13,7 +15,7 @@ import type {
   TxCategory,
 } from "./types";
 
-export const ENGINE_VERSION = "0.1.0";
+export const ENGINE_VERSION = "0.2.0";
 
 /**
  * Default parameters. These are product assumptions chosen to be conservative
@@ -26,6 +28,9 @@ export const DEFAULT_PARAMS: EngineParams = {
   maxDebtToIncome: 0.35,
   maxDisposableShare: 0.5,
   riskFloor: 0.6,
+  confirmDays: 3,
+  largeDepositFactor: 2.5,
+  largeDepositMinCount: 4,
 };
 
 const CATEGORIES: readonly TxCategory[] = ["income", "rent", "utility", "loan_payment", "other"];
@@ -81,6 +86,9 @@ function validateParams(p: EngineParams): void {
   intIn("windowMonths", 1, 24);
   intIn("minIncomeMonths", 1, 24);
   intIn("graceDays", 0, 31);
+  intIn("confirmDays", 0, 31);
+  intIn("largeDepositMinCount", 1, 1000);
+  if (!Number.isFinite(p.largeDepositFactor) || p.largeDepositFactor < 1) throw new EngineInputError("params.largeDepositFactor must be 1 or more");
   ratio("maxDebtToIncome");
   ratio("maxDisposableShare");
   ratio("riskFloor");
@@ -115,6 +123,14 @@ export function computeReport(input: EngineInput): Report {
   const asOfDay = toDayNumber(input.asOf, "asOf");
   if (!Array.isArray(input.transactions)) throw new EngineInputError("transactions must be an array");
   if (!Array.isArray(input.billPayments)) throw new EngineInputError("billPayments must be an array");
+  const declaredMonthlyDebt = input.declaredMonthlyDebt ?? null;
+  const declaredCents = declaredMonthlyDebt === null ? 0 : toCents(declaredMonthlyDebt, "declaredMonthlyDebt");
+  input.transactions.forEach(validateTransaction);
+  input.billPayments.forEach(validateBill);
+
+  // Nothing counts twice, whoever uploads it and however many times.
+  const { kept: transactions, repeated: repeatedTransactions } = dropRepeatedTransactions(input.transactions);
+  const { kept: bills, repeated: repeatedBills } = dropRepeatedBills(input.billPayments);
 
   // Window: the N full calendar months before the month of asOf.
   const windowTo = addMonths(monthKey(input.asOf), -1);
@@ -132,7 +148,7 @@ export function computeReport(input: EngineInput): Report {
     return a;
   };
 
-  input.transactions.forEach((t, i) => {
+  transactions.forEach((t, i) => {
     const cents = validateTransaction(t, i);
     const k = monthKey(t.occurredOn);
     if (!inWindow(k)) return;
@@ -146,7 +162,7 @@ export function computeReport(input: EngineInput): Report {
   let onTime = 0;
   let late = 0;
   let unpaid = 0;
-  input.billPayments.forEach((bp, i) => {
+  bills.forEach((bp, i) => {
     const { due, paid, cents } = validateBill(bp, i);
     const k = monthKey(bp.dueDate);
     if (!inWindow(k)) return;
@@ -238,7 +254,8 @@ export function computeReport(input: EngineInput): Report {
   // Obligations and the affordable installment.
   const rent = avg(monthly.map((m) => m.rent));
   const utilities = avg(monthly.map((m) => m.utilities));
-  const existingDebt = avg(monthly.map((m) => m.loanPayments));
+  // The person's own answer counts when it is higher than what the documents show.
+  const existingDebt = Math.max(avg(monthly.map((m) => m.loanPayments)), declaredCents / 100);
   const monthlyObligations = fromCents(Math.round((rent + utilities + existingDebt) * 100));
   const existingDebtPayments = fromCents(Math.round(existingDebt * 100));
 
@@ -252,6 +269,26 @@ export function computeReport(input: EngineInput): Report {
   const affordableQuota = flags.includes("insufficient_income_history")
     ? 0
     : fromCents(Math.floor(base * riskMultiplier * 100));
+
+  const leftForLiving = fromCents(Math.round((disposable - affordableQuota) * 100));
+
+  const windowBills = bills.filter((b) => inWindow(monthKey(b.dueDate)) && b.paidDate !== null);
+  const evidence: Evidence = {
+    paidBills: windowBills.length,
+    confirmedBills: countConfirmed(windowBills, transactions, params.confirmDays),
+    repeatedBills,
+    repeatedTransactions,
+    monthsAnalysed: n,
+    rentMonths: monthly.filter((m) => m.rent > 0).length,
+    utilityMonths: monthly.filter((m) => m.utilities > 0).length,
+    declaredMonthlyDebt,
+    largeDeposits: countLargeDeposits(transactions.filter((t) => inWindow(monthKey(t.occurredOn))), params),
+  };
+  // A missing cost makes the installment look higher than it is, so say it instead of rewarding it.
+  if (n > 0 && evidence.rentMonths < n) flags.push("rent_gaps");
+  if (n > 0 && evidence.utilityMonths < n) flags.push("utility_gaps");
+  if (declaredMonthlyDebt === null) flags.push("debt_not_declared");
+  if (evidence.largeDeposits > 0) flags.push("large_deposits");
 
   explanations.push({
     field: "monthly_obligations",
@@ -283,6 +320,8 @@ export function computeReport(input: EngineInput): Report {
     monthlyObligations,
     existingDebtPayments,
     affordableQuota,
+    leftForLiving,
+    evidence,
     flags,
     explanations,
   };

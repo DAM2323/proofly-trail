@@ -47,13 +47,28 @@ describe.each(targets)("Repo on %s", (_name, url) => {
     expect((await repo.listLenders()).length).toBeGreaterThanOrEqual(2);
   });
 
+  it("remembers files, bill numbers and the declared debt for one person only", async () => {
+    const [user, other] = [await seed(), await seed()];
+    await repo.addDocument(user.id, {
+      kind: "utility_bill", title: "Bill", status: "extracted", isSynthetic: true, fileHash: "f1",
+      bills: [{ kind: "water", dueDate: "2026-11-18", paidDate: null, amount: 30, referenceHash: "r1" }],
+    });
+    expect(await repo.hasFile(user.id, "f1")).toBe(true);
+    expect(await repo.hasFile(other.id, "f1")).toBe(false);
+    expect((await repo.listBills(user.id)).map((b) => b.referenceHash)).toContain("r1");
+    expect((await repo.engineInput(user.id, "2026-12-15")).declaredMonthlyDebt).toBeNull();
+    await repo.setDeclaredDebt(user.id, 0);
+    expect((await repo.engineInput(user.id, "2026-12-15")).declaredMonthlyDebt).toBe(0);
+    expect((await repo.getUser(other.id))!.declaredDebt).toBeNull();
+  });
+
   it("round-trips documents, transactions and bills with exact dates and amounts", async () => {
     const user = await seed();
     const docs = await repo.listDocuments(user.id);
     expect(docs).toHaveLength(1);
     expect(docs[0]).toMatchObject({ transactionCount: 3, billCount: 1, isSynthetic: true });
     const input = await repo.engineInput(user.id, "2026-12-15");
-    expect(input.transactions[0]).toEqual({ occurredOn: "2026-09-28", amount: 1500.5, direction: "in", category: "income" });
+    expect(input.transactions[0]).toMatchObject({ fromStatement: true, source: docs[0]!.id, occurredOn: "2026-09-28", amount: 1500.5, direction: "in", category: "income" });
     expect(input.billPayments[0]).toEqual({ kind: "rent", dueDate: "2026-11-05", paidDate: "2026-11-04", amount: 500 });
     expect(await repo.mainCurrency(user.id)).toBe("PEN");
   });

@@ -10,6 +10,10 @@ export interface Transaction {
   amount: number;
   direction: TxDirection;
   category: TxCategory;
+  /** Which document the row came from. Lets the engine ignore the same movement listed in two documents. */
+  source?: string;
+  /** True when that document is a wallet or bank statement, which can confirm that a bill was paid. */
+  fromStatement?: boolean;
 }
 
 export type BillKind = "rent" | "electricity" | "water" | "phone" | "internet" | "loan";
@@ -40,6 +44,12 @@ export interface EngineParams {
   maxDisposableShare: number;
   /** Floor of the stability/compliance multiplier applied to the installment. */
   riskFloor: number;
+  /** Days between a bill's payment date and the matching statement movement. */
+  confirmDays: number;
+  /** A deposit above this many times the usual one is pointed out. */
+  largeDepositFactor: number;
+  /** Deposits needed before a usual one can be told. */
+  largeDepositMinCount: number;
 }
 
 export interface EngineInput {
@@ -47,6 +57,8 @@ export interface EngineInput {
   asOf: IsoDate;
   transactions: Transaction[];
   billPayments: BillPayment[];
+  /** Monthly loan payments the person declared. 0 means "none"; null or missing means they have not answered. */
+  declaredMonthlyDebt?: number | null;
   params?: Partial<EngineParams>;
 }
 
@@ -63,7 +75,26 @@ export type Flag =
   | "insufficient_income_history"
   | "no_bill_history"
   | "unpaid_bills"
-  | "negative_disposable_income";
+  | "negative_disposable_income"
+  | "rent_gaps"
+  | "utility_gaps"
+  | "debt_not_declared"
+  | "large_deposits";
+
+/** How well the documents support the figures. Never changes a figure by itself. */
+export interface Evidence {
+  /** Paid bills in the window, and how many also appear in a wallet or bank statement. */
+  paidBills: number;
+  confirmedBills: number;
+  repeatedBills: number;
+  repeatedTransactions: number;
+  /** Months analysed in which each cost shows up. */
+  monthsAnalysed: number;
+  rentMonths: number;
+  utilityMonths: number;
+  declaredMonthlyDebt: number | null;
+  largeDeposits: number;
+}
 
 export interface MonthlyBucket {
   month: string; // YYYY-MM
@@ -87,6 +118,10 @@ export interface Report {
   monthlyObligations: number;
   existingDebtPayments: number;
   affordableQuota: number;
+  /** What is left each month after rent, utilities, debt and an installment of the full quota. */
+  leftForLiving: number;
+  /** Missing in reports computed before engine 0.2.0. */
+  evidence?: Evidence;
   flags: Flag[];
   explanations: Explanation[];
 }

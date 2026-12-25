@@ -51,16 +51,26 @@ const PAID: Record<(typeof MONTHS)[number], { rent: string; phone: string; water
 const ELECTRICITY = [88.4, 92.1, 95.7, 90.3, 86.9, 89.5];
 const WATER = [34.2, 35.8, 33.9, 36.1, 35.0, 34.6];
 
-const transactions: Transaction[] = MONTHS.flatMap((m) =>
-  INCOME[m].map((amount, i): Transaction => ({ occurredOn: `${m}-${INCOME_DAYS[i]}`, amount, direction: "in", category: "income" })),
-);
-
 const billPayments: BillPayment[] = MONTHS.flatMap((m, i): BillPayment[] => [
   { kind: "rent", dueDate: `${m}-05`, paidDate: `${m}-${PAID[m].rent}`, amount: 700 },
   { kind: "phone", dueDate: `${m}-10`, paidDate: `${m}-${PAID[m].phone}`, amount: 49.9 },
   { kind: "water", dueDate: `${m}-18`, paidDate: `${m}-${PAID[m].water}`, amount: WATER[i]! },
   { kind: "electricity", dueDate: `${m}-20`, paidDate: `${m}-${PAID[m].electricity}`, amount: ELECTRICITY[i]! },
 ]);
+
+// Rent of the first three months was paid in cash, so those payments cannot be confirmed in the wallet.
+const CASH_RENT = new Set(["2026-06", "2026-07", "2026-08"]);
+
+const transactions: Transaction[] = [
+  ...MONTHS.flatMap((m) =>
+    INCOME[m].map((amount, i): Transaction => ({ occurredOn: `${m}-${INCOME_DAYS[i]}`, amount, direction: "in", category: "income" })),
+  ),
+  ...billPayments
+    .filter((b) => !(b.kind === "rent" && CASH_RENT.has(b.dueDate.slice(0, 7))))
+    .map((b): Transaction => ({ occurredOn: b.paidDate!, amount: b.amount, direction: "out", category: b.kind === "rent" ? "rent" : "utility" })),
+]
+  .sort((a, b) => a.occurredOn.localeCompare(b.occurredOn))
+  .map((t) => ({ ...t, source: "doc-wallet", fromStatement: true }));
 
 export const LUCIA: DemoPersona = {
   id: "demo-lucia",
@@ -77,7 +87,7 @@ export const LUCIA: DemoPersona = {
     { id: "doc-water", kind: "utility_bill", title: "Water bills", period: "Jun to Nov 2026", isSynthetic: true },
     { id: "doc-phone", kind: "utility_bill", title: "Phone bills", period: "Jun to Nov 2026", isSynthetic: true },
   ],
-  input: { asOf: "2026-12-15", transactions, billPayments },
+  input: { asOf: "2026-12-15", transactions, billPayments, declaredMonthlyDebt: 0 },
   isSynthetic: true,
 };
 

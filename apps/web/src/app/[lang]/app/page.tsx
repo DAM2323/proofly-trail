@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { AppealPanel } from "@/components/app/appeal-panel";
 import { CoachPanel } from "@/components/app/coach-panel";
+import { DebtCard } from "@/components/app/debt-card";
 import { DocumentsPanel } from "@/components/app/documents-panel";
 import { PrintButton } from "@/components/app/misc";
 import { Section } from "@/components/app/section";
@@ -14,7 +15,6 @@ import { ReportView } from "@/components/report-view";
 import { SiteHeader } from "@/components/site-header";
 import { StartDemoButton } from "@/components/start-demo";
 import { DemoViewBar } from "@/components/demo-view-bar";
-import { SyntheticBadge } from "@/components/synthetic-badge";
 import { docTitle, suggestionText } from "@/i18n/report-text";
 import { getT } from "@/i18n/server";
 import { dateTime, money } from "@/lib/format";
@@ -121,9 +121,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
       <div className="mx-auto max-w-6xl px-5 pb-28 pt-8 sm:px-8 sm:pb-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            {user.isSynthetic && <SyntheticBadge />}
-            <h1 className="mt-3 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{name}</h1>
-            <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-muted print:hidden">
+            <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{name}</h1>
+            <p className="mt-1.5 max-w-[68ch] text-sm leading-relaxed text-muted print:hidden">
               {user.isSynthetic ? t.app.sandboxNote : t.app.ownFile}
               {!env.persistent && t.app.memoryNote}
             </p>
@@ -139,7 +138,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
         </div>
 
         {/* Three steps tell a first-time visitor what to do; each opens the tab where it happens. */}
-        <ol data-tour="guide" className="mt-6 grid gap-2 sm:grid-cols-3 sm:gap-3 print:hidden" aria-label={t.app.guide.title}>
+        <ol data-tour="guide" className="mt-6 grid grid-cols-3 gap-2 sm:gap-3 print:hidden" aria-label={t.app.guide.title}>
           {t.app.guide.steps.map((step, i) => {
             const isDone = done[i];
             const isNow = i === current;
@@ -148,7 +147,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
                 <Link
                   href={href(stepTab[i]!)}
                   scroll={false}
-                  className={`group flex h-full items-center gap-3 rounded-2xl border px-4 py-3 sm:items-start sm:p-4 transition-[transform,border-color] duration-300 hover:-translate-y-0.5 ${
+                  className={`group flex h-full flex-col items-start gap-2 rounded-2xl border px-3 py-2.5 text-sm sm:flex-row sm:items-center sm:gap-3 sm:text-base transition-colors ${
                     isNow ? "border-ink border-[1.5px] bg-surface" : "border-line bg-surface hover:border-ink/30"
                   }`}
                 >
@@ -162,7 +161,6 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
                   </span>
                   <span>
                     <span className="block font-semibold leading-snug">{step.title}</span>
-                    <span className="mt-0.5 hidden text-sm leading-snug text-muted sm:block">{step.body}</span>
                     {isDone && <span className="sr-only"> ({t.app.guide.done})</span>}
                   </span>
                 </Link>
@@ -193,7 +191,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
           </div>
         </nav>
 
-        <div className="mt-10 space-y-16">
+        <div className="mt-8 space-y-14">
           {tab === "report" && (
             <>
               {/* The most frequent next step stays under the thumb on a phone. */}
@@ -216,6 +214,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/[lang]/ap
               >
                 {stored ? <ReportView report={stored.report} currency={currency} collapseMonthly /> : <p className="text-muted">{t.app.noDocs}</p>}
               </Section>
+
+              {stored && <DebtCard declared={user.declaredDebt} currency={currency} />}
 
               {stored && (
                 <Section id="improve" tour="improve" title={t.app.improveTitle} intro={t.app.improveIntro}>

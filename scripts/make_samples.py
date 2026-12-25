@@ -32,13 +32,13 @@ def watermark_and_save(img, path, W, H):
 
 
 def draw_wallet(path, txs):
-    """A digital wallet statement: one line per incoming client transfer. No real names."""
+    """A digital wallet statement: client transfers received and bills paid. No real names."""
     W, H = 1200, 420 + 42 * len(txs)
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, W, 110], fill=(88, 40, 140))
     d.text((50, 30), "Demo Wallet (synthetic)", font=f(40, True), fill="white")
-    d.text((50, 140), "Account statement: money received", font=f(34, True), fill=(20, 20, 20))
+    d.text((50, 140), "Account statement", font=f(34, True), fill=(20, 20, 20))
     d.text((50, 190), "Account holder: Lucia Example (synthetic)    Wallet: WL-000-789", font=f(22), fill=(60, 60, 60))
     d.text((50, 225), "Currency: PEN (Peruvian soles)    Period: June to November 2026", font=f(22), fill=(60, 60, 60))
     y = 290
@@ -47,8 +47,15 @@ def draw_wallet(path, txs):
         d.text((x, y), h, font=f(24, True), fill=(20, 20, 20))
     d.line([50, y + 40, W - 50, y + 40], fill=(180, 180, 180), width=2)
     y += 56
-    for i, t in enumerate(txs):
-        for x, v in zip(cols, [fmt_date(t["occurredOn"]), f"Transfer from client {chr(65 + i % 6)} (synthetic)", f"+{t['amount']:.2f}"]):
+    names = {"rent": "Room rent payment", "electricity": "Electricity bill payment", "water": "Water bill payment", "phone": "Phone bill payment"}
+    client = 0
+    for t in txs:
+        if t["direction"] == "in":
+            what, sign = f"Transfer from client {chr(65 + client % 6)} (synthetic)", "+"
+            client += 1
+        else:
+            what, sign = names[next(b["kind"] for b in bills if b["paidDate"] == t["occurredOn"] and b["amount"] == t["amount"])], "-"
+        for x, v in zip(cols, [fmt_date(t["occurredOn"]), what, f"{sign}{t['amount']:.2f}"]):
             d.text((x, y), v, font=f(22), fill=(30, 30, 30))
         y += 42
     d.text((50, H - 60), "This document is SYNTHETIC demo data generated for Proofly Trail. It is not a real statement.", font=f(20), fill=(150, 60, 0))
@@ -92,7 +99,7 @@ if "--drawn" in sys.argv:
     draw_history(f"{out}/synthetic-phone-history-2026.png", "Ondas Mobile (synthetic)", "Mobile phone", "PH-000-456",
                  [b for b in bills if b["kind"] == "phone"])
 if isinstance(data, dict):
-    draw_wallet(f"{out}/synthetic-wallet-statement-2026.png", [t for t in data["tx"] if t["direction"] == "in"])
+    draw_wallet(f"{out}/synthetic-wallet-statement-2026.png", data["tx"])
     draw_history(f"{out}/synthetic-rent-receipts-2026.png", "Room rent (synthetic landlord)", "Rent", "Room 3B",
                  [b for b in bills if b["kind"] == "rent"])
     draw_history(f"{out}/synthetic-water-history-2026.png", "Aqua Lima (synthetic)", "Water", "WA-000-321",

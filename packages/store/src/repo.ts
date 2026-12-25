@@ -11,6 +11,12 @@ export interface User {
   fullName: string | null;
   country: string;
   isSynthetic: boolean;
+  /** Monthly loan payments the person declared. 0 is "none", null is "not answered". */
+  declaredDebt: number | null;
+}
+
+export interface StoredBill extends BillPayment {
+  referenceHash: string | null;
 }
 
 export interface DocumentRow {
@@ -120,19 +126,40 @@ export class Repo {
 
   // Users ------------------------------------------------------------------
 
-  async createUser(opts: { fullName: string | null; country: string; isSynthetic: boolean }): Promise<User> {
+  async createUser(opts: { fullName: string | null; country: string; isSynthetic: boolean; declaredDebt?: number | null }): Promise<User> {
     const [r] = await this.db.query(
-      `INSERT INTO users (email, full_name, country, is_synthetic)
-       VALUES ('user-' || gen_random_uuid() || '@users.invalid', $1, $2, $3)
-       RETURNING id, full_name, country, is_synthetic`,
-      [opts.fullName, opts.country, opts.isSynthetic],
+      `INSERT INTO users (email, full_name, country, is_synthetic, declared_debt)
+       VALUES ('user-' || gen_random_uuid() || '@users.invalid', $1, $2, $3, $4)
+       RETURNING id, full_name, country, is_synthetic, declared_debt`,
+      [opts.fullName, opts.country, opts.isSynthetic, opts.declaredDebt ?? null],
     );
-    return { id: str(r!.id), fullName: strOrNull(r!.full_name), country: str(r!.country), isSynthetic: Boolean(r!.is_synthetic) };
+    return this.userFrom(r!);
   }
 
   async getUser(userId: string): Promise<User | null> {
-    const [r] = await this.db.query(`SELECT id, full_name, country, is_synthetic FROM users WHERE id = $1`, [userId]);
-    return r ? { id: str(r.id), fullName: strOrNull(r.full_name), country: str(r.country), isSynthetic: Boolean(r.is_synthetic) } : null;
+    const [r] = await this.db.query(`SELECT id, full_name, country, is_synthetic, declared_debt FROM users WHERE id = $1`, [userId]);
+    return r ? this.userFrom(r) : null;
+  }
+
+  private userFrom(r: Row): User {
+    return {
+      id: str(r.id),
+      fullName: strOrNull(r.full_name),
+      country: str(r.country),
+      isSynthetic: Boolean(r.is_synthetic),
+      declaredDebt: numOrNull(r.declared_debt),
+    };
+  }
+
+  async setDeclaredDebt(userId: string, amount: number): Promise<void> {
+    const rows = await this.db.query(`UPDATE users SET declared_debt = $2 WHERE id = $1 RETURNING id`, [userId, amount]);
+    if (!rows.length) throw new NotFoundError("User");
+  }
+
+  /** True when this exact file (by keyed hash) already gave data to the person's report. */
+  async hasFile(userId: string, fileHash: string): Promise<boolean> {
+    const rows = await this.db.query(`SELECT 1 AS one FROM documents WHERE user_id = $1 AND file_hash = $2 AND status = 'extracted' LIMIT 1`, [userId, fileHash]);
+    return rows.length > 0;
   }
 
   // Documents and extracted data -------------------------------------------
@@ -148,14 +175,15 @@ export class Repo {
       errorMessage?: string | null;
       currency?: string;
       transactions?: (Transaction & { counterpartyHash?: string | null; label?: string | null })[];
-      bills?: BillPayment[];
+      bills?: (BillPayment & { referenceHash?: string | null })[];
+      fileHash?: string | null;
     },
   ): Promise<string> {
     return this.db.tx(async (db) => {
       const [d] = await db.query(
-        `INSERT INTO documents (user_id, kind, title, status, is_synthetic, extraction_json, error_message)
-         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-        [userId, doc.kind, doc.title, doc.status, doc.isSynthetic, doc.extraction === undefined ? null : JSON.stringify(doc.extraction), doc.errorMessage ?? null],
+        `INSERT INTO documents (user_id, kind, title, status, is_synthetic, extraction_json, error_message, file_hash)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+        [userId, doc.kind, doc.title, doc.status, doc.isSynthetic, doc.extraction === undefined ? null : JSON.stringify(doc.extraction), doc.errorMessage ?? null, doc.fileHash ?? null],
       );
       const docId = str(d!.id);
       for (const t of doc.transactions ?? []) {
@@ -167,8 +195,8 @@ export class Repo {
       }
       for (const b of doc.bills ?? []) {
         await db.query(
-          `INSERT INTO bill_payments (user_id, document_id, kind, due_date, paid_date, amount) VALUES ($1, $2, $3, $4, $5, $6)`,
-          [userId, docId, b.kind, b.dueDate, b.paidDate, b.amount],
+          `INSERT INTO bill_payments (user_id, document_id, kind, due_date, paid_date, amount, reference_hash) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [userId, docId, b.kind, b.dueDate, b.paidDate, b.amount, b.referenceHash ?? null],
         );
       }
       return docId;
@@ -204,8 +232,9 @@ export class Repo {
 
   async listTransactions(userId: string): Promise<StoredTransaction[]> {
     const rows = await this.db.query(
-      `SELECT ${day("occurred_on")} AS occurred_on, amount, currency, direction, category, counterparty_hash, raw_label
-       FROM transactions WHERE user_id = $1 ORDER BY occurred_on, id`,
+      `SELECT ${day("t.occurred_on")} AS occurred_on, t.amount, t.currency, t.direction, t.category, t.counterparty_hash, t.raw_label, t.document_id,
+              (d.kind IN ('wallet_statement', 'bank_statement')) AS from_statement
+       FROM transactions t JOIN documents d ON d.id = t.document_id WHERE t.user_id = $1 ORDER BY t.occurred_on, t.id`,
       [userId],
     );
     return rows.map((r) => ({
@@ -216,24 +245,33 @@ export class Repo {
       category: str(r.category) as Transaction["category"],
       counterpartyHash: strOrNull(r.counterparty_hash),
       label: strOrNull(r.raw_label),
+      source: str(r.document_id),
+      fromStatement: Boolean(r.from_statement),
     }));
   }
 
-  async listBills(userId: string): Promise<BillPayment[]> {
+  async listBills(userId: string): Promise<StoredBill[]> {
     const rows = await this.db.query(
-      `SELECT kind, ${day("due_date")} AS due_date, ${day("paid_date")} AS paid_date, amount FROM bill_payments WHERE user_id = $1 ORDER BY due_date, id`,
+      `SELECT kind, ${day("due_date")} AS due_date, ${day("paid_date")} AS paid_date, amount, reference_hash FROM bill_payments WHERE user_id = $1 ORDER BY due_date, id`,
       [userId],
     );
-    return rows.map((r) => ({ kind: str(r.kind) as BillPayment["kind"], dueDate: str(r.due_date), paidDate: strOrNull(r.paid_date), amount: num(r.amount) }));
+    return rows.map((r) => ({
+      kind: str(r.kind) as BillPayment["kind"],
+      dueDate: str(r.due_date),
+      paidDate: strOrNull(r.paid_date),
+      amount: num(r.amount),
+      referenceHash: strOrNull(r.reference_hash),
+    }));
   }
 
   /** The engine input for a user, as of a given date. */
   async engineInput(userId: string, asOf: string): Promise<EngineInput> {
-    const [transactions, billPayments] = await Promise.all([this.listTransactions(userId), this.listBills(userId)]);
+    const [transactions, bills, user] = await Promise.all([this.listTransactions(userId), this.listBills(userId), this.getUser(userId)]);
     return {
       asOf,
-      transactions: transactions.map(({ occurredOn, amount, direction, category }) => ({ occurredOn, amount, direction, category })),
-      billPayments,
+      transactions: transactions.map(({ occurredOn, amount, direction, category, source, fromStatement }) => ({ occurredOn, amount, direction, category, source, fromStatement })),
+      billPayments: bills.map(({ kind, dueDate, paidDate, amount }) => ({ kind, dueDate, paidDate, amount })),
+      declaredMonthlyDebt: user?.declaredDebt ?? null,
     };
   }
 

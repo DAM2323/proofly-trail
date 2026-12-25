@@ -26,7 +26,8 @@ const SYSTEM = `You read personal financial documents (digital wallet statements
 Rules:
 - Only report values that are printed in the document. Never guess or invent a value. If something is unreadable, leave it out and add a note.
 - Amounts are always positive numbers; use "direction" for money in or out.
-- Salary, wages, client payments and transfers received are "income" with direction "in".
+- Salary, wages, client payments and transfers received from other people are "income" with direction "in".
+- Money that is not earned is "other" with direction "in", never "income": a loan or credit received, a cash advance, a refund, or a transfer or top-up from the person's own account.
 - Rent, electricity, water, gas, phone and internet payments are "rent" or "utility" with direction "out". Loan installments are "loan_payment".
 - A utility bill or rent receipt with a due date also goes in "bills". Use paidDate only if the document shows the payment date.
 - Put person names only in "counterparty". The "label" and the "notes" must never contain a person name, account number or address.
@@ -58,6 +59,16 @@ export async function extractDocument(provider: AiProvider, doc: DocumentInput, 
   }
   const out = parsed.data;
 
+  // A number shared by several rows of one document is an account number, not a bill number.
+  const refs = out.bills.map((b) => (b.reference && /[\p{L}\p{N}]/u.test(b.reference) ? hashCounterparty(b.reference, opts.hashSecret) : null));
+  const bills = out.bills.map(({ kind, dueDate, paidDate, amount }, i) => ({
+    kind,
+    dueDate,
+    paidDate,
+    amount,
+    referenceHash: refs[i] && refs.filter((x) => x === refs[i]).length === 1 ? refs[i]! : null,
+  }));
+
   const warnings: string[] = [];
   if (doc.kindHint && doc.kindHint !== out.documentKind) {
     warnings.push(`You labelled this as ${doc.kindHint}, but it looks like a ${out.documentKind}.`);
@@ -78,7 +89,7 @@ export async function extractDocument(provider: AiProvider, doc: DocumentInput, 
       counterpartyHash: t.counterparty?.trim() ? hashCounterparty(t.counterparty, opts.hashSecret) : null,
       label: redactLabel(t.label, t.counterparty),
     })),
-    bills: out.bills,
+    bills,
     confidence: out.confidence,
     // Notes are free text from the model and may repeat a name: redact every counterparty seen.
     notes: out.notes.map((n) => out.transactions.reduce((acc, t) => redactLabel(acc, t.counterparty), n)),

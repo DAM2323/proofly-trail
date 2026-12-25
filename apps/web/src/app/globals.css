@@ -4,83 +4,174 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design system: direction A, "receipt and carbon copy".
- * The person's report is printed on receipt paper; the lender receives the blue carbon copy.
- * Every color, font and radius lives here. Each strong color means one thing and always comes with words or a number:
+ * Design system: three loud colors, each with one job.
+ *   sun     the person: the landing hero, their side of the demo and their figure
+ *   violet  the lender, and the moment the report reaches them
+ *   poster  one band on the landing page, nowhere else
+ * Status colors always come with words or a number:
  *   --trail  paid on time / within what the person can afford
  *   --warn   paid late / needs attention
- *   --lender the lender's carbon copy, nothing else
- * Contrast (light, on --paper): ink 14.8, muted 5.6, trail 5.6, warn 5.5, lender 7.5 on --lender-bg.
- * Contrast (dark, on --paper): ink 14.3, trail 8.4, warn 7.2, lender 7.7.
  */
 :root {
-  --paper: #f6f2e8;
-  --surface: #fffdf7;
-  --raised: #efe9da;
-  --ink: #1c1f22;
-  --muted: #5e6166;
-  --line: #d8d1bf;
-  --trail: #0b6e4f;
-  --trail-dark: #0b6e4f;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --raised: #fff1c2;
+  --ink: #17130a;
+  --muted: #5a5443;
+  --line: #dcd7c6;
+  --trail: #0b7a4b;
+  --trail-dark: #0b6b42;
   --on-trail: #ffffff;
-  --mint: #e2efe6;
-  --warn: #a8401a;
+  --mint: #d3f3e0;
+  --warn: #b83210;
   --on-warn: #ffffff;
-  --warn-bg: #f8e6dc;
-  --inverse: #1c1f22;
-  --on-inverse: #f6f2e8;
-  --lender: #26449a;
+  --warn-bg: #ffe3da;
+  --inverse: #17130a;
+  --on-inverse: #ffffff;
+  --lender: #5b2be0;
   --on-lender: #ffffff;
-  --lender-bg: #e9edf7;
-  --lender-surface: #f4f6fc;
-  --lender-line: #b9c4e3;
-  --r-sm: 2px;
-  --r: 3px;
+  --lender-bg: #f1ecff;
+  --lender-surface: #ffffff;
+  --lender-line: #cdbdfa;
+  --lender-ink: #1e0d52;
+  --lender-muted: #54468a;
+  --r-sm: 5px;
+  --r: 14px;
   color-scheme: light;
 }
 
 .dark {
-  --paper: #16181b;
-  --surface: #1e2125;
-  --raised: #262a2f;
-  --ink: #ece6d6;
-  --muted: #a8a59c;
-  --line: #3a3e44;
-  --trail: #4fc79a;
-  --trail-dark: #4fc79a;
-  --on-trail: #0d1f18;
-  --mint: #15291f;
-  --warn: #f08a5d;
-  --on-warn: #23120a;
-  --warn-bg: #2c1b12;
-  --inverse: #ece6d6;
-  --on-inverse: #16181b;
-  --lender: #8fa8f0;
-  --on-lender: #101830;
-  --lender-bg: #121829;
-  --lender-surface: #182036;
-  --lender-line: #34406a;
+  --paper: #17130a;
+  --surface: #221d11;
+  --raised: #322a17;
+  --ink: #fbf4e0;
+  --muted: #bdb39a;
+  --line: #473e28;
+  --trail: #4fd394;
+  --trail-dark: #4fd394;
+  --on-trail: #0a2114;
+  --mint: #14331f;
+  --warn: #ff9270;
+  --on-warn: #2a0d04;
+  --warn-bg: #3d1a0e;
+  --inverse: #ffc61a;
+  --on-inverse: #17130a;
+  --lender: #b49bff;
+  --on-lender: #180a40;
+  --lender-bg: #160c33;
+  --lender-surface: #21144a;
+  --lender-line: #48378a;
+  --lender-ink: #efe9ff;
+  --lender-muted: #bfb0ee;
   color-scheme: dark;
 }
 
-/*
- * The carbon copy: inside .carbon the same components print in the lender's blue.
- * Text stays readable: lender on lender-bg is 7.5 light and 7.7 dark.
- */
+/* The lender's side: the same components, printed in violet. */
 .carbon {
   --paper: var(--lender-bg);
   --surface: var(--lender-surface);
   --raised: var(--lender-bg);
-  --ink: var(--lender);
-  --muted: var(--lender);
+  --ink: var(--lender-ink);
+  --muted: var(--lender-muted);
   --line: var(--lender-line);
   --inverse: var(--lender);
   --on-inverse: var(--on-lender);
   background: var(--paper);
   color: var(--ink);
 }
-.carbon .keep-ink {
+
+/* Solid color bands. They keep their colors in both themes. */
+.sun {
+  --paper: #ffc61a;
+  --surface: #ffffff;
+  --raised: #ffd966;
+  --ink: #17130a;
+  --muted: #453806;
+  --line: rgb(23 19 10 / 0.28);
+  --trail: #17130a;
+  --trail-dark: #17130a;
+  --inverse: #17130a;
+  --on-inverse: #ffffff;
+}
+.violet {
+  --paper: #5b2be0;
+  --surface: #4a1fc2;
+  --raised: #6d42e8;
+  --ink: #ffffff;
+  --muted: #e6dcff;
+  --line: rgb(255 255 255 / 0.35);
+  --trail: #ffffff;
+  --trail-dark: #ffffff;
+  --inverse: #c6ff4a;
+  --on-inverse: #1e0d52;
+}
+.poster {
+  --paper: #ff4f2e;
+  --surface: #ff4f2e;
+  --ink: #1b0a05;
+  --muted: #1b0a05;
+  --line: rgb(27 10 5 / 0.4);
+}
+.sun,
+.violet,
+.poster {
+  background: var(--paper);
   color: var(--ink);
+}
+/* White paper lying on a color band, whatever the theme. */
+.sheet {
+  --surface: #ffffff;
+  --ink: #17130a;
+  --muted: #5a5443;
+  --line: #c9c3b0;
+  --trail: #0b7a4b;
+  --raised: #c6ff4a;
+  --inverse: #ffc61a;
+  color: var(--ink);
+}
+
+/* The figure that matters: solid sun for the person, solid violet for the lender. */
+.quota-slip {
+  color: var(--ink);
+  --surface: #ffc61a;
+  --ink: #17130a;
+  --muted: #453806;
+  --line: rgb(23 19 10 / 0.35);
+  --trail: #17130a;
+}
+.carbon .quota-slip {
+  --surface: #5b2be0;
+  --ink: #ffffff;
+  --muted: #e6dcff;
+  --line: rgb(255 255 255 / 0.4);
+  --trail: #ffffff;
+}
+
+/* Wide and heavy for headlines and the main figure; body text stays in Instrument Sans. */
+h1,
+h2,
+.figure {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 114%;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.shout {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 62%;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.84;
+  text-transform: uppercase;
+}
+
+.dark .logo-mark,
+.violet .logo-mark {
+  filter: brightness(0) invert(1);
+}
+.dark .sun .logo-mark {
+  filter: none;
 }
 
 @theme inline {
@@ -102,12 +193,9 @@
   --color-lender: var(--lender);
   --color-on-lender: var(--on-lender);
   --color-lender-bg: var(--lender-bg);
-  /* Over photos only: a warm near-black veil and paper-white text, the same in both themes (white on veil 17 : 1). */
-  --color-veil: #15120d;
-  --color-on-photo: #fffdf7;
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-  /* Paper edges, not rounded cards: every rounded-* class resolves to 2 or 3 px. */
+  /* Two radii only: small marks and everything else. */
+  --radius: var(--r);
   --radius-xs: var(--r-sm);
   --radius-sm: var(--r-sm);
   --radius-md: var(--r);
@@ -138,20 +226,16 @@ body {
     color 0.25s ease;
 }
 
-/* Figures are printed like a receipt: monospace with tabular digits. Text stays in the sans. */
+/* Digits of equal width, so amounts line up. */
 .tabular {
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
 
-/* Small uppercase label printed on a receipt. */
+/* The name of a figure. */
 .label {
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 /* A dashed rule, like the lines on a till receipt. */
@@ -181,13 +265,10 @@ body {
   border: 2px solid currentColor;
   border-radius: 4px;
   padding: 4px 7px;
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
-  font-size: 0.625rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
   line-height: 1.15;
-  letter-spacing: 0.08em;
   text-align: center;
-  text-transform: uppercase;
 }
 
 ::selection {
@@ -355,15 +436,21 @@ body {
 
 @media print {
   :root,
-  .dark {
+  .dark,
+  .quota-slip,
+  .carbon .quota-slip {
     --paper: #ffffff;
     --surface: #ffffff;
-    --ink: #1c1f22;
-    --muted: #4b4e53;
-    --line: #d8d1bf;
+    --ink: #17130a;
+    --muted: #5a5443;
+    --line: #dcd7c6;
+    --trail: #0b7a4b;
   }
   @page {
     margin: 14mm;
+  }
+  html {
+    font-size: 14px;
   }
   /* Keep bar and stamp colors on paper. */
   * {

@@ -15,6 +15,7 @@ const bill = (kind: BillPayment["kind"], month: string, amount: number, paidDay:
 function steadyProfile(): EngineInput {
   return {
     asOf: ASOF,
+    declaredMonthlyDebt: 0,
     transactions: MONTHS.map((m) => salary(m, 2000)),
     billPayments: MONTHS.flatMap((m) => [bill("rent", m, 600), bill("electricity", m, 80)]),
   };

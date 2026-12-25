@@ -7,7 +7,7 @@ export async function SiteFooter() {
   return (
     <footer className="border-t border-line bg-surface print:border-0">
       <div className="mx-auto grid max-w-6xl gap-6 px-5 py-10 sm:grid-cols-[auto_1fr] sm:px-8">
-        <Image src="/brand/mark.png" alt="" width={35} height={30} className="opacity-80" />
+        <Image src="/brand/mark.png" alt="" width={35} height={30} className="logo-mark opacity-80" />
         <div className="max-w-3xl space-y-2">
           <Disclaimer />
           <p className="text-xs text-muted">{t.common.footerSynthetic}</p>

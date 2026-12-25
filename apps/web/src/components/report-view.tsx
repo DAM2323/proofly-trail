@@ -1,5 +1,7 @@
 import { CountUp } from "@/components/motion/count-up";
-import type { Explanation, Report } from "@proofly/engine";
+import { maxPrincipal, type Explanation, type Report } from "@proofly/engine";
+import { MoneyBar } from "@/components/money-bar";
+import { EXAMPLE_LOAN } from "@/lib/example-loan";
 import { getT } from "@/i18n/server";
 import { explanationText } from "@/i18n/report-text";
 import { money, monthLabel, monthShort, num, pct } from "@/lib/format";
@@ -28,6 +30,22 @@ async function Why({ explanation, report }: { explanation?: Explanation; report:
         ))}
       </dl>
     </details>
+  );
+}
+
+function Mark({ ok = false }: { ok?: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" className={`mt-px h-4 w-4 shrink-0 ${ok ? "text-trail" : "text-warn"}`} aria-hidden>
+      <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d={ok ? "M6 10.4l2.7 2.7L14 7.6" : "M10 5.5v5.5M10 13.8v.4"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
@@ -108,27 +126,38 @@ export async function ReportView({ report, currency, collapseMonthly = false }: 
     </>
   );
 
-  // The same figures as sentences, for someone who has never read a credit report. No AI: only engine output.
-  const bills = ex("payment_compliance")?.inputs;
-  const judged = Number(bills?.judged ?? 0);
-  const plain = [
-    t.report.plain.income(money(report.monthlyIncome, currency, locale)),
-    judged > 0 ? t.report.plain.bills(Number(bills?.on_time ?? 0), judged) : t.report.plain.noBills,
-    report.affordableQuota > 0 ? t.report.plain.quota(money(report.affordableQuota, currency, locale)) : t.report.plain.noQuota,
-  ];
+  const ev = report.evidence;
+  const amount = (x: number) => money(x, currency, locale);
+  const e = t.report.evidence;
+  const good: string[] = [];
+  const watch: string[] = [];
+  if (ev) {
+    const has = (f: Report["flags"][number]) => report.flags.includes(f);
+    if (ev.paidBills > 0) good.push(e.confirmed(ev.confirmedBills, ev.paidBills));
+    if (ev.monthsAnalysed > 0 && !has("rent_gaps") && !has("utility_gaps")) good.push(e.covered);
+    if (ev.declaredMonthlyDebt === 0) good.push(e.noDebt);
+    else if (ev.declaredMonthlyDebt) good.push(e.debt(amount(ev.declaredMonthlyDebt)));
+    if (ev.repeatedBills + ev.repeatedTransactions > 0) good.push(e.repeated(ev.repeatedBills + ev.repeatedTransactions));
+    if (has("rent_gaps")) watch.push(e.rentGaps(ev.monthsAnalysed - ev.rentMonths, ev.monthsAnalysed));
+    if (has("utility_gaps")) watch.push(e.utilityGaps(ev.monthsAnalysed - ev.utilityMonths, ev.monthsAnalysed));
+    if (has("debt_not_declared")) watch.push(e.debtUnknown);
+    if (has("large_deposits")) watch.push(e.largeDeposits(ev.largeDeposits));
+  }
+  watch.push(...report.flags.filter((f) => t.report.flags[f]).map((f) => t.report.flags[f]!));
+  watch.push(e.notVerified);
+  const loan = maxPrincipal(report.affordableQuota, EXAMPLE_LOAN.ratePct, EXAMPLE_LOAN.months);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:items-start print:block print:space-y-6">
       {/* The report is a receipt: the headline figure, a stamp, then one dashed line per input. */}
-      <div data-reveal data-tour="quota" className="slip px-5 pt-5 sm:px-7 sm:pt-7 print:border print:border-line">
+      <div data-reveal data-tour="quota" className="slip quota-slip px-5 pt-5 sm:px-7 sm:pt-7 print:border print:border-line">
         <div className="flex items-start justify-between gap-3">
           <p className="label text-muted">{t.report.metrics.affordable_quota}</p>
           <span className="stamp-mark stamp shrink-0 text-trail">{t.report.stamp}</span>
         </div>
-        <p className="tabular mt-3 text-[2.75rem] font-semibold leading-none sm:text-[3.4rem]">
+        <p className="figure tabular mt-3 whitespace-nowrap text-[2.15rem] leading-none min-[400px]:text-[2.7rem] sm:text-[4.2rem]">
           <CountUp value={report.affordableQuota} currency={currency} locale={locale} />
         </p>
-        <p className="mt-2 text-sm text-muted">{t.common.perMonth}</p>
         <Why explanation={ex("affordable_quota")} report={report} />
         <div className="rule mt-5 border-t">
           {small.map((m) => (
@@ -145,26 +174,36 @@ export async function ReportView({ report, currency, collapseMonthly = false }: 
 
       <div className="space-y-6">
         <div data-reveal className="max-w-xl break-inside-avoid">
-          <h3 className="label text-muted">{t.report.plain.title}</h3>
-          <ol className="mt-3 space-y-2.5 text-lg leading-snug">
-            {plain.map((line, i) => (
-              <li key={line} className={i === plain.length - 1 ? "font-semibold" : ""}>
-                {line}
-              </li>
-            ))}
-          </ol>
+          {report.affordableQuota > 0 ? (
+            <>
+              <MoneyBar report={report} currency={currency} />
+              <p className="mt-5 text-lg font-semibold leading-snug">
+                {t.report.money.loan(amount(Math.floor(loan / 100) * 100), EXAMPLE_LOAN.months, EXAMPLE_LOAN.ratePct)}
+              </p>
+              <p className="mt-1 text-sm text-muted">{t.report.money.loanNote}</p>
+            </>
+          ) : (
+            <p className="text-lg font-semibold leading-snug">{t.report.money.none}</p>
+          )}
         </div>
 
-        {report.flags.length > 0 && (
-          <ul className="max-w-xl space-y-1 rounded border-l-4 border-warn bg-warn-bg p-4 text-sm text-ink">
-            {report.flags.map((f) => (
-              <li key={f} className="flex gap-2">
-                <span className="font-semibold text-warn">!</span>
-                {t.report.flags[f] ?? f}
+        <div data-reveal data-tour="evidence" className="max-w-xl break-inside-avoid rounded border border-line bg-surface p-5 sm:p-6">
+          <h3 className="font-semibold">{e.title}</h3>
+          <ul className="mt-3 space-y-2.5 text-sm leading-snug">
+            {good.map((x) => (
+              <li key={x} className="flex gap-2.5">
+                <Mark ok />
+                {x}
+              </li>
+            ))}
+            {watch.map((x) => (
+              <li key={x} className="flex gap-2.5">
+                <Mark />
+                {x}
               </li>
             ))}
           </ul>
-        )}
+        </div>
 
         {collapseMonthly ? (
           <details className="group/monthly rounded border border-line bg-surface">

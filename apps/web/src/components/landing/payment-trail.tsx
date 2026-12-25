@@ -50,7 +50,7 @@ function Stamp({ status, label, short, i }: { status: "on_time" | "late" | "none
       role="img"
       aria-label={label}
       title={label}
-      className={`stamp tabular flex h-7 w-full items-center justify-center rounded-sm text-[10px] font-semibold tracking-[0.04em] sm:text-[11px] ${
+      className={`stamp tabular flex h-7 w-full items-center justify-center rounded-sm text-[9px] font-bold sm:text-xs ${
         late ? "bg-warn text-on-warn" : "border-[1.5px] border-trail text-trail"
       }`}
       style={{ "--i": i } as React.CSSProperties}
@@ -66,7 +66,7 @@ export function PaymentTrail(props: Props) {
   const quota = useCountUp(props.quota, STAMPS_MS, run);
 
   return (
-    <figure className="slip relative px-5 pt-5 sm:px-7 sm:pt-7">
+    <figure className="relative rounded border-2 border-ink bg-surface pb-6 px-5 pt-5 sm:px-7 sm:pt-7">
       <div key={run}>
         <div className="flex items-start justify-between gap-3">
           <figcaption className="max-w-[26ch] text-sm font-medium leading-snug">{t.landing.trail.caption}</figcaption>
@@ -79,10 +79,10 @@ export function PaymentTrail(props: Props) {
         </div>
 
         <div className="relative mt-5">
-          <table className="relative w-full border-separate border-spacing-x-1 border-spacing-y-1.5 text-sm">
+          <table className="relative w-full table-fixed border-separate border-spacing-x-1 border-spacing-y-1.5 text-sm">
             <thead>
               <tr>
-                <th className="w-[5.5rem]" />
+                <th className="w-[4.4rem] sm:w-[6.5rem]" />
                 {props.months.map((m, i) => (
                   <th key={m} scope="col" title={props.monthTitles[i]} className="label pb-1 text-center font-medium text-muted">
                     {m}
@@ -133,7 +133,7 @@ export function PaymentTrail(props: Props) {
         <div className="rise mt-5 grid gap-4 rule border-t pt-5 sm:grid-cols-[1fr_auto]" style={{ "--d": `${STAMPS_MS - 200}ms` } as React.CSSProperties}>
           <div>
             <p className="label text-muted">{t.landing.trail.quotaLabel}</p>
-            <p className="tabular mt-1 text-4xl font-semibold text-ink sm:text-[2.75rem]" aria-live="off">
+            <p className="figure tabular mt-1 text-4xl text-ink sm:text-[3rem]" aria-live="off">
               {money(quota, props.currency, props.locale)}
             </p>
           </div>
