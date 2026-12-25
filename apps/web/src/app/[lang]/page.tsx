@@ -63,7 +63,10 @@ export default async function Home() {
           aria-hidden
         />
         <div className="mx-auto flex min-h-[min(78vh,720px)] max-w-6xl flex-col justify-center px-5 pb-16 pt-16 text-on-photo sm:px-8 lg:pb-20">
-          <h1 className="rise max-w-[13ch] text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[4.75rem]">{t.landing.title}</h1>
+          <p className="rise label text-on-photo/80">{t.landing.eyebrow}</p>
+          <h1 className="rise mt-4 max-w-[17ch] text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-6xl lg:text-[4.25rem]">
+            {t.landing.title}
+          </h1>
           <p className="rise mt-6 max-w-[48ch] text-lg leading-relaxed text-on-photo/85" style={{ "--d": "120ms" } as React.CSSProperties}>
             {t.landing.lead}
           </p>

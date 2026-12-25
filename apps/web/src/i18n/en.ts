@@ -33,11 +33,12 @@ export const en = {
     sandboxOffline: "The interactive sandbox is offline on this deployment until its database is connected. The read-only report shows the same engine output.",
   },
   landing: {
-    title: "Your payment history, verified.",
-    lead: "You pay rent and bills on time, but no credit bureau sees it. Proofly Trail turns the receipts and statements you already have into a report you own and control.",
+    eyebrow: "Proofly Trail. Your payment history, verified.",
+    title: "You pay every bill on time. Lenders still can't see you.",
+    lead: "Rent, electricity and phone bills paid on time rarely reach a credit bureau, so to a bank you have no history. Proofly Trail reads the receipts you already have and turns them into a clear report a lender can use, with every number explained.",
     heroAlt: "A young man at a table by a window at dusk checks a bill on his phone, with a stack of receipts beside him",
-    trailTitle: "What a lender sees at a glance",
-    trailLead: "Six months of Lucía's bills, read by the rules engine. Each square is one bill, paid on time or late, and the figure below is the monthly installment she can afford.",
+    trailTitle: "Lucía's receipts, turned into one number",
+    trailLead: "Lucía (a synthetic persona) is a freelancer who has never had a loan. Each square is one of her bills, paid on time or late. From them and her income, the rules engine works out the monthly installment she can afford, and a lender can see why.",
     proof: ["No bank login", "No credit check", "Your original files are never stored"],
     demoNote: "No account needed. The demo uses a synthetic persona.",
     trail: {
@@ -95,28 +96,28 @@ export const en = {
       imageAlt: "Hands photographing a utility bill and a receipt with a phone on a kitchen table",
       steps: [
         {
-          title: "Upload",
-          body: "Add a wallet statement, payslip, rent receipt or utility bill.",
+          title: "Take a photo of your receipts",
+          body: "Rent, electricity, water, phone or a wallet statement. A photo or a PDF is enough.",
         },
         {
-          title: "AI reads it",
-          body: "Dates, amounts and categories are extracted and checked against a strict schema. Anything that fails is rejected, not guessed.",
+          title: "AI reads them",
+          body: "It pulls out each date and amount and checks it. Anything unclear is rejected, never guessed.",
         },
         {
-          title: "Rules compute",
-          body: "A tested, deterministic engine computes income, stability, on-time payments and an affordable installment. Same input, same result.",
+          title: "Rules do the math",
+          body: "How much you earn, how steady it is, how many bills you paid on time, and the installment you can afford. No AI in this step, and every number shows its working.",
         },
         {
-          title: "You share",
-          body: "Pick a lender and an expiry. They get a link to this report version only, and you can revoke it.",
+          title: "You send a link",
+          body: "You pick the lender and how many days the link lasts. You can cancel it at any time.",
         },
         {
           title: "The lender decides",
-          body: "They simulate a loan against your installment and approve, decline or counteroffer, with a reason.",
+          body: "They try a loan against your installment and approve it, decline it or offer a smaller amount, with a reason.",
         },
         {
-          title: "You can dispute",
-          body: "If a figure is wrong, say so. The dispute travels with the report to every lender.",
+          title: "You can push back",
+          body: "If a number is wrong, you dispute it, and every lender who opens your report sees it.",
         },
       ],
     },
@@ -134,6 +135,14 @@ export const en = {
     },
   },
   report: {
+    plain: {
+      title: "In plain words",
+      income: (amount: string) => `About ${amount} comes in each month.`,
+      bills: (onTime: number, total: number) => `${onTime} of ${total} bills were paid on time.`,
+      noBills: "There are no bills to check yet.",
+      quota: (amount: string) => `So a loan installment of up to ${amount} a month fits this budget.`,
+      noQuota: "With this data, no loan installment fits this budget yet.",
+    },
     stamp: "Calculated by rules",
     metrics: {
       monthly_income: "Monthly income",
@@ -280,7 +289,7 @@ export const en = {
     noReport: "No report open",
     noReportBody: "Start the demo to get your own sandbox with a synthetic persona. No account or personal data needed.",
     myReport: "My report",
-    sandboxNote: "A private sandbox with a synthetic persona. Nothing you do here leaves it.",
+    sandboxNote: "This is her report, built from her receipts. It is a private sandbox, so nothing you do here leaves it.",
     ownFile: "Your file, built from your own documents.",
     memoryNote: " This deployment keeps demo data in memory, so a sandbox can reset when the server restarts.",
     print: "Download PDF",

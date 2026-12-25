@@ -40,11 +40,12 @@ export const es: Dict = {
       "El entorno de prueba interactivo está apagado en este despliegue hasta que se conecte su base de datos. El reporte de solo lectura muestra el mismo resultado del motor.",
   },
   landing: {
-    title: "Tu historial de pagos, verificado.",
-    lead: "Pagas el alquiler y tus recibos a tiempo, pero ninguna central de riesgo lo ve. Proofly Trail convierte los recibos y estados de cuenta que ya tienes en un reporte que es tuyo y que tú controlas.",
+    eyebrow: "Proofly Trail. Tu historial de pagos, verificado.",
+    title: "Pagas todo a tiempo. Los bancos igual no te ven.",
+    lead: "El alquiler, la luz y el teléfono que pagas a tiempo casi nunca llegan a una central de riesgo, así que para un banco no tienes historial. Proofly Trail lee los recibos que ya tienes y los convierte en un reporte claro que un prestamista puede usar, con cada cifra explicada.",
     heroAlt: "Un joven en una mesa junto a la ventana al anochecer revisa un recibo en su celular, con un montón de boletas al lado",
-    trailTitle: "Lo que ve un prestamista de un vistazo",
-    trailLead: "Seis meses de recibos de Lucía, leídos por el motor de reglas. Cada casilla es un recibo, pagado a tiempo o con atraso, y la cifra de abajo es la cuota mensual que puede pagar.",
+    trailTitle: "Los recibos de Lucía, convertidos en una cifra",
+    trailLead: "Lucía (una persona sintética) es freelance y nunca tuvo un préstamo. Cada casilla es uno de sus recibos, pagado a tiempo o con atraso. Con ellos y sus ingresos, el motor de reglas calcula la cuota mensual que puede pagar, y el prestamista puede ver por qué.",
     proof: ["Sin entrar a tu banco", "Sin consulta de crédito", "Tus archivos originales nunca se guardan"],
     demoNote: "Sin crear cuenta. La demostración usa una persona sintética.",
     trail: {
@@ -102,28 +103,28 @@ export const es: Dict = {
       imageAlt: "Manos que fotografían un recibo de luz y una boleta con el celular sobre la mesa de la cocina",
       steps: [
         {
-          title: "Subes",
-          body: "Agrega un estado de cuenta de billetera, una boleta de pago, un recibo de alquiler o uno de servicios.",
+          title: "Tomas foto a tus recibos",
+          body: "Alquiler, luz, agua, teléfono o el estado de cuenta de tu billetera. Basta una foto o un PDF.",
         },
         {
-          title: "La IA lo lee",
-          body: "Se extraen fechas, montos y categorías, y se validan con un esquema estricto. Lo que no pasa la validación se rechaza, no se adivina.",
+          title: "La IA los lee",
+          body: "Saca cada fecha y monto y lo revisa. Lo que no está claro se rechaza, nunca se adivina.",
         },
         {
-          title: "Las reglas calculan",
-          body: "Un motor determinista y probado calcula ingreso, estabilidad, pagos a tiempo y una cuota que puedes pagar. Mismos datos, mismo resultado.",
+          title: "Las reglas hacen la cuenta",
+          body: "Cuánto ganas, qué tan estable es, cuántos recibos pagaste a tiempo y la cuota que puedes pagar. En este paso no hay IA, y cada cifra muestra cómo se obtuvo.",
         },
         {
-          title: "Tú compartes",
-          body: "Eliges un prestamista y un plazo. Recibe un enlace solo a esta versión del reporte, y puedes revocarlo.",
+          title: "Envías un enlace",
+          body: "Eliges el prestamista y cuántos días dura el enlace. Puedes cancelarlo cuando quieras.",
         },
         {
           title: "El prestamista decide",
-          body: "Simula un préstamo contra tu cuota y aprueba, rechaza o hace una contraoferta, con un motivo.",
+          body: "Prueba un préstamo contra tu cuota y lo aprueba, lo rechaza u ofrece un monto menor, con un motivo.",
         },
         {
           title: "Puedes reclamar",
-          body: "Si una cifra está mal, lo dices. El reclamo viaja con el reporte a cada prestamista.",
+          body: "Si una cifra está mal, la reclamas, y cada prestamista que abra tu reporte lo ve.",
         },
       ],
     },
@@ -141,6 +142,14 @@ export const es: Dict = {
     },
   },
   report: {
+    plain: {
+      title: "En pocas palabras",
+      income: (amount: string) => `Entran unos ${amount} al mes.`,
+      bills: (onTime: number, total: number) => `Se pagaron a tiempo ${onTime} de ${total} recibos.`,
+      noBills: "Todavía no hay recibos que revisar.",
+      quota: (amount: string) => `Entonces, una cuota de préstamo de hasta ${amount} al mes cabe en este presupuesto.`,
+      noQuota: "Con estos datos, ninguna cuota de préstamo cabe todavía en este presupuesto.",
+    },
     stamp: "Calculado con reglas",
     metrics: {
       monthly_income: "Ingreso mensual",
@@ -287,7 +296,7 @@ export const es: Dict = {
     noReport: "No hay un reporte abierto",
     noReportBody: "Inicia la demostración para tener tu propio entorno con una persona sintética. No necesitas cuenta ni datos personales.",
     myReport: "Mi reporte",
-    sandboxNote: "Un entorno privado con una persona sintética. Nada de lo que hagas aquí sale de él.",
+    sandboxNote: "Este es su reporte, hecho con sus recibos. Es un entorno privado, así que nada de lo que hagas aquí sale de él.",
     ownFile: "Tu expediente, hecho con tus propios documentos.",
     memoryNote: " Este despliegue guarda los datos de prueba en memoria, así que un entorno puede reiniciarse si el servidor se reinicia.",
     print: "Descargar PDF",

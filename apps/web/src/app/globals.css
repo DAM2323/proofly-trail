@@ -390,6 +390,22 @@ body {
     transform: none !important;
     animation: none !important;
   }
+  /* Screen spacing would push the disclaimer alone onto a last page. */
+  main,
+  main > *,
+  footer,
+  footer > * {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  footer {
+    margin-top: 1rem !important;
+    border: 0 !important;
+    break-inside: avoid;
+  }
+  footer > * {
+    padding-top: 0.5rem !important;
+  }
   /* The print script opens every explanation, so the toggles are not needed on paper. */
   details > summary {
     display: none;

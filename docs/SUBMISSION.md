@@ -32,7 +32,7 @@ Proofly Trail turns the payments a person already makes into a verifiable, share
 
 1. **Upload.** The user uploads their own documents, such as wallet statements, payslips, utility bills and rent receipts.
 2. **Extract.** AI reads each document and extracts dates, amounts and categories. The output must pass a strict schema. Counterparty names are hashed with a secret key, redacted from labels, and the original file is never stored.
-3. **Score.** A deterministic, tested rules engine computes monthly income, income stability, on-time payment rate and an affordable monthly installment. Every number shows how it was computed.
+3. **Score.** A deterministic, tested rules engine computes monthly income, income stability, on-time payment rate and an affordable monthly installment. Every number shows how it was computed, and the report opens with a three-line summary in plain words, written by the engine and not by AI.
 4. **Improve.** The engine re-runs itself on what-if copies of the data to show quantified steps ("pay every bill on time: PEN 597.61 to PEN 617.49 a month"). An AI explainer rewrites them in plain words and is blocked from introducing any number that is not in the report.
 5. **Share.** The user creates a link for one lender that expires (1, 7 or 30 days) and can be revoked.
 6. **Decide.** The lender console shows the report (never the documents or names), simulates amount, term and rate, and records approve, decline or counteroffer.

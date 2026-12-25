@@ -108,6 +108,15 @@ export async function ReportView({ report, currency, collapseMonthly = false }: 
     </>
   );
 
+  // The same figures as sentences, for someone who has never read a credit report. No AI: only engine output.
+  const bills = ex("payment_compliance")?.inputs;
+  const judged = Number(bills?.judged ?? 0);
+  const plain = [
+    t.report.plain.income(money(report.monthlyIncome, currency, locale)),
+    judged > 0 ? t.report.plain.bills(Number(bills?.on_time ?? 0), judged) : t.report.plain.noBills,
+    report.affordableQuota > 0 ? t.report.plain.quota(money(report.affordableQuota, currency, locale)) : t.report.plain.noQuota,
+  ];
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:items-start print:block print:space-y-6">
       {/* The report is a receipt: the headline figure, a stamp, then one dashed line per input. */}
@@ -135,6 +144,17 @@ export async function ReportView({ report, currency, collapseMonthly = false }: 
       </div>
 
       <div className="space-y-6">
+        <div data-reveal className="max-w-xl break-inside-avoid">
+          <h3 className="label text-muted">{t.report.plain.title}</h3>
+          <ol className="mt-3 space-y-2.5 text-lg leading-snug">
+            {plain.map((line, i) => (
+              <li key={line} className={i === plain.length - 1 ? "font-semibold" : ""}>
+                {line}
+              </li>
+            ))}
+          </ol>
+        </div>
+
         {report.flags.length > 0 && (
           <ul className="max-w-xl space-y-1 rounded border-l-4 border-warn bg-warn-bg p-4 text-sm text-ink">
             {report.flags.map((f) => (
