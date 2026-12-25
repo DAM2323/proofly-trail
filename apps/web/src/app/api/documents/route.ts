@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   try {
     assertSameOrigin(req);
     const user = await requireUser(await getRepo(), await currentUserId());
-    const form = await req.formData();
+    const form = await req.formData().catch(() => new FormData());
     const file = form.get("file");
     const kind = form.get("kind");
     if (form.get("consent") !== "yes") throw new UserError("Confirm that you understand who reads the file before uploading it.");

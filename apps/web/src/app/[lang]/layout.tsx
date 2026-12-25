@@ -28,11 +28,15 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getT();
+  const { t, locale } = await getT();
+  const image = { url: `/brand/og-${locale}.jpg`, width: 1200, height: 630, alt: t.meta.title };
   return {
+    metadataBase: new URL("https://proofly-trail.vercel.app"),
     title: t.meta.title,
     description: t.meta.description,
     alternates: { languages: { en: "/en", es: "/es" } },
+    openGraph: { type: "website", siteName: "Proofly Trail", title: t.meta.title, description: t.meta.description, locale: locale === "es" ? "es_PE" : "en_US", images: [image] },
+    twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description, images: [image.url] },
   };
 }
 

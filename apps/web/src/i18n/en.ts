@@ -8,6 +8,8 @@ export const en = {
     appTitle: "My report | Proofly Trail",
     lenderTitle: "Shared report | Proofly Trail",
   },
+  notFound: { title: "This page does not exist", body: "Check the address, or go back to the home page.", home: "Go to the home page" },
+  pageError: { title: "This page could not load", body: "Try again in a moment. You can still see the finished report.", retry: "Try again" },
   common: {
     home: "Proofly Trail home",
     nav: { how: "How it works", demo: "Demo report", app: "My report" },
@@ -30,6 +32,7 @@ export const en = {
     preparing: "Preparing your sandbox...",
     readOnly: "See the finished report",
     seeDemo: "See the demo report",
+    unavailable: "The interactive demo could not start right now. This is the finished report, computed with the same rules. You can try again in a moment.",
     sandboxOffline: "The interactive sandbox is offline on this deployment until its database is connected. The read-only report shows the same engine output.",
   },
   landing: {

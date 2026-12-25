@@ -1,6 +1,7 @@
 import { computeReport } from "@proofly/engine";
 import { LUCIA } from "@proofly/demo-data";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { LoanSimulator } from "@/components/loan-simulator";
 import { ReportView } from "@/components/report-view";
 import { NavLink, SiteHeader } from "@/components/site-header";
@@ -14,7 +15,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.meta.demoTitle };
 }
 
-export default async function DemoPage() {
+/** Shown when the visitor pressed the demo button but the sandbox could not start. */
+async function Unavailable({ searchParams }: Pick<PageProps<"/[lang]/demo">, "searchParams">) {
+  if (!(await searchParams).unavailable) return null;
+  const { t } = await getT();
+  return (
+    <p role="status" className="border-b border-warn bg-warn-bg px-5 py-3 text-center text-sm font-medium text-warn">
+      {t.cta.unavailable}
+    </p>
+  );
+}
+
+export default async function DemoPage({ searchParams }: PageProps<"/[lang]/demo">) {
   const { t, locale } = await getT();
   const persona = LUCIA;
   const report = computeReport(persona.input);
@@ -26,6 +38,9 @@ export default async function DemoPage() {
         <NavLink href={`/${locale}#how`}>{t.common.nav.how}</NavLink>
         {sandbox && <NavLink href={`/${locale}/app`}>{t.common.nav.app}</NavLink>}
       </SiteHeader>
+      <Suspense>
+        <Unavailable searchParams={searchParams} />
+      </Suspense>
 
       <div className="mx-auto max-w-6xl space-y-14 px-5 py-10 sm:px-8 sm:py-14">
         <section data-reveal className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">

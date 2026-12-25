@@ -10,6 +10,8 @@ export const es: Dict = {
     appTitle: "Mi reporte | Proofly Trail",
     lenderTitle: "Reporte compartido | Proofly Trail",
   },
+  notFound: { title: "Esta página no existe", body: "Revisa la dirección o vuelve al inicio.", home: "Ir al inicio" },
+  pageError: { title: "No se pudo cargar esta página", body: "Inténtalo otra vez en un momento. Mientras tanto puedes ver el reporte terminado.", retry: "Reintentar" },
   common: {
     home: "Inicio de Proofly Trail",
     nav: {
@@ -36,6 +38,7 @@ export const es: Dict = {
     preparing: "Preparando tu entorno...",
     readOnly: "Ver el reporte terminado",
     seeDemo: "Ver el reporte de demostración",
+    unavailable: "La demo interactiva no pudo iniciar en este momento. Este es el reporte terminado, calculado con las mismas reglas. Puedes reintentar en un momento.",
     sandboxOffline:
       "El entorno de prueba interactivo está apagado en este despliegue hasta que se conecte su base de datos. El reporte de solo lectura muestra el mismo resultado del motor.",
   },

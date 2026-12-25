@@ -33,7 +33,7 @@ People who pay rent and bills on time and get paid every month through digital w
 
 | Feature | Status |
 |---|---|
-| Rules engine, what-if suggestions and loan maths | Built, 48 unit tests including inputs that must be rejected |
+| Rules engine, what-if suggestions and loan maths | Built, 63 unit tests including inputs that must be rejected |
 | AI extraction (Gemini adapter behind a provider interface), validation, hashing and redaction | Built, unit tested with a fake provider. Needs `GEMINI_API_KEY` on the deployment to run live |
 | AI explainer with a grounding check on every number | Built, unit tested. Needs `GEMINI_API_KEY` |
 | One-click demo sandbox, documents, versioned reports, share links, lender console, decisions, disputes, activity log, print to PDF | Built, end-to-end tested on embedded PGlite and on PostgreSQL 16 |
@@ -52,7 +52,7 @@ demo-data/         Synthetic persona used by the demo
 db/schema.sql      PostgreSQL schema (source of truth)
 ```
 
-### The rules (engine v0.1.0)
+### The rules (engine v0.2.0)
 
 All parameters are product assumptions, chosen to be conservative and easy to explain. They are not regulatory limits.
 
@@ -89,6 +89,13 @@ npm run dev
 ```
 
 Open http://localhost:3000 and click "Try it". Without any environment variables the app runs on an in-memory database and AI features are disabled. To enable them, copy `.env.example` to `apps/web/.env.local` and fill it in.
+
+End-to-end tests of the whole flow build the app and use a fake AI provider, so they need no keys:
+
+```bash
+npx playwright install chromium
+npm run e2e
+```
 
 To run the store tests against a real Postgres as well:
 

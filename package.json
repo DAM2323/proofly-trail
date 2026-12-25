@@ -12,6 +12,7 @@
     "dev": "npm run dev -w apps/web",
     "build": "npm run build -w apps/web",
     "test": "npm test -w packages/engine -w packages/extract -w packages/store",
+    "e2e": "npm run e2e -w apps/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint -w apps/web",
     "schema:sync": "node scripts/sync-schema.mjs"

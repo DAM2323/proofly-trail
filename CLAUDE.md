@@ -31,5 +31,6 @@ Hackathon: GenHacks on Devpost. Deadline Sat Dec 26, 2026, 5:00 pm ET (5:00 pm L
 ## Commands
 - `npm install` at the root (npm workspaces).
 - `npm test`: engine, extraction and store tests. Set `TEST_DATABASE_URL` to also run the store tests against a real Postgres.
+- `npm run e2e`: Playwright tests of the whole flow (builds the app, no keys needed).
 - `PROOFLY_E2E_FIXTURE_AI=1`: local-only fake AI provider for end-to-end tests without a key. Refuses to run on Vercel. Never set it in a deployment.
 - `npm run dev` / `npm run build`: the web app.

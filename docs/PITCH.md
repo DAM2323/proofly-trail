@@ -1,6 +1,6 @@
 # Proofly Trail: pitch and video script
 
-Kept separate from the README on purpose. Max video length 3:00. Record by Thu Dec 24, 2026; upload to YouTube before the code freeze on Fri Dec 25.
+Kept separate from the README on purpose. Max video length 3:00. Record and upload to YouTube before submitting on the morning of Sat Dec 26, 2026.
 
 Only show features that are built and working on the recording day. Anything else goes to the "What's next" line.
 

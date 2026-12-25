@@ -25,7 +25,7 @@ Your payment history, verified.
 ## Inspiration
 Millions of people pay rent, utilities and phone bills on time and get paid every month through digital wallets, yet lenders often see little or no history. An unpaid phone bill can reach a credit bureau, but rent and bills paid on time often do not. They are "credit invisible": newcomers to a country, gig workers, informal workers and young adults.
 
-In Canada, about 1.1 million economic families (7.2%) are credit invisible, and families who arrived less than two years ago are twice as likely to be: 14.8% against 7.5% for Canadian-born ([Statistics Canada, 2023](https://www150.statcan.gc.ca/n1/pub/36-28-0001/2023009/article/00001-eng.htm)). In Peru, the Yape digital wallet alone has 17 million monthly active users ([Gestión](https://gestion.pe/tu-dinero/yape-alcanza-los-17-millones-de-usuarios-activos-en-que-se-enfocara-ahora-noticia/)): a monthly record of income and payments that no lender reads today.
+In Canada, about 1.1 million economic families (7.2%) are credit invisible, and families who arrived less than two years ago are twice as likely to be: 14.8% against 7.5% for Canadian-born ([Statistics Canada, 2023](https://www150.statcan.gc.ca/n1/pub/36-28-0001/2023009/article/00001-eng.htm)). In Peru, the Yape digital wallet alone has 17 million monthly active users ([Gestión](https://gestion.pe/tu-dinero/yape-alcanza-los-17-millones-de-usuarios-activos-en-que-se-enfocara-ahora-noticia/)). Its payments are a monthly record that a person cannot easily take, explained, to a lender of their choice.
 
 ## What it does
 Proofly Trail turns the payments a person already makes into a verifiable, shareable report they own.
@@ -44,11 +44,11 @@ Proofly Trail is not a lender and not a credit bureau. It does not report to bur
 ## How we built it
 - Monorepo with npm workspaces, all TypeScript.
 - `apps/web`: Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS 4. Person's dashboard, lender console and API route handlers, in English and Spanish (`/en`, `/es`) with light and dark themes and scroll animations that respect reduced motion. Each side has its own color, yellow for the person and violet for the lender, so it is clear at a glance who is looking at the report. Colors, fonts and radii live in one file; each strong color means one thing (green favorable, rust late, violet lender) and always comes with words or a number. Mobile first at 360 px with 48 px tap targets and the main action under the thumb; an offline notice; an internal gallery (`/en/gallery`) shows every state with synthetic data. The dashboard opens on a three-step guide (see what you can afford, share it, decide as the lender) and four tabs, so a first-time visitor sees one task at a time. A demo bar shows which side of the product is on screen, Lucía (yellow) or the lender (violet), and switches between them in one click. On a first visit a guided simulation walks through the whole flow in 17 steps, from Lucía's report to the lender's counteroffer and back to her dispute. Steps that do something have an example button (a sample bill, a share link, a counteroffer, a dispute); the simulation can be skipped at any step and replayed from the bar. The hero shows the demo persona's real bill history as computed by the engine. Deployed on Vercel.
-- `packages/engine`: pure, deterministic rules engine with 48 unit tests, including inputs that must be rejected. Every parameter is stored with the report. The same engine powers the what-if suggestions and the loan simulator.
+- `packages/engine`: pure, deterministic rules engine with 63 unit tests, including inputs that must be rejected. Every parameter is stored with the report. The same engine powers the what-if suggestions and the loan simulator.
 - `packages/extract`: a provider-agnostic `AiProvider` interface with a small REST adapter for the Google Gemini API. Extraction output is validated with Zod; names are replaced with a keyed HMAC-SHA256 hash and redacted. The explainer agent receives only aggregated figures and its answer goes through a grounding check that rejects any number the engine did not produce.
 - `packages/store`: one SQL repository over Postgres (postgres.js) or embedded PGlite, so the same code runs on a real database and in memory. Tests run on both.
 - Synthetic demo persona and synthetic sample documents with the same data: two AI-generated photos of printed synthetic bills (generated with Gemini, real company names removed) and three documents typeset with Pillow and OpenCV onto the blank sheet of one of those photos. All can be viewed and downloaded from the Documents tab. The report prints to a full PDF with every explanation open.
-- End-to-end tests with Playwright cover the full flow: sandbox, upload, explain, share, dispute, lender decision, revoke, and isolation between visitors, plus a Spanish run.
+- End-to-end tests with Playwright cover the full flow: sandbox, upload, explain, share, dispute, lender decision, revoke, and isolation between visitors, plus a Spanish run. They are in `apps/web/e2e` and run with `npm run e2e`.
 
 ## Challenges we ran into
 - **Next.js 16 Cache Components.** The embedded database reads the clock while a page renders, which Next.js flags during prerendering. We moved every database read behind the request (cookies, then `connection()`) inside Suspense boundaries.
@@ -109,4 +109,4 @@ TODO: open the Devpost submission form and copy its exact fields here (could not
 | 2:15–2:40 | Appeal a data point |
 | 2:40–3:00 | Why it is different and what's next |
 
-Record by Thu Dec 24. Upload and link it in the README before the code freeze.
+Upload it and link it in the README before submitting.
