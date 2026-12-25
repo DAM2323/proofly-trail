@@ -24,17 +24,17 @@ import { serverEnv } from "@/server/env";
 import { MAX_DOCUMENTS_PER_USER } from "@/server/services";
 import { currentUserId } from "@/server/session";
 
-/** The synthetic image each of Lucía's seeded documents was drawn as (scripts/make_samples.py). */
+/** The synthetic image each of Lucía's seeded documents is shown as (scripts/make_samples.py). */
 function seededPreview(title: string): string | null {
   const map: [string, string][] = [
-    ["Digital wallet statement", "wallet-statement"],
-    ["Rent receipts", "rent-receipts"],
-    ["Water bills", "water-history"],
+    ["Digital wallet statement", "wallet-statement-photo"],
+    ["Rent receipts", "rent-receipts-photo"],
+    ["Water bills", "water-history-photo"],
     ["Electricity bills", "electricity-photo"],
     ["Phone bills", "phone-photo"],
   ];
   const hit = map.find(([prefix]) => title.startsWith(prefix));
-  return hit ? `/samples/synthetic-${hit[1]}-2026.${hit[1].endsWith("photo") ? "jpg" : "png"}` : null;
+  return hit ? `/samples/synthetic-${hit[1]}-2026.jpg` : null;
 }
 
 export async function generateMetadata(): Promise<Metadata> {

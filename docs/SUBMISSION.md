@@ -47,7 +47,7 @@ Proofly Trail is not a lender and not a credit bureau. It does not report to bur
 - `packages/engine`: pure, deterministic rules engine with 48 unit tests, including inputs that must be rejected. Every parameter is stored with the report. The same engine powers the what-if suggestions and the loan simulator.
 - `packages/extract`: a provider-agnostic `AiProvider` interface with a small REST adapter for the Google Gemini API. Extraction output is validated with Zod; names are replaced with a keyed HMAC-SHA256 hash and redacted. The explainer agent receives only aggregated figures and its answer goes through a grounding check that rejects any number the engine did not produce.
 - `packages/store`: one SQL repository over Postgres (postgres.js) or embedded PGlite, so the same code runs on a real database and in memory. Tests run on both.
-- Synthetic demo persona and synthetic sample documents with the same data: two AI-generated photos of printed synthetic bills (generated with Gemini, real company names removed) and three documents drawn with Pillow. All can be viewed and downloaded from the Documents tab. The report prints to a full PDF with every explanation open.
+- Synthetic demo persona and synthetic sample documents with the same data: two AI-generated photos of printed synthetic bills (generated with Gemini, real company names removed) and three documents typeset with Pillow and OpenCV onto the blank sheet of one of those photos. All can be viewed and downloaded from the Documents tab. The report prints to a full PDF with every explanation open.
 - End-to-end tests with Playwright cover the full flow: sandbox, upload, explain, share, dispute, lender decision, revoke, and isolation between visitors, plus a Spanish run.
 
 ## Challenges we ran into
@@ -86,7 +86,7 @@ Roadmap, not built:
 Nova Credit, Plaid and credit-builder apps (Kikoff, Self, Wollit) work for lenders or require you to take on a credit line that gets reported to bureaus. Proofly Trail works on the person's side: they own the file, see why each number came out, choose who sees it, and can appeal.
 
 ## Built with
-Next.js, React, TypeScript, Tailwind CSS, Zod, postgres.js, PGlite, PostgreSQL, Vitest, Playwright, Pillow, Instrument Sans and Archivo fonts, Vercel, Supabase (hosted PostgreSQL), Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
+Next.js, React, TypeScript, Tailwind CSS, Zod, postgres.js, PGlite, PostgreSQL, Vitest, Playwright, Pillow, NumPy, OpenCV, Instrument Sans and Archivo fonts, Vercel, Supabase (hosted PostgreSQL), Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
 The logo, the brand sheet and the illustrative photos were generated with Google Gemini (AI image generation). The photos do not show real users, and the page says so under them.
 
 ## Devpost form fields

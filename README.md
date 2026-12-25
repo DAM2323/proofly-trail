@@ -116,7 +116,7 @@ The app deploys on Vercel with Root Directory `apps/web`. For a persistent demo:
 
 ## Limits
 
-- Demo data is synthetic. The sample documents are synthetic images with the same data: the two upload samples are AI-generated photos of printed synthetic bills (fictional companies, watermark-free but labelled "(synthetic)"), the rest are drawn with Pillow. The Documents tab lets anyone view and download them, and printing the report (or saving it as PDF) opens every explanation.
+- Demo data is synthetic. The sample documents are synthetic images with the same data: the two upload samples are AI-generated photos of printed synthetic bills (fictional companies, watermark-free but labelled "(synthetic)"), the other three are typeset with Pillow and OpenCV onto the blank sheet of one of those photos. The Documents tab lets anyone view and download them, and printing the report (or saving it as PDF) opens every explanation.
 - The result is an affordability estimate, not a regulated credit score.
 - Document authenticity is not verified in this MVP. Nothing is checked with the company that issued a document, so a full set of well-made forgeries would pass. The report says so to the lender.
 - Debts are declared by the person and are not verified against a credit bureau.
@@ -137,7 +137,7 @@ Required by the GenHacks rules. This list is kept current.
 - **Zod**: validation of AI output
 - **postgres** (postgres.js) and **PGlite**: database drivers
 - **Vitest** and **Playwright**: tests
-- **Instrument Sans** and **Archivo** fonts (SIL Open Font License, via `next/font`); **Pillow** with **DejaVu Sans** to draw the synthetic sample documents; the two upload sample photos were generated with Gemini and edited to remove any real company name; `scripts/make_topo.py` draws a contour-line pattern (no randomness; not used by the current design)
+- **Instrument Sans** and **Archivo** fonts (SIL Open Font License, via `next/font`); **Pillow**, **NumPy** and **OpenCV** with **Liberation Sans** and **Caveat** (SIL Open Font License) to make the synthetic sample documents; the two upload sample photos were generated with Gemini and edited to remove any real company name; `scripts/make_topo.py` draws a contour-line pattern (no randomness; not used by the current design)
 - **Vercel**: hosting
 - **Supabase**: hosted PostgreSQL for the live demo
 - **Google Gemini API**: document extraction and the explainer agent
