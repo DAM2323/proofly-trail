@@ -1,18 +1,16 @@
 # Proofly Trail: Devpost submission draft
 
-> Working document. Fill every TODO before submitting, then search this file for "TODO" and "[" to make sure none are left.
 > Deadline: Dec 26, 2026, 5:00 pm ET (5:00 pm Lima). Target: submit Sat 26 in the morning, once, with the final commit.
 
 ## Checklist (from the rules)
 - [x] Project name and tagline
-- [ ] Demo video, max 3 minutes, public on YouTube or Vimeo
+- [x] Demo video, max 3 minutes, on YouTube with embedding turned on
 - [x] Public GitHub repo link
 - [x] Track selected: AI
 - [ ] All team members added on Devpost
 - [x] Every library, API, template and AI tool listed in "Built with" and in the description
 - [x] Demo link opens without an account or token (test in a private window)
 - [x] Repo commits authored by the registered GitHub account (noreply email)
-- [ ] Final commit SHA: TODO
 
 ---
 
@@ -88,25 +86,14 @@ Nova Credit, Plaid and credit-builder apps (Kikoff, Self, Wollit) work for lende
 ## Built with
 Next.js, React, TypeScript, Tailwind CSS, Zod, postgres.js, PGlite, PostgreSQL, Vitest, Playwright, Pillow, NumPy, OpenCV, Instrument Sans and Archivo fonts, Vercel, Supabase (hosted PostgreSQL), Google Gemini API, Claude Code (AI coding assistant used to write code and docs).
 The logo, the brand sheet and the illustrative photos were generated with Google Gemini (AI image generation). The photos do not show real users, and the page says so under them.
-
-## Devpost form fields
-TODO: open the Devpost submission form and copy its exact fields here (could not be reached from the build environment).
+The demo video is a real screen recording of the live app with loading waits trimmed. Claude Code (AI assistant) helped record it with Playwright and edit and caption it with FFmpeg, OpenCV and Pillow. The narration is the author's own voice, cleaned up with nara_wpe and checked with local speech recognition (sherpa-onnx).
 
 ## Links
 - Demo: https://proofly-trail.vercel.app
-- Video: TODO
+- Video: https://youtu.be/6DYDF4LFank
 - Repo: https://github.com/DAM2323/proofly-trail
 
 ---
 
-## Demo video plan (max 3:00)
-| Time | Scene |
-|---|---|
-| 0:00–0:20 | The problem, one person's story (synthetic persona) |
-| 0:20–0:50 | Upload documents, AI extraction |
-| 0:50–1:30 | Report with explanations and the improvement agent |
-| 1:30–2:15 | Share link, lender console, simulate and approve |
-| 2:15–2:40 | Appeal a data point |
-| 2:40–3:00 | Why it is different and what's next |
-
-Upload it and link it in the README before submitting.
+## Demo video
+1:49. The narration is in `docs/PITCH.md`.

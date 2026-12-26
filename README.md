@@ -11,8 +11,8 @@ Proofly Trail turns the payments a person already makes (rent, utilities, phone,
 Built for GenHacks 2026 (Devpost).
 
 - **Live demo:** https://proofly-trail.vercel.app (no account needed: one click opens a synthetic sandbox backed by a hosted Postgres database on Supabase)
-- **Video:** TODO
-- **Devpost:** TODO
+- **Video:** https://youtu.be/6DYDF4LFank
+- **Hackathon:** [GenHacks on Devpost](https://genhacks-open.devpost.com/)
 
 ## The problem
 
@@ -149,6 +149,7 @@ Required by the GenHacks rules. This list is kept current.
 - **Supabase**: hosted PostgreSQL for the live demo
 - **Google Gemini API**: document extraction and the explainer agent
 - **Claude Code** (Anthropic): AI coding assistant used to write code and documentation
+- Demo video: a real screen recording of the live app with loading waits trimmed. Claude Code (AI assistant) helped record it with Playwright and edit and caption it with FFmpeg, OpenCV and Pillow. The narration is the author's own voice, cleaned up with nara_wpe and checked with local speech recognition (sherpa-onnx).
 - Logo and brand assets: generated with Google Gemini (AI image generation)
 - Landing page photos (`apps/web/public/people`): illustrative, generated with Google Gemini (AI image generation), one of them with the background removed with [rembg](https://github.com/danielgatis/rembg); they do not show real users, and the page says so
 
